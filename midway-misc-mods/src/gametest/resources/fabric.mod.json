@@ -5,7 +5,12 @@
   "name": "Midway Misc Mods game tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["org.remingtons.midwaymisc.test.CartGameTests"]
+    "fabric-gametest": [
+      "org.remingtons.midwaymisc.test.CartGameTests",
+      "org.remingtons.midwaymisc.test.GapGameTests"
+    ]
   },
-  "depends": {"midway_misc": "*"}
+  "depends": {
+    "midway_misc": "*"
+  }
 }

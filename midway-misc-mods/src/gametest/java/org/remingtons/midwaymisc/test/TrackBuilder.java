@@ -25,14 +25,13 @@ final class TrackBuilder {
 	}
 
 	static void rail(GameTestHelper h, int x, int z, RailShape shape) {
-		BlockState s = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape);
-		h.setBlock(new BlockPos(x, Y, z), s, 2 | 16);
+		setRail(h, new BlockPos(x, Y, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape));
 	}
 
 	static void poweredRail(GameTestHelper h, int x, int z, RailShape shape) {
 		h.setBlock(x, Y - 1, z, Blocks.REDSTONE_BLOCK);
-		BlockState s = Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE, shape).setValue(PoweredRailBlock.POWERED, true);
-		h.setBlock(new BlockPos(x, Y, z), s, 2 | 16);
+		setRail(h, new BlockPos(x, Y, z),
+				Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE, shape).setValue(PoweredRailBlock.POWERED, true));
 	}
 
 	/** East-west straight from x0 to x1 at row z; every {@code poweredEvery}th block (0 = none) is a powered rail. */
@@ -44,6 +43,20 @@ final class TrackBuilder {
 				rail(h, x, z, RailShape.EAST_WEST);
 			}
 		}
+	}
+
+	/**
+	 * Rails reshape themselves (and their neighbours) when first placed. Placing twice makes the second call a
+	 * same-block state change, which keeps exactly the shape we asked for.
+	 */
+	static void setRail(GameTestHelper h, BlockPos pos, BlockState state) {
+		h.setBlock(pos, state, 2 | 16);
+		h.setBlock(pos, state, 2 | 16);
+	}
+
+	/** Rail at any height (relative y). */
+	static void railAt(GameTestHelper h, int x, int y, int z, RailShape shape) {
+		setRail(h, new BlockPos(x, y, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape));
 	}
 
 	static boolean isRail(BlockState s) {

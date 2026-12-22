@@ -49,7 +49,6 @@ public class CartGameTests {
 		TrackBuilder.floor(h, 0, 80, 0, 0);
 		TrackBuilder.eastWest(h, 0, 80, 0, 4);
 		Minecart m = riddenCart(h, 1, 0, 0.5, 0);
-		trace(h, m, "top");
 		double[] peak = {0};
 		h.onEachTick(() -> peak[0] = Math.max(peak[0], m.getDeltaMovement().horizontalDistance()));
 		h.succeedWhen(() -> {
@@ -69,7 +68,6 @@ public class CartGameTests {
 			TrackBuilder.rail(h, 40, z, RailShape.NORTH_SOUTH);
 		}
 		Minecart m = riddenCart(h, 1, 0, 0.5, 0);
-		trace(h, m, "curve");
 		double[] onCurvePeak = {0};
 		h.onEachTick(() -> {
 			if (m.getBlockX() == h.absolutePos(new net.minecraft.core.BlockPos(40, 0, 0)).getX()
