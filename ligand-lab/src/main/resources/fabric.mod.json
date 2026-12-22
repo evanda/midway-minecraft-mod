@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "ligand_lab",
+  "version": "${version}",
+  "name": "Midway Misc: Ligand Lab",
+  "description": "Grow colored crystals from metals and ligands.",
+  "authors": [
+    "Evanda"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "org.remingtons.ligandlab.LigandLab"
+    ],
+    "client": [
+      "org.remingtons.ligandlab.client.LigandLabClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

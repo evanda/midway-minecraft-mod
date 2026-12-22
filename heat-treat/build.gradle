@@ -1,0 +1,7 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+base { archivesName = 'heat-treat' }
+ext.modId = 'heat_treat'
+apply from: rootProject.file('gradle/mod.gradle')

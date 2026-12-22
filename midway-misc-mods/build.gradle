@@ -1,0 +1,7 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+base { archivesName = 'midway-misc-mods' }
+ext.modId = 'midway_misc'
+apply from: rootProject.file('gradle/mod.gradle')

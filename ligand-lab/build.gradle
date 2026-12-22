@@ -1,0 +1,7 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+base { archivesName = 'ligand-lab' }
+ext.modId = 'ligand_lab'
+apply from: rootProject.file('gradle/mod.gradle')
