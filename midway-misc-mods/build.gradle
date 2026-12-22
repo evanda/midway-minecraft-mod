@@ -5,3 +5,14 @@ plugins {
 base { archivesName = 'midway-misc-mods' }
 ext.modId = 'midway_misc'
 apply from: rootProject.file('gradle/mod.gradle')
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'midway_misc_test'
+		enableGameTests = true
+		enableClientGameTests = false
+		// Evanda accepted the Minecraft EULA for automated test runs on Dec 22, 2026.
+		eula = true
+	}
+}

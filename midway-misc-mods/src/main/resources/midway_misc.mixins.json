@@ -2,7 +2,11 @@
   "required": true,
   "package": "org.remingtons.midwaymisc.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [],
+  "mixins": [
+    "AbstractMinecartMixin",
+    "MinecartBehaviorAccessor",
+    "NewMinecartBehaviorMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

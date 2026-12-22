@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "midway_misc_test",
+  "version": "1.0.0",
+  "name": "Midway Misc Mods game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["org.remingtons.midwaymisc.test.CartGameTests"]
+  },
+  "depends": {"midway_misc": "*"}
+}
