@@ -16,6 +16,10 @@ public interface CartState {
 
 	Bridge midwayMisc$bridge();
 
+	double[] midwayMisc$lastFront();
+
+	void midwayMisc$setLastFront(double[] front);
+
 	void midwayMisc$setBridge(Bridge bridge);
 
 	/** An active crossing. */

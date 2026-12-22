@@ -5,7 +5,8 @@
   "mixins": [
     "AbstractMinecartMixin",
     "MinecartBehaviorAccessor",
-    "NewMinecartBehaviorMixin"
+    "NewMinecartBehaviorMixin",
+    "MinecartSeatsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

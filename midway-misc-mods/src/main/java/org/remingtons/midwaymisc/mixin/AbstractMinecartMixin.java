@@ -22,6 +22,7 @@ public abstract class AbstractMinecartMixin implements CartState {
 	@Unique private RailShapeLite midwayMisc$lastRailShape;
 	@Unique private int midwayMisc$railsSinceBridge = 1000;
 	@Unique private CartState.Bridge midwayMisc$bridge;
+	@Unique private double[] midwayMisc$lastFront;
 
 	/** Use vanilla's newer minecart physics in every world, without the experiment. Must match on client and server. */
 	@Inject(method = "useExperimentalMovement", at = @At("HEAD"), cancellable = true)
@@ -84,5 +85,15 @@ public abstract class AbstractMinecartMixin implements CartState {
 	@Override
 	public void midwayMisc$setBridge(CartState.Bridge bridge) {
 		midwayMisc$bridge = bridge;
+	}
+
+	@Override
+	public double[] midwayMisc$lastFront() {
+		return midwayMisc$lastFront;
+	}
+
+	@Override
+	public void midwayMisc$setLastFront(double[] front) {
+		midwayMisc$lastFront = front;
 	}
 }
