@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ligand_lab:block/crystal_stage3"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ligand_lab:item/paramagnetic_charm_gem",
+    "layer1": "ligand_lab:item/paramagnetic_charm"
+  }
+}

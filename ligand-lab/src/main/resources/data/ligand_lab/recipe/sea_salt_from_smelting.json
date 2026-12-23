@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "minecraft:potion",
+  "result": {
+    "id": "ligand_lab:sea_salt"
+  }
+}

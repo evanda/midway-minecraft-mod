@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "G": "minecraft:glass_bottle",
+    "B": "minecraft:brewing_stand",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "ligand_lab:lab_bench",
+    "count": 1
+  }
+}

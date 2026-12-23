@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "ligand_lab:ammonia_flask",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "ligand_lab:ethylenediamine",
+    "count": 1
+  }
+}

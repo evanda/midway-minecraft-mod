@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": "ligand_lab:deepslate_chromium_ore",
+  "result": {
+    "id": "ligand_lab:chromium_ingot"
+  }
+}

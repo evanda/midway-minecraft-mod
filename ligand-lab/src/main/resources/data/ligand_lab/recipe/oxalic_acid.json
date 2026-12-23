@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "ligand_lab:oxalic_acid",
+    "count": 2
+  }
+}

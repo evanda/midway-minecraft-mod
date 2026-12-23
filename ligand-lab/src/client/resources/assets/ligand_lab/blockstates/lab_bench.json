@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ligand_lab:block/lab_bench"
+    }
+  }
+}

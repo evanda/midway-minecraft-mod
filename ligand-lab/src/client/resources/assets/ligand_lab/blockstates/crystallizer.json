@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "ligand_lab:block/crystallizer_fill0"
+    },
+    "fill=1": {
+      "model": "ligand_lab:block/crystallizer_fill1"
+    },
+    "fill=2": {
+      "model": "ligand_lab:block/crystallizer_fill2"
+    },
+    "fill=3": {
+      "model": "ligand_lab:block/crystallizer_fill3"
+    }
+  }
+}

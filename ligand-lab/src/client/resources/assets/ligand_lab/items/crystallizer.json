@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ligand_lab:block/crystallizer_fill1",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -9793576
+      }
+    ]
+  }
+}

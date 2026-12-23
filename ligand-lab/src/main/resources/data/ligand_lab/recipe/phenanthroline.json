@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "ligand_lab:ammonia_flask",
+    "minecraft:glow_ink_sac",
+    "minecraft:coal"
+  ],
+  "result": {
+    "id": "ligand_lab:phenanthroline",
+    "count": 1
+  }
+}

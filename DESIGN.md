@@ -800,6 +800,18 @@ Do these in order. Commit after each with a message naming the milestone. Stop a
 24. **Release (Ask first).** With Evanda’s yes: create the GitHub repo, add the `MODRINTH_TOKEN` secret, create the three mod projects and two modpack projects on Modrinth (unlisted to start), tag `v1.0.0`, publish the packs, point the server at the published `pack.toml` files.
     - Check: a fresh Modrinth App install of each pack joins Evanda’s server; Evanda confirms before anything is made public.
 
+## As built: differences from this plan
+
+Changes made while building, kept here so the plan matches the code.
+
+- **Races:** the Race Controller has no screen. Use it to start a race, sneak-use it to see the course, and use `/race` commands for the rest. `/race place bike_park` and `/race place rail_circuit` build the two ready-made courses in code instead of from structure files.
+- **Leaderboard:** a 2 x 2 block board so the names fit.
+- **Jump ramp:** the upward kick is 0.3 + 0.01 x speed in blocks per second (the plan said 0.6 + 0.02, which threw bikes far too high).
+- **Ligand Lab chemistry values** ship inside the mod as `data/ligand_lab/chemistry/chemistry.json` (metals, ligands, colors and failures in one file). A datapack with the same path overrides it.
+- **Lab Bench:** use it holding an ingot to get two salts (copper, iron, nickel, cobalt, chromium); a cobalt(II) or iron(II) salt plus one redstone makes the (III) salt; a crystal of at least small size plus four copper ingots makes a paramagnetic charm.
+- **Crystallizer:** fill it with a water bucket or bottle, then a salt and a ligand. A campfire, fire, lava or magma block below dissolves it over 30 seconds; take the heat away and it cools and grows one stage every 5 minutes (a quarter of a Minecraft day). Wool on three sides means slow cooling, which can reach flawless. Use it with an empty hand to check on it; sneak-use to harvest early.
+- **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step.
+
 ## Where to build, and open decisions
 
 **Cloud build:** Evanda allowed the Fabric download sites on Dec 22, so milestones can run on the Claude cloud machine. That machine has Java 21, and Fabric for 26.x needs Java 25 to run Gradle itself, so the build first installs JDK 25. If a download is blocked, add its host. The full list a Fabric build normally fetches:

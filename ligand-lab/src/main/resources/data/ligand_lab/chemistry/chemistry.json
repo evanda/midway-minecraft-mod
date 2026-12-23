@@ -1,0 +1,40 @@
+{
+  "_comment": "Ligand Lab chemistry. Textbook approximations for a chemist to check and tune. g and pairing are in cm-1. Pairing energies are effective values in complexes (lower than free-ion values), chosen so the familiar spin states come out right.",
+  "metals": {
+    "cu_ii":  {"name": "copper(II)",   "symbol": "Cu", "charge": 2, "d": 9, "g": 12500, "pairing": 0},
+    "ni_ii":  {"name": "nickel(II)",   "symbol": "Ni", "charge": 2, "d": 8, "g": 8700,  "pairing": 0},
+    "co_ii":  {"name": "cobalt(II)",   "symbol": "Co", "charge": 2, "d": 7, "g": 9300,  "pairing": 22500},
+    "co_iii": {"name": "cobalt(III)",  "symbol": "Co", "charge": 3, "d": 6, "g": 18200, "pairing": 16000},
+    "fe_ii":  {"name": "iron(II)",     "symbol": "Fe", "charge": 2, "d": 6, "g": 10000, "pairing": 13000},
+    "fe_iii": {"name": "iron(III)",    "symbol": "Fe", "charge": 3, "d": 5, "g": 14000, "pairing": 30000},
+    "cr_iii": {"name": "chromium(III)","symbol": "Cr", "charge": 3, "d": 3, "g": 17400, "pairing": 0}
+  },
+  "ligands": {
+    "chloride": {"name": "chloride", "formula": "Cl", "f": 0.80, "count": 4},
+    "oxalate":  {"name": "oxalate", "formula": "ox", "f": 0.99, "count": 3},
+    "water":    {"name": "water", "formula": "H2O", "f": 1.00, "count": 6},
+    "ammonia":  {"name": "ammonia", "formula": "NH3", "f": 1.25, "count": 6},
+    "en":       {"name": "ethylenediamine", "formula": "en", "f": 1.28, "count": 3},
+    "phen":     {"name": "phenanthroline", "formula": "phen", "f": 1.40, "count": 3}
+  },
+  "tetrahedral_chlorides": ["co_ii", "cu_ii", "ni_ii", "fe_iii"],
+  "colors": {
+    "cu_ii+water":    "7EC8E3",
+    "cu_ii+ammonia":  "3A2FD6",
+    "cu_ii+chloride": "A8C83A",
+    "ni_ii+water":    "3E9E5A",
+    "ni_ii+ammonia":  "8A5CC8",
+    "ni_ii+en":       "7A3FC8",
+    "cu_ii+en":       "4A2AC0",
+    "co_iii+ammonia": "E8B030",
+    "co_ii+water":    "E88AA8",
+    "co_ii+chloride": "2348C8",
+    "co_iii+en":      "F0A020",
+    "fe_ii+phen":     "C8202A",
+    "fe_iii+oxalate": "A8D838",
+    "cr_iii+water":   "8E5CB0"
+  },
+  "fails": {
+    "fe_iii+ammonia": "rust-colored iron hydroxide sludge instead of a crystal"
+  }
+}

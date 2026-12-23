@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "ligand_lab:block/lab_bench_top",
+    "side": "ligand_lab:block/lab_bench_side",
+    "bottom": "ligand_lab:block/lab_bench_bottom"
+  }
+}

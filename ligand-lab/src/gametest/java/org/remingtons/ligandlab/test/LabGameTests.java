@@ -1,0 +1,209 @@
+package org.remingtons.ligandlab.test;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import org.remingtons.ligandlab.LLContent;
+import org.remingtons.ligandlab.LigandLab;
+import org.remingtons.ligandlab.block.CrystalBlock;
+import org.remingtons.ligandlab.block.CrystalBlockEntity;
+import org.remingtons.ligandlab.block.CrystallizerBlockEntity;
+import org.remingtons.ligandlab.chem.Chemistry;
+import org.remingtons.ligandlab.chem.CrystalField;
+import org.remingtons.ligandlab.chem.CrystalGrowth;
+import org.remingtons.ligandlab.item.CharmItem;
+import org.remingtons.ligandlab.item.CrystalItems;
+
+public class LabGameTests {
+	static final BlockPos AT = new BlockPos(2, 1, 2);
+
+	@SuppressWarnings("removal")
+	static ServerPlayer player(GameTestHelper h) {
+		return h.makeMockServerPlayerInLevel();
+	}
+
+	static void hold(ServerPlayer p, ItemStack stack) {
+		p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+	}
+
+	static int count(ServerPlayer p, java.util.function.Predicate<ItemStack> match) {
+		int n = 0;
+		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+			ItemStack s = p.getInventory().getItem(i);
+			if (match.test(s)) {
+				n += s.getCount();
+			}
+		}
+		return n;
+	}
+
+	static void floor(GameTestHelper h) {
+		for (int x = 0; x < 6; x++) {
+			for (int z = 0; z < 6; z++) {
+				h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+	}
+
+	/** Fill a crystallizer by hand, skip the heating, then let it cool and harvest. */
+	@GameTest(maxTicks = 200)
+	public void crystallizerGrowsACrystal(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("cu_ii")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		h.useBlock(AT, p);
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		h.assertTrue(be.hasSolution() && be.metal().equals("cu_ii") && be.ligand().equals("ammonia"), "solution should hold copper and ammonia");
+		int saved = CrystallizerBlockEntity.ticksPerStage;
+		CrystallizerBlockEntity.ticksPerStage = 10;
+		be.testSetDissolved();
+		h.succeedWhen(() -> {
+			h.assertTrue(be.cooling() && be.stage() == CrystalGrowth.maxStage(false, false),
+					"stage " + be.stage() + " should reach " + CrystalGrowth.maxStage(false, false));
+			hold(p, ItemStack.EMPTY);
+			h.useBlock(AT, p);
+			CrystallizerBlockEntity.ticksPerStage = saved;
+			int got = count(p, s -> s.is(LLContent.CRYSTAL_CLUSTER.asItem()) && CrystalItems.metal(s).equals("cu_ii")
+					&& CrystalItems.ligand(s).equals("ammonia") && CrystalItems.stage(s) == CrystalGrowth.maxStage(false, false));
+			h.assertTrue(got > 0, "harvest should give copper ammine crystals");
+			h.assertFalse(be.hasSolution(), "the vessel should be empty after harvest");
+			p.discard();
+		});
+	}
+
+	/** Iron(III) with ammonia can't form a complex; it fails and empties. */
+	@GameTest(maxTicks = 100)
+	public void ironAmmoniaFails(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("fe_iii")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		h.useBlock(AT, p);
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		be.testSetDissolved();
+		h.runAfterDelay(5, () -> {
+			h.assertTrue(be.failed(), "iron(III) + ammonia should fail");
+			hold(p, ItemStack.EMPTY);
+			h.useBlock(AT, p);
+			h.assertFalse(be.hasSolution(), "a failed batch is poured out");
+			h.assertTrue(count(p, s -> s.is(LLContent.CRYSTAL_CLUSTER.asItem())) == 0, "no crystals from a failed batch");
+			p.discard();
+			h.succeed();
+		});
+	}
+
+	/** Heat from a campfire below dissolves; a wool jacket on three sides means slow cooling. */
+	@GameTest(maxTicks = 700)
+	public void heatDissolvesAndWoolSlowsCooling(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT.below(), Blocks.CAMPFIRE);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		h.setBlock(AT.north(), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
+		h.setBlock(AT.east(), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
+		h.setBlock(AT.west(), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("ni_ii")));
+		h.useBlock(AT, p);
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		h.runAfterDelay(CrystalGrowth.DISSOLVE_TICKS + 5, () -> {
+			h.assertFalse(be.cooling(), "still heated, so not cooling yet");
+			h.setBlock(AT.below(), Blocks.STONE);
+			h.runAfterDelay(3, () -> {
+				h.assertTrue(be.cooling(), "cooling once the heat is gone");
+				h.assertTrue(CrystalGrowth.maxStage(true, false) == CrystalGrowth.FLAWLESS, "slow cooling can reach flawless");
+				p.discard();
+				h.succeed();
+			});
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void labBenchMakesSaltsAndCharms(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.LAB_BENCH);
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(LLContent.COBALT_INGOT));
+		h.useBlock(AT, p);
+		h.assertTrue(count(p, s -> s.is(LLContent.SALTS.get("co_ii"))) >= 2, "a cobalt ingot gives cobalt(II) salt");
+		p.getInventory().add(new ItemStack(Items.REDSTONE, 4));
+		hold(p, new ItemStack(LLContent.SALTS.get("co_ii")));
+		h.useBlock(AT, p);
+		h.assertTrue(count(p, s -> s.is(LLContent.SALTS.get("co_iii"))) >= 1, "redstone oxidizes cobalt(II) to cobalt(III)");
+		p.getInventory().add(new ItemStack(Items.COPPER_INGOT, 4));
+		hold(p, CrystalItems.crystal("co_ii", "water", CrystalGrowth.MEDIUM, 1));
+		h.useBlock(AT, p);
+		int expected = CrystalField.of(Chemistry.get(), "co_ii", "water").unpaired();
+		int charms = count(p, s -> s.is(LLContent.CHARM) && CharmItem.unpaired(s) == expected);
+		h.assertTrue(charms == 1, "a crystal and copper make a charm with " + expected + " unpaired electrons");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 80)
+	public void humiditySensorTurnsPinkNearWater(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTAL_CLUSTER.defaultBlockState().setValue(CrystalBlock.STAGE, 2));
+		CrystalBlockEntity be = (CrystalBlockEntity) h.getBlockEntity(AT, CrystalBlockEntity.class);
+		be.set("co_ii", "chloride");
+		h.assertFalse(h.getBlockState(AT).getValue(CrystalBlock.ACTIVE), "dry to start");
+		h.setBlock(AT.east(), Blocks.WATER);
+		h.succeedWhen(() -> {
+			h.assertTrue(h.getBlockState(AT).getValue(CrystalBlock.ACTIVE), "wet sensor should be active");
+			h.assertTrue(be.color() == CrystalBlockEntity.PINK, "wet sensor shows pink");
+			h.assertTrue(h.getBlockState(AT).getSignal(h.getLevel(), h.absolutePos(AT), net.minecraft.core.Direction.EAST) > 0,
+					"wet sensor gives redstone power");
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void ironDetectorFindsOre(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTAL_CLUSTER.defaultBlockState().setValue(CrystalBlock.STAGE, 2));
+		CrystalBlockEntity be = (CrystalBlockEntity) h.getBlockEntity(AT, CrystalBlockEntity.class);
+		be.set("fe_ii", "phen");
+		h.setBlock(new BlockPos(5, 0, 5), Blocks.IRON_ORE);
+		h.succeedWhen(() -> h.assertTrue(h.getBlockState(AT).getValue(CrystalBlock.ACTIVE), "iron ore within 8 blocks lights it"));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void charmPullsItems(GameTestHelper h) {
+		floor(h);
+		ServerPlayer p = player(h);
+		Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
+		p.teleportTo(at.x, at.y, at.z);
+		ItemStack charm = new ItemStack(LLContent.CHARM);
+		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+		tag.putString("metal", "cr_iii");
+		tag.putString("ligand", "water");
+		tag.putInt("unpaired", 3);
+		charm.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+		p.getInventory().add(charm);
+		ItemEntity item = h.spawnItem(Items.DIAMOND, new Vec3(4.5, 1, 4.5));
+		item.setPickUpDelay(1000);
+		double start = item.position().distanceTo(p.position());
+		h.onEachTick(() -> LigandLab.charmPull(p));
+		h.succeedWhen(() -> {
+			double d = item.position().distanceTo(p.position());
+			h.assertTrue(d < start - 1.5, "item should be pulled closer (" + start + " -> " + d + ")");
+			p.discard();
+		});
+	}
+}

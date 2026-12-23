@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone_meal",
+    "minecraft:bone_meal",
+    "minecraft:glass_bottle",
+    "minecraft:coal"
+  ],
+  "result": {
+    "id": "ligand_lab:ammonia_flask",
+    "count": 1
+  }
+}
