@@ -1,0 +1,16 @@
+[Unit]
+Description=Midway Misc Mods Minecraft server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=minecraft
+WorkingDirectory=/opt/minecraft
+ExecStart=/opt/minecraft/start.sh
+Restart=on-failure
+RestartSec=10
+# Gives the server time to save the world when stopped
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

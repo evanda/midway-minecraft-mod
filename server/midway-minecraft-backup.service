@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the Midway Misc Mods world
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/minecraft
+ExecStart=/opt/minecraft/backup.sh

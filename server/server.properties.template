@@ -1,0 +1,11 @@
+# Midway Misc Mods server settings. Copy to server.properties after the first start.
+online-mode=true
+white-list=true
+enforce-whitelist=true
+max-players=12
+difficulty=normal
+level-name=world
+motd=Midway Misc Mods server
+spawn-protection=0
+view-distance=10
+simulation-distance=8
