@@ -41,7 +41,12 @@ public class CartLook extends ElementHolder {
 		body.setShadowRadius(roadster ? 0.6F : 0.5F);
 		body.setShadowStrength(0.8F);
 		body.setViewRange(2.0F);
-		update();
+		// item displays turn their item half a turn before drawing it; undo that so the model's front stays +X
+		body.setRightRotation(new Quaternionf().rotateY((float) Math.PI));
+		// carts load with their chunk; read the rails under them from the first tick on, not here
+		variant = roadster ? "roadster_closed" : "cart_body";
+		body.setItem(DisplayItems.model(roadster ? "roadster" : "cart_body", roadster ? "closed" : null));
+		body.setYaw(cart.getYRot());
 		addPassengerElement(body);
 	}
 
@@ -86,12 +91,16 @@ public class CartLook extends ElementHolder {
 				}
 			}
 		} else {
-			yaw = (float) Math.toRadians(-cart.getYRot());
+			yaw = 0;
 		}
-		if (yaw != lastYaw || pitch != lastPitch) {
-			lastYaw = yaw;
+		// the display turns with its own yaw (kept at the cart's), so turn the model by the rest of the way
+		float cartYaw = cart.getYRot();
+		float relative = roadster ? yaw + (float) Math.toRadians(cartYaw) : 0;
+		if (relative != lastYaw || pitch != lastPitch || cartYaw != body.getYaw()) {
+			lastYaw = relative;
 			lastPitch = pitch;
-			body.setLeftRotation(new Quaternionf().rotateY(yaw).rotateZ(pitch));
+			body.setYaw(cartYaw);
+			body.setLeftRotation(new Quaternionf().rotateY(relative).rotateZ(pitch));
 		}
 	}
 

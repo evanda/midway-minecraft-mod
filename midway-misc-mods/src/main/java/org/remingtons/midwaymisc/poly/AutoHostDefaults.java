@@ -23,7 +23,7 @@ public final class AutoHostDefaults implements PreLaunchEntrypoint {
 		}
 		JsonObject cfg = new JsonObject();
 		cfg.addProperty("enabled", true);
-		cfg.addProperty("require", true);
+		cfg.addProperty("required", true);
 		cfg.addProperty("message", MESSAGE);
 		try {
 			Files.createDirectories(file.getParent());

@@ -73,6 +73,8 @@ public class BikeGameTests {
 
 	@GameTest(maxTicks = 40, structure = "midway_misc_test:track_area", padding = 8, skyAccess = true)
 	public void twoPlayersRideMobsDont(GameTestHelper h) {
+		// off by default, because a plain game draws both riders in the same spot
+		org.remingtons.midwaymisc.config.Configs.get().bikePassenger = true;
 		DirtBikeEntity bike = bike(h);
 		h.assertFalse(h.spawn(EntityTypes.PIG, new Vec3(1.5, TrackBuilder.Y, 1.5)).startRiding(bike), "a pig can't ride the bike");
 		Player a = h.makeMockPlayer(GameType.SURVIVAL);

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "plain_client_test_base",
+  "version": "0",
+  "name": "Plain client test base",
+  "environment": "client"
+}

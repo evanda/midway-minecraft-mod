@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FABRIC_API = "P7dR8mSH"
-MODMENU = "mOgUt4GM"
 
 
 def main():
@@ -22,12 +21,15 @@ def main():
     token = os.environ["MODRINTH_TOKEN"]
     projects = dict(p.split("=", 1) for p in os.environ.get("MODRINTH_PROJECTS", "").split(",") if "=" in p)
     changelog = (ROOT / "CHANGELOG.md").read_text()
+    with urllib.request.urlopen(urllib.request.Request("https://api.modrinth.com/v2/project/polymer",
+                                                       headers={"User-Agent": "midway-misc-mods-release"}), timeout=60) as r:
+        polymer = json.load(r)["id"]
     for module, project in projects.items():
         jar = next(p for p in (ROOT / module / "build/libs").glob("*.jar") if not p.name.endswith("-sources.jar"))
         data = {"name": f"{a.version}", "version_number": jar.stem.split("-")[-1], "changelog": changelog, "game_versions": ["26.4.1"],
                 "version_type": "release", "loaders": ["fabric"], "featured": True, "project_id": project, "file_parts": ["jar"],
                 "dependencies": [{"project_id": FABRIC_API, "dependency_type": "required"},
-                                 {"project_id": MODMENU, "dependency_type": "optional"}]}
+                                 {"project_id": polymer, "dependency_type": "required"}]}
         boundary = uuid.uuid4().hex
         body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\nContent-Type: application/json\r\n\r\n{json.dumps(data)}\r\n"
                 f"--{boundary}\r\nContent-Disposition: form-data; name=\"jar\"; filename=\"{jar.name}\"\r\nContent-Type: application/java-archive\r\n\r\n"

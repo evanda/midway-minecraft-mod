@@ -6,4 +6,4 @@ pluginManagement {
 	}
 }
 rootProject.name = 'midway-minecraft-mod'
-include 'midway-misc-mods', 'ligand-lab', 'heat-treat'
+include 'midway-misc-mods', 'ligand-lab', 'heat-treat', 'plain-client-test'

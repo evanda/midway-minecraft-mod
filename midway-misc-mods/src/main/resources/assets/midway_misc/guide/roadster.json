@@ -21,11 +21,11 @@
     },
     {
       "heading": "Two seats",
-      "text": "Two players can ride. The second person to climb in sits beside the driver."
+      "text": "One player rides. A server operator can turn on a second seat beside the driver with /midwaymisc set twoSeats true."
     },
     {
       "heading": "Headlights",
-      "text": "When two roadsters pass each other, both pop up their headlights and flash them, the way real drivers of these little cars wave at each other.\nThe speed, gap jumping, seats, headlights and the car look can all be changed in Settings: Mod Menu, or type /midwaymisc."
+      "text": "When two roadsters pass each other, both pop up their headlights and flash them, the way real drivers of these little cars wave at each other.\nServer operators can change the speed, gap jumping, seats and headlights with /midwaymisc. /midwaymisc kit hands an operator a test kit, and /midwaymisc track builds a test loop."
     }
   ]
 }

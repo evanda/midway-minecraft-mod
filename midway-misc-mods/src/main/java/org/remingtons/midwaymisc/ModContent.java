@@ -73,7 +73,7 @@ public final class ModContent {
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props.setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id(name));
 		// plain games see paper with our block's model, so their game doesn't try to place a block of its own
-		Registry.register(BuiltInRegistries.ITEM, itemKey, new PolymerBlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix(), Items.PAPER));
+		Registry.register(BuiltInRegistries.ITEM, itemKey, new PolymerBlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix(), Items.PAPER, true));
 		return block;
 	}
 

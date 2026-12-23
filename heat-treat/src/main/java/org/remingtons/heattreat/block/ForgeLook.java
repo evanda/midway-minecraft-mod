@@ -24,6 +24,7 @@ public class ForgeLook extends ElementHolder {
 	private ItemStack shown = ItemStack.EMPTY;
 	private Direction facing;
 
+	/** Made while the chunk loads, so it reads nothing from the world until its first tick. */
 	ForgeLook(ServerLevel level, BlockPos pos) {
 		this.level = level;
 		this.pos = pos;
@@ -32,7 +33,6 @@ public class ForgeLook extends ElementHolder {
 		item.setViewRange(1.0F);
 		item.setScale(new Vector3f(0.6F));
 		item.setTranslation(new Vector3f(0, 0.5F + 1F / 64F, 0));
-		refresh();
 		addElement(item);
 	}
 

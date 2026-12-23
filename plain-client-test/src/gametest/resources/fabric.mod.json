@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "plain_client_test",
+  "version": "0",
+  "name": "Plain client test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["org.remingtons.plaintest.PlainClientTest"]
+  },
+  "mixins": ["plain_client_test.mixins.json"]
+}

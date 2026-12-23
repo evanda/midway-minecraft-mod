@@ -33,6 +33,8 @@ public class BikeLook extends ElementHolder {
 		body.setShadowStrength(0.8F);
 		body.setViewRange(2.0F);
 		body.setScale(new Vector3f(MODEL_SCALE));
+		// item displays turn their item half a turn before drawing it; undo that so the model's front stays +X
+		body.setRightRotation(new Quaternionf().rotateY((float) Math.PI));
 		// the display rides at the horse's seat; the model's wheels touch the ground the seat height below
 		body.setTranslation(new Vector3f(0, (float) -DirtBikeEntity.SEAT_HEIGHT, 0));
 		update();
@@ -61,8 +63,10 @@ public class BikeLook extends ElementHolder {
 		lean += (target - lean) * 0.35F;
 		if (yaw != lastYaw || Math.abs(target - lean) > 0.05F) {
 			lastYaw = yaw;
-			// the model's front is +X; turn it to the bike's heading (yaw 0 faces +Z), then lean about its length
-			body.setLeftRotation(new Quaternionf().rotateY((float) Math.toRadians(-yaw - 90)).rotateX((float) Math.toRadians(lean)));
+			// the display turns with its own yaw, which the rider's game also sets to the horse's while riding; keep
+			// it at the bike's yaw, then turn the model (front +X) a quarter turn to face that way and lean it
+			body.setYaw(yaw);
+			body.setLeftRotation(new Quaternionf().rotateY((float) (-Math.PI / 2)).rotateX((float) Math.toRadians(lean)));
 		}
 	}
 }

@@ -21,13 +21,13 @@ public final class RoadsterConfig {
 	public boolean gapBridging = true;
 	public int maxGapBlocks = 1;
 	public double minBridgeSpeed = 2.0;
-	public boolean twoSeats = true;
+	public boolean twoSeats = false;
 	public boolean headlightGreeting = true;
 	public double greetRadius = 3.0;
 	public int greetCooldownSeconds = 10;
 	public boolean greetRequiresRider = false;
 	public double bikeTopSpeed = 16.0;
-	public boolean bikePassenger = true;
+	public boolean bikePassenger = false;
 	public double bikeHopHeight = 1.5;
 	public int raceIdleTimeoutMinutes = 10;
 	// client

@@ -1,8 +1,0 @@
-name = "Midway Misc: Ligand Lab"
-filename = "ligand-lab-1.0.0+mc26.4.1.jar"
-side = "both"
-
-[download]
-url = "https://github.com/evanda/midway-minecraft-mod/releases/download/v1.0.0/ligand-lab-1.0.0%2Bmc26.4.1.jar"
-hash-format = "sha512"
-hash = "8c36e05c46ee50ca079f2900e4c848dc0ee678132f5cec3b08ca3b14ddf8256d1d4a410381b95ec8a28a3701f437cfc1e082d6b99d2004534219a65f611e90e1"

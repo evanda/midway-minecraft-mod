@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 public class SeatGameTests {
 	@GameTest(maxTicks = 40)
 	public void twoSeats(GameTestHelper h) {
+		// off by default, because a plain game draws both riders in the same spot
+		org.remingtons.midwaymisc.config.Configs.get().twoSeats = true;
 		TrackBuilder.floor(h, 0, 4, 1, 1);
 		TrackBuilder.eastWest(h, 0, 4, 1, 0);
 		Minecart m = CartGameTests.cart(h, 2, 1, 0, 0);

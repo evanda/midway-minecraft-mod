@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0 (December 23, 2026)
+
+Players no longer install anything. They use the normal Minecraft launcher; only the server runs Fabric, with Polymer, and it sends everyone a resource pack when they join.
+
+**Changed**
+- The roadster, the dirt bike, the race blocks, crystals, crystallizers, the forge, the crucible and the oil cauldron are drawn from the server's resource pack, so a plain game sees them.
+- The dirt bike steers like a horse: it turns where you look, and Space charges a hop. Top speed, hops and one-block steps are the same as before.
+- The guide is a written book, with its pictures.
+- Settings are changed by operators with `/midwaymisc` (there is no settings screen in the game any more).
+- Crystals can be walked through.
+- The roadster's second seat and the bike's passenger seat are off by default, because a plain game draws both riders in the same spot. Operators can turn them on with `/midwaymisc set twoSeats true` and `/midwaymisc set bikePassenger true`.
+
+**New**
+- `/midwaymisc kit` gives an operator a test kit: rails, minecarts, a dirt bike, the race blocks and samples from Ligand Lab and Heat Treat.
+- `/midwaymisc track` builds a small powered test loop with a roadster, a dirt bike and two jump ramps where you stand.
+- Each release lists the server's jars in `server-mods.txt`, and the server start scripts fetch the latest release by themselves.
+
+**Removed**
+- The Prism and Modrinth App packs, the Mod Menu settings screen and the recipe viewer add-on.
+- Spinning wheels, the hurt wobble and the rising engine note.
+
 ## 1.0.0 (December 23, 2026)
 
 First release, for Minecraft Java 26.4.1 with Fabric.

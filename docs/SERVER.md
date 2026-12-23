@@ -10,14 +10,28 @@ This is how to run the server on a home computer so everyone can play together. 
 
 ## First-time setup
 
-1. **Make a folder** for the server: `C:\minecraft` on Windows, or `/opt/minecraft` on Linux. Copy everything from this repo's `server/` folder into it.
+Only the server runs mods. Players use the normal Minecraft launcher with nothing installed; the server sends them a resource pack when they join.
+
+1. **Make a folder** for the server: `C:\minecraft` on Windows, or `/opt/minecraft` on Linux or a Mac. Copy everything from this repo's `server/` folder into it.
 2. **Get the Fabric server.** Go to [fabricmc.net/use/server](https://fabricmc.net/use/server/), choose Minecraft 26.4.1 and Loader 0.20.1, download the server jar into the folder, and keep its name (it starts with `fabric-server`).
-3. **Settings.** On Linux copy `server.env.example` to `server.env` and fill it in. On Windows edit the three lines at the top of `start.bat`. `PACK_URL` is the link to the pack's `pack.toml`: `https://raw.githubusercontent.com/evanda/midway-minecraft-mod/packs/packs/workshop/pack.toml` for the Workshop pack, or the same link with `roadster` in place of `workshop` for the Midway Misc Pack. Each release updates the files behind that link. With `PACK_URL` set, the server updates its mods every time it starts.
-4. **Mod updater.** Download `packwiz-installer-bootstrap.jar` from [its releases page](https://github.com/packwiz/packwiz-installer-bootstrap/releases) into the folder. Without `PACK_URL`, skip this and put the mods in a `mods` folder yourself: Fabric API and the three Midway Misc jars.
-5. **First start.** Run `start.sh` (Linux) or double-click `start.bat` (Windows). It stops and asks about Minecraft's EULA. Read [the EULA](https://aka.ms/MinecraftEULA); if you agree, open `eula.txt`, change `eula=false` to `eula=true`, and save. Accepting it is your call as the server owner.
-6. **Start it again** and wait for `Done`. Type `stop` to shut it down, then copy `server.properties.template` over `server.properties`.
-7. **Bring the Realm world over** (below), then start again.
-8. **Whitelist** (below).
+3. **Settings.** On Linux or a Mac, copy `server.env.example` to `server.env` and change it if you like. On Windows, edit the three lines at the top of `start.bat`. With `AUTO_UPDATE=yes` (the default), the start script puts the latest release in the `mods` folder every time it starts: the three Midway Misc jars, Fabric API and Polymer. To manage the `mods` folder by hand instead, set `AUTO_UPDATE=no` and download the jars that the release's `server-mods.txt` lists.
+4. **First start.** Run `start.sh` (Linux or Mac) or double-click `start.bat` (Windows). It stops and asks about Minecraft's EULA. Read [the EULA](https://aka.ms/MinecraftEULA); if you agree, open `eula.txt`, change `eula=false` to `eula=true`, and save. Accepting it is your call as the server owner.
+5. **Start it again** and wait for `Done` and `Resource pack created`. Type `stop` to shut it down, then copy `server.properties.template` over `server.properties`.
+6. **Bring the Realm world over** (below), then start again.
+7. **Whitelist** (below).
+
+## The resource pack
+
+The mods build the pack themselves each time the server starts, and the server hands it out on the Minecraft port, so there's nothing to host. The first start writes `config/polymer/auto-host.json` with the pack turned on and required. Players who decline it can't join; the install guide tells them how to turn server packs back on.
+
+## Testing as an operator
+
+Make yourself an operator in the server window with `op <your name>`. Then, in the game:
+
+- `/midwaymisc kit` gives you a test kit: rails, minecarts, a dirt bike, the race blocks, the guide and samples from Ligand Lab and Heat Treat.
+- `/midwaymisc track` builds a small powered rail loop where you stand, with a roadster on it, a dirt bike and two jump ramps. Right-click the roadster to get in.
+- `/race place bike_park` and `/race place rail_circuit` build the two full courses.
+- `/midwaymisc` lists the settings, `/midwaymisc set <name> <value>` changes one (for example `/midwaymisc set twoSeats true` for the roadster's second seat), and `/midwaymisc reload` rereads `config/midway_misc.json`.
 
 ## Moving the Realm world
 
@@ -59,8 +73,8 @@ sudo systemctl enable --now midway-minecraft midway-minecraft-backup.timer
 
 ## After each release
 
-Restart the server. With `PACK_URL` set it pulls the new mods by itself. Players update their pack in the Modrinth App (an Update button on the instance). Someone on an older version is told which pack version to install when they try to join.
+Restart the server. With `AUTO_UPDATE=yes` it fetches the new mods by itself, and players get the new resource pack the next time they join. Players never update anything.
 
 ## If the server is down
 
-One player can open a copy of the world in single player and use Open to LAN for people in the same house.
+Wait for it to come back. Don't open a copy of the server's world in single player: without the mods, the game removes the mod blocks and items from that copy.

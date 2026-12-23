@@ -39,13 +39,14 @@ public class LeaderboardText extends ElementHolder {
 		Vector3f center = new Vector3f(0, 0.5F, 0).add(out.mul(0.5F - 2F / 16F - 0.01F));
 		text.setTranslation(center);
 		text.setLeftRotation(new Quaternionf().rotateY((float) Math.toRadians(-facing.toYRot())));
+		// made while the chunk loads, so the text is read from the block entity on the first tick, not here
+		text.setText(render(List.of()));
 		addElement(text);
-		refresh();
 	}
 
 	@Override
 	protected void onTick() {
-		if (level.getGameTime() % 10 == 0) {
+		if (shown == null || level.getGameTime() % 10 == 0) {
 			refresh();
 		}
 	}
@@ -84,7 +85,8 @@ public class LeaderboardText extends ElementHolder {
 	/** Text displays draw 40 px of text per block at scale 1. Fit the widest line and all lines inside 1.5 x 1.6 blocks. */
 	static float scaleFor(List<String> lines) {
 		int n = Math.max(1, Math.min(lines.size(), MAX_LINES));
-		int widest = 8;
+		// an empty board shows a one-line hint about as long as "Link with a Course Wand"
+		int widest = lines.isEmpty() ? 24 : 8;
 		for (int i = 0; i < Math.min(lines.size(), MAX_LINES); i++) {
 			widest = Math.max(widest, lines.get(i).length());
 		}

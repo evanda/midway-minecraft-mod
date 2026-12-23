@@ -96,7 +96,7 @@ public class CrystallizerBlock extends Block implements EntityBlock, PolymerText
 
 	@Override
 	public ElementHolder createElementHolder(ServerLevel level, BlockPos pos, BlockState initial) {
-		return new BlockModelHolder(level, pos, l -> {
+		return new BlockModelHolder(level, pos, Poly.displayModel("crystallizer", "fill" + initial.getValue(FILL), 0x6A8FD8), l -> {
 			BlockState state = l.getBlockState(pos);
 			int fill = state.hasProperty(FILL) ? state.getValue(FILL) : initial.getValue(FILL);
 			int color = l.getBlockEntity(pos) instanceof CrystallizerBlockEntity be ? be.color() : 0x6A8FD8;

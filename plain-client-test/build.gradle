@@ -1,0 +1,55 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+// A plain game for testing: Minecraft with only Fabric API's test runner, none of our mods and no Polymer.
+// Its client test joins a separately started server running the mods (see docs/TESTING.md).
+base { archivesName = 'plain-client-test' }
+version = '0'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'plain_client_test'
+		enableGameTests = false
+		enableClientGameTests = true
+		// Evanda accepted the Minecraft EULA for automated test runs on Dec 22, 2026.
+		eula = true
+	}
+}
+
+afterEvaluate {
+	loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
+		vmArg '-Dmidway.headless=true'
+		vmArg "-Dplaintest.server=${System.getProperty('plaintest.server', 'localhost:25565')}"
+		vmArg "-Dplaintest.console=${System.getProperty('plaintest.console', '')}"
+		vmArg "-Dplaintest.scenes=${System.getProperty('plaintest.scenes', 'all')}"
+		programArgs '--username', 'Tester'
+	}
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+
+// A throwaway test server in build/testsrv, set up and run by tools/plain_client_test.sh.
+repositories {
+	exclusiveContent {
+		forRepository { maven { url 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+configurations { testServerMods { transitive = false } }
+dependencies {
+	testServerMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	testServerMods "maven.modrinth:polymer:${project.polymer_version}"
+}
+tasks.register('prepareTestServer', Sync) {
+	into layout.buildDirectory.dir('testsrv/mods')
+	from configurations.testServerMods
+	[':midway-misc-mods', ':ligand-lab', ':heat-treat'].each { p -> from(project(p).tasks.named('jar')) }
+}

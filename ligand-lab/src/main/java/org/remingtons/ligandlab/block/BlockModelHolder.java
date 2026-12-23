@@ -18,14 +18,22 @@ public class BlockModelHolder extends ElementHolder {
 	private final Function<ServerLevel, ItemStack> look;
 	private final ItemDisplayElement display = new ItemDisplayElement();
 	private ItemStack shown = ItemStack.EMPTY;
+	private boolean firstTick = true;
 
-	public BlockModelHolder(ServerLevel level, BlockPos pos, Function<ServerLevel, ItemStack> look) {
+	/**
+	 * {@code initial} is shown until the first tick: holders are made while their chunk loads, when reading the world
+	 * (the block entity, say) would wait on that same chunk.
+	 */
+	public BlockModelHolder(ServerLevel level, BlockPos pos, ItemStack initial, Function<ServerLevel, ItemStack> look) {
 		this.level = level;
 		this.pos = pos;
 		this.look = look;
 		display.setItemDisplayContext(ItemDisplayContext.NONE);
 		display.setViewRange(1.0F);
-		refresh();
+		// item displays turn their item half a turn; undo it so the block model lines up as it would in the world
+		display.setRightRotation(new org.joml.Quaternionf().rotateY((float) Math.PI));
+		shown = initial;
+		display.setItem(initial);
 		addElement(display);
 	}
 
@@ -35,7 +43,8 @@ public class BlockModelHolder extends ElementHolder {
 
 	@Override
 	protected void onTick() {
-		if ((level.getGameTime() + pos.hashCode()) % 10 == 0) {
+		if (firstTick || (level.getGameTime() + pos.hashCode()) % 10 == 0) {
+			firstTick = false;
 			refresh();
 		}
 	}

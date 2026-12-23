@@ -129,7 +129,7 @@ public final class LLContent {
 	private static Block block(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
 		Block b = registerBlock(name, factory, props);
 		// plain games see paper with our block's model, so their game doesn't try to place a block of its own
-		registerItem(name, p -> new PolymerBlockItem(b, p.useBlockDescriptionPrefix(), Items.PAPER));
+		registerItem(name, p -> new PolymerBlockItem(b, p.useBlockDescriptionPrefix(), Items.PAPER, true));
 		return b;
 	}
 

@@ -1,58 +1,72 @@
 name: release
-# Runs when a version tag like v1.0.0 is pushed, or by hand from the Actions tab (Run workflow, then type the version).
+# Publishes a GitHub release by itself whenever mod_version in gradle.properties changes on main.
+# If a release for that version already exists, it does nothing. "Run workflow" in the Actions tab does the same by hand.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [gradle.properties]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Version tag to release, like v1.0.0'
-        required: true
-        default: 'v1.0.0'
 
 permissions:
   contents: write
+
+concurrency: release
 
 jobs:
   release:
     runs-on: ubuntu-latest
     env:
+      GH_TOKEN: ${{ github.token }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '25' }
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build --stacktrace
-      - name: Packs for this tag
+      - name: Version
+        id: v
         run: |
-          python3 tools/make_packs.py --tag "$TAG" --pack-version "${TAG#v}"
-          python3 tools/make_mrpack.py --version "${TAG#v}" --out build/mrpack
-      - name: Publish the pack files the server reads (branch "packs")
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tmp="$(mktemp -d)"
-          cp -r packs "$tmp/"
-          cd "$tmp"
-          git init -q -b packs
-          git -c user.name=midway-release -c user.email=noreply@github.com add packs
-          git -c user.name=midway-release -c user.email=noreply@github.com commit -qm "Packs for $TAG"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" packs
-      - name: GitHub release with the jars and packs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          files="$(ls midway-misc-mods/build/libs/midway-misc-mods-*+mc*[0-9].jar ligand-lab/build/libs/ligand-lab-*+mc*[0-9].jar \
-            heat-treat/build/libs/heat-treat-*+mc*[0-9].jar build/mrpack/*.mrpack)"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" $files --clobber
-          else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "Midway Misc Mods $TAG" --notes-file CHANGELOG.md $files
+          version="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release v$version already exists, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+      - if: steps.v.outputs.skip != 'true'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - if: steps.v.outputs.skip != 'true'
+        uses: gradle/actions/setup-gradle@v4
+      # builds the three mods and runs every server game test; a failing test stops the release
+      - if: steps.v.outputs.skip != 'true'
+        run: ./gradlew build --stacktrace
+      - name: Release notes from CHANGELOG.md
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          awk -v v="${{ steps.v.outputs.version }}" '
+            /^## / { on = (index($0, "## " v " ") == 1 || $0 == "## " v) ; next }
+            on { print }' CHANGELOG.md > notes.md
+          cat docs/release-footer.md >> notes.md
+      - name: GitHub release with the server mods
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          tag="${{ steps.v.outputs.tag }}"
+          files="$(ls midway-misc-mods/build/libs/midway-misc-mods-*+mc*[0-9].jar ligand-lab/build/libs/ligand-lab-*+mc*[0-9].jar \
+            heat-treat/build/libs/heat-treat-*+mc*[0-9].jar)"
+          # server-mods.txt: every jar the server needs, read by server/update-mods.sh
+          fapi="$(sed -n 's/^fabric_api_version=//p' gradle.properties)"
+          poly="$(sed -n 's/^polymer_version=//p' gradle.properties)"
+          enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+          : > server-mods.txt
+          for f in $files; do
+            n="$(basename "$f")"
+            echo "$n https://github.com/${GITHUB_REPOSITORY}/releases/download/$tag/$(enc "$n")" >> server-mods.txt
+          done
+          echo "fabric-api-$fapi.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$(enc "$fapi")/fabric-api-$(enc "$fapi").jar" >> server-mods.txt
+          echo "polymer-$poly.jar https://api.modrinth.com/maven/maven/modrinth/polymer/$(enc "$poly")/polymer-$(enc "$poly").jar" >> server-mods.txt
+          cat server-mods.txt
+          while read -r n u; do curl -fsSIL -o /dev/null "$u" || [[ "$u" == *"/releases/download/"* ]] || { echo "can't reach $u"; exit 1; }; done < server-mods.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Midway Misc Mods $tag" --notes-file notes.md $files server-mods.txt
       - name: Modrinth
-        if: env.MODRINTH_TOKEN != ''
+        if: steps.v.outputs.skip != 'true' && env.MODRINTH_TOKEN != ''
         env:
           MODRINTH_PROJECTS: ${{ vars.MODRINTH_PROJECTS }}
-        run: python3 tools/modrinth_publish.py --version "${TAG#v}"
+        run: python3 tools/modrinth_publish.py --version "${{ steps.v.outputs.version }}"

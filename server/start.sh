@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Midway Misc Mods server: bring the mods up to date from the pack, then start Minecraft.
+# Midway Misc Mods server: bring the mods up to the latest release, then start Minecraft.
 # Settings come from server.env next to this script (see server.env.example).
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f server.env ] && . ./server.env
 
-PACK_URL="${PACK_URL:-}"
+AUTO_UPDATE="${AUTO_UPDATE:-yes}"
 MEMORY="${MEMORY:-4G}"
 SERVER_JAR="${SERVER_JAR:-$(ls fabric-server*.jar 2>/dev/null | head -n 1 || true)}"
 
@@ -14,14 +14,8 @@ if [ -z "$SERVER_JAR" ] || [ ! -f "$SERVER_JAR" ]; then
   exit 1
 fi
 
-if [ -n "$PACK_URL" ]; then
-  if [ -f packwiz-installer-bootstrap.jar ]; then
-    # -s server installs only the mods the server needs; client-only mods are skipped
-    java -jar packwiz-installer-bootstrap.jar -g -s server "$PACK_URL" \
-      || echo "Couldn't update mods from the pack. Starting with the mods already in the mods folder."
-  else
-    echo "PACK_URL is set but packwiz-installer-bootstrap.jar is missing (step 4 in docs/SERVER.md). Starting with the mods already here."
-  fi
+if [ "$AUTO_UPDATE" = yes ]; then
+  ./update-mods.sh
 fi
 
 if [ ! -f eula.txt ] || ! grep -q '^eula=true' eula.txt; then

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
 import org.remingtons.midwaymisc.mixin.AbstractHorseAccessor;
+import org.remingtons.midwaymisc.mixin.EntityAccessor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -85,10 +86,6 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 
 	public DirtBikeEntity(EntityType<? extends DirtBikeEntity> type, Level level) {
 		super(type, level);
-		// what plain games see: an invisible horse that makes no sound of its own, wearing a saddle they don't draw
-		setInvisible(true);
-		setSilent(true);
-		setItemSlot(EquipmentSlot.SADDLE, hiddenSaddle());
 	}
 
 	/** A saddle with no look of its own: it tells a plain game the horse can be steered, and draws nothing. */
@@ -109,7 +106,15 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer player, boolean initial) {
 		// the bike's color means nothing to a horse (and has the id of a horse's own byte field), so swap it for the tame flag
 		data.removeIf(v -> v.id() == COLOR.id());
+		// and the horse is invisible (shared flag 5) and makes no sounds of its own
+		byte shared = entityData.get(DATA_SHARED_FLAGS_ID);
+		boolean hadShared = data.removeIf(v -> v.id() == DATA_SHARED_FLAGS_ID.id());
+		if (initial || hadShared) {
+			data.add(SynchedEntityData.DataValue.create(DATA_SHARED_FLAGS_ID, (byte) (shared | 1 << 5)));
+		}
 		if (initial) {
+			data.removeIf(v -> v.id() == EntityAccessor.midwayMisc$silent().id());
+			data.add(SynchedEntityData.DataValue.create(EntityAccessor.midwayMisc$silent(), true));
 			data.add(SynchedEntityData.DataValue.create(AbstractHorseAccessor.midwayMisc$flags(), (byte) 2));
 		}
 	}
@@ -134,6 +139,11 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 		super.tick();
 		if (level() instanceof ServerLevel server) {
 			engineSound(server);
+			// what plain games see wears a saddle they don't draw, which lets them steer it; loading a bike from a save
+			// or a command can clear the slot, so put it back
+			if (getItemBySlot(EquipmentSlot.SADDLE).isEmpty()) {
+				setItemSlot(EquipmentSlot.SADDLE, hiddenSaddle());
+			}
 		}
 		if (level().isClientSide()) {
 			double dx = getX() - xo;

@@ -20,7 +20,7 @@ repositories {
 	}
 }
 configurations { polymerBundle }
-def polymerLibs = rootProject.layout.buildDirectory.dir("polymer-libs/${project.polymer_version}")
+def polymerLibs = layout.buildDirectory.dir("polymer-libs/${project.polymer_version}")
 def extractPolymer = tasks.register('extractPolymer', Copy) {
 	from({ zipTree(configurations.polymerBundle.singleFile) }) {
 		include 'META-INF/jars/*.jar'
@@ -35,7 +35,7 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	polymerBundle "maven.modrinth:polymer:${project.polymer_version}"
-	implementation files(polymerLibs.map { dir -> dir.asFileTree.matching { include '*.jar' }.files.sort() }) { builtBy extractPolymer }
+	implementation fileTree(polymerLibs) { include '*.jar'; builtBy extractPolymer }
 	testImplementation platform('org.junit:junit-bom:5.13.4')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

@@ -6,7 +6,7 @@ Dec 22, 2026 · @Evanda
 
 Build a Fabric mod for Minecraft Java 26.4.1, called **Midway Misc Mods** (mod id `midway_misc`), that turns every rideable minecart into a black early-90s two-seat roadster with pop-up headlights. Carts run at 3x vanilla top speed (24 blocks/second), roll across one missing rail, seat two players, and flash their headlights at each other when they pass. The same mod adds a dyeable trail-style dirt bike, timed races with checkpoints and leaderboards, and a ready-made bike park. Two more mods in the same repo, **Ligand Lab** (crystal growing) and **Heat Treat** (alloys and heat treating), go on the Workshop server along with the Create mod once Create has a compatible build.
 
-**Where it runs:** Evanda’s own Fabric dedicated server is the main way to play (section “Running your own server”), with one pack per server so installs stay one-click. In single player the mods just work. They are not client-only: speed, gap, seat, race and crafting logic runs on the server, and the models run on each player’s computer, so the server and every player use the same pack.
+**Where it runs (since 2.0.0):** only on Evanda’s own Fabric dedicated server. Players use the normal Minecraft launcher with nothing installed; the server sends them a resource pack when they join (section “2.0.0: server-only”). Version 1.0.0 needed the mods on every player’s computer too; the plan below describes that design, and the 2.0.0 section says what changed.
 
 **The old Realm:** Java Realms cannot run mods. The Realm world moves to Evanda’s server (steps in “Running your own server”). **Create:** no Create build exists yet for Minecraft 26.x on any loader. Evanda chose to stay on 26.4.1 and add Create to the Workshop pack when a matching build ships (section “Create and the version choice”).
 
@@ -18,8 +18,35 @@ Build a Fabric mod for Minecraft Java 26.4.1, called **Midway Misc Mods** (mod i
 | Loader | Fabric Loader 0.20.1, Fabric API 0.170.1+26.4.1, Loom 1.20, Gradle 9.9.4, Java 25 |
 | Our mods | Midway Misc Mods (vehicles, races), Ligand Lab (crystals), Heat Treat (alloys) |
 | Physics | Vanilla’s newer minecart physics, forced on, with a configurable top speed |
-| Distribution | Two packs on Modrinth (`.mrpack`): Midway Misc Pack for vehicles and races, Workshop Pack for crafting |
-| Hosting | Evanda’s own Fabric server; one player hosting is the fallback |
+| Distribution | Server jars on GitHub Releases; players install nothing (2.0.0) |
+| Hosting | Evanda’s own Fabric server with Polymer, which sends players a resource pack |
+
+## 2.0.0: server-only
+
+Dec 23, 2026, Evanda: “as simple for end-users as possible … avoid prism and fabric if possible.” Since 2.0.0 only the server runs Fabric; players use the normal launcher.
+
+**How:** [Polymer](https://modrinth.com/mod/polymer) (0.19.1+26.4.1, LGPL, a server-side library) is a required dependency of all three mods. Each mod's assets go into the pack Polymer builds when the server starts, and Polymer's auto-host hands it out on the Minecraft port, marked required. A pre-launch hook writes `config/polymer/auto-host.json` with that turned on the first time. Every custom block, item and entity tells Polymer what a plain game should be sent in its place:
+
+| Ours | Sent to a plain game |
+| --- | --- |
+| Items (salts, ingots, the wand, crystals) | Paper or a stick with our item model; tools and armor are iron ones with our model, so they keep working the same |
+| Full blocks (ores, metal blocks, lab bench, race controller, forge) | Spare note-block states with our model |
+| Shaped blocks (gates, ramps, crucibles, leaderboard) | Spare tripwire, stair, trapdoor or cactus states with our model |
+| Crystals, crystallizers, oil in a cauldron | An empty spare state (or a vanilla cauldron) plus an item display showing the model, tinted per crystal color |
+| Leaderboard text | A text display on the board's face |
+| Roadster | A vanilla minecart with its body texture made clear, carrying an item display of the roadster model (closed, half-open, open and lit headlights for the greeting) |
+| Dirt bike | An invisible, silent, saddled horse scaled to the bike's seat height, with its speed and jump set from the bike's settings, carrying an item display of the dyed bike model that leans in turns |
+| Guide | A written book built from every installed mod's guide chapters, pictures included (drawn with a font) |
+
+The minecarts' newer physics needs the client to know the `minecart_improvements` feature flag; the server adds it to the features it sends at login.
+
+**What changed for players:** the bike steers like a horse (it goes where you look, Space charges a hop) and has no gradual speed-up. The roadster's second seat and the bike's passenger seat are off by default, since a plain game draws both riders in the same spot (`/midwaymisc set twoSeats true` turns it on). Settings are an operator command, not a screen. The creative menu doesn't list mod items, and there's no recipe viewer. Crystals have no collision. Wheels don't spin, there's no hurt wobble, and the engine sound is a plain loop.
+
+**Operators:** `/midwaymisc kit` gives a test kit from all installed mods; `/midwaymisc track` builds a 20 x 10 powered test loop with a roadster, a bike and two ramps.
+
+**Releases:** `release.yml` runs on every push to `main` that touches `gradle.properties`. If no release exists for `mod_version`, it builds, runs the tests and publishes the release with the jars and `server-mods.txt` (every jar the server needs, with links). `server/start.sh` and `start.bat` read that list from the latest release and update the `mods` folder before each start.
+
+**Testing:** `plain-client-test` is a stock game with only Fabric API's test runner. `tools/plain_client_test.sh` starts a throwaway server with the mods, joins it from that game, accepts the pack and checks and screenshots each scene.
 
 ## Edition, version and loader
 

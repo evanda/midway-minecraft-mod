@@ -8,7 +8,8 @@
     "NewMinecartBehaviorMixin",
     "MinecartSeatsMixin",
     "AbstractHorseAccessor",
-    "EnabledFeaturesMixin"
+    "EnabledFeaturesMixin",
+    "EntityAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

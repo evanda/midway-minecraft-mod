@@ -136,7 +136,7 @@ public class CrystalBlock extends Block implements EntityBlock, PolymerTexturedB
 
 	@Override
 	public ElementHolder createElementHolder(ServerLevel level, BlockPos pos, BlockState initial) {
-		return new BlockModelHolder(level, pos, l -> {
+		return new BlockModelHolder(level, pos, Poly.displayModel("crystal", "stage" + initial.getValue(STAGE), 0xFFFFFF), l -> {
 			BlockState state = l.getBlockState(pos);
 			int stage = state.hasProperty(STAGE) ? state.getValue(STAGE) : initial.getValue(STAGE);
 			int color = l.getBlockEntity(pos) instanceof CrystalBlockEntity be ? be.color() : 0xFFFFFF;
