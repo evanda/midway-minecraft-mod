@@ -21,5 +21,7 @@
   "midway_misc.config.roadster_model": "Roadster look",
   "midway_misc.config.roadster_model.tip": "Show minecarts as the black roadster. Off shows the normal minecart.",
   "midway_misc.config.defaults": "Reset to defaults",
-  "midway_misc.command.opening": "Opening Midway Misc Mods settings"
+  "midway_misc.command.opening": "Opening Midway Misc Mods settings",
+  "item.midway_misc.dirt_bike": "Dirt Bike",
+  "entity.midway_misc.dirt_bike": "Dirt Bike"
 }

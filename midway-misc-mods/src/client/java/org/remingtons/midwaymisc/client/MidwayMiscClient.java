@@ -9,6 +9,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import org.remingtons.midwaymisc.client.greet.HeadlightClientState;
+import net.minecraft.client.Minecraft;
+import org.remingtons.midwaymisc.bike.DirtBikeEntity;
+import org.remingtons.midwaymisc.client.sound.BikeEngineSound;
+import org.remingtons.midwaymisc.client.render.DirtBikeModelLayout;
+import org.remingtons.midwaymisc.client.render.DirtBikeRenderer;
 import org.remingtons.midwaymisc.client.render.RoadsterModelLayout;
 import org.remingtons.midwaymisc.client.render.RoadsterRenderer;
 import org.remingtons.midwaymisc.net.GreetPayload;
@@ -21,6 +26,8 @@ public final class MidwayMiscClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModelLayerRegistry.registerModelLayer(RoadsterRenderer.LAYER, RoadsterModelLayout::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(DirtBikeRenderer.LAYER, DirtBikeModelLayout::createBodyLayer);
+		DirtBikeEntity.engineSoundStarter = bike -> Minecraft.getInstance().getSoundManager().play(new BikeEngineSound(bike));
 		ClientPlayNetworking.registerGlobalReceiver(GreetPayload.TYPE, (payload, context) -> {
 			var level = context.client().level;
 			if (level != null) {

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_dirt_bike",
+  "result": {
+    "id": "midway_misc:dirt_bike"
+  },
+  "target": "midway_misc:dirt_bike"
+}

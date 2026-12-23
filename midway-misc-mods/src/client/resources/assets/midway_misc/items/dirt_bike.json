@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "midway_misc:item/dirt_bike",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -5230042
+      }
+    ]
+  }
+}

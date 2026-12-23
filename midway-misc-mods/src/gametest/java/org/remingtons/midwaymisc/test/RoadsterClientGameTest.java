@@ -24,7 +24,9 @@ public class RoadsterClientGameTest implements FabricClientGameTest {
 				sp.getServer().runCommand("ride @e[type=villager,tag=rider" + i + ",limit=1] mount @e[type=minecart,limit=1]");
 			}
 			sp.getServer().runCommand("tp @a 1.5 -58.6 3.2 160 28");
-			context.getInput().pressKey(o -> o.keyToggleGui);
+			if (!context.computeOnClient(mc -> mc.gui.hud.isHidden())) {
+				context.getInput().pressKey(o -> o.keyToggleGui);
+			}
 			sp.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			context.takeScreenshot("roadster_day");
