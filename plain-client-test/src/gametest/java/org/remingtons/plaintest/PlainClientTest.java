@@ -76,6 +76,9 @@ public class PlainClientTest implements FabricClientGameTest {
 		if (wants(scenes, "recipes")) {
 			recipes();
 		}
+		if (scenes.contains("readme")) {
+			readme();
+		}
 		if (wants(scenes, "ride")) {
 			ride();
 		}
@@ -565,7 +568,64 @@ public class PlainClientTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 	}
 
+	/** Pictures for the README (only when asked for by name, not part of "all"). */
+	private void readme() {
+		int z0 = 22;
+		console("ride Tester dismount", "kill @e[type=!minecraft:player]",
+				"fill 0 " + Y + " " + z0 + " 70 " + (Y + 8) + " 40 minecraft:air",
+				"fill 0 " + (Y - 1) + " " + z0 + " 70 " + (Y - 1) + " 40 minecraft:grass_block",
+				"time set 6000");
+		ctx.waitTicks(10);
+
+		// a row of painted bikes
+		int[] colors = {0xB02E26, 0x3C44AA, 0xF9FFFE, 0x5E7C16, 0xFED83D, 0x1D1D21};
+		for (int i = 0; i < colors.length; i++) {
+			console(String.format("summon midway_misc:dirt_bike %.1f %d %.1f {Rotation:[-60f,0f],Color:%d}", 6.5 + i * 2.2, Y, 26.5, colors[i]));
+		}
+		ctx.waitTicks(20);
+		shot("readme_bikes", 12.0, Y + 2.2, 21.0, 0, 18);
+
+		// a parked roadster flashing its headlights as another one drives past
+		console("kill @e[type=midway_misc:dirt_bike]",
+				"fill 10 " + Y + " 30 60 " + Y + " 30 minecraft:rail[shape=east_west]",
+				"fill 10 " + Y + " 28 60 " + Y + " 28 minecraft:rail[shape=east_west]",
+				"summon minecraft:minecart 33.5 " + Y + " 30.5");
+		ctx.waitTicks(10);
+		console(String.format("tp Tester 37.5 %.1f 31.8 120 18", Y + 1.4));
+		ctx.waitTicks(40);
+		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+		console("summon minecraft:minecart 12.5 " + Y + " 28.5 {Motion:[1.2d,0d,0d]}");
+		for (int i = 0; i < 100; i++) {
+			ctx.waitTick();
+			if (headlightStates().contains("lit")) {
+				ctx.waitTicks(2);
+				break;
+			}
+		}
+		ctx.takeScreenshot("readme_roadster_flash");
+		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+		console("kill @e[type=minecraft:minecart]", "fill 10 " + Y + " 28 60 " + Y + " 30 minecraft:air");
+
+		// the test loop an operator gets from /midwaymisc track
+		console("tp Tester 2 " + Y + " 23 0 0");
+		ctx.waitTicks(10);
+		console("execute as Tester at Tester run midwaymisc track");
+		ctx.waitTicks(30);
+		// a spectator camera stays where it is put
+		console("kill @e[type=minecraft:item]", "gamemode spectator Tester");
+		shot("readme_test_loop", 14.0, Y + 11, 19.0, 0, 50);
+		console("gamemode creative Tester");
+
+	}
+
 	private void shot(String name, double x, double y, double z, float yaw, float pitch) {
+		// creative flight, so the camera doesn't fall while it waits
+		ctx.runOnClient(mc -> {
+			if (mc.player.getVehicle() == null && mc.player.getAbilities().mayfly) {
+				mc.player.getAbilities().flying = true;
+				mc.player.onUpdateAbilities();
+			}
+		});
 		console(String.format("tp Tester %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
 		ctx.waitTicks(30);
 		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
