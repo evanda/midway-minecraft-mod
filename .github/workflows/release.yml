@@ -1,0 +1,36 @@
+name: release
+# Runs only when a version tag like v1.0.0 is pushed. Nothing is tagged until Evanda says to release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build --stacktrace
+      - name: Packs for this tag
+        run: |
+          python3 tools/make_packs.py --tag "$GITHUB_REF_NAME" --pack-version "${GITHUB_REF_NAME#v}"
+          python3 tools/make_mrpack.py --version "${GITHUB_REF_NAME#v}" --out build/mrpack
+      - name: GitHub release with the jars and packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Midway Misc Mods $GITHUB_REF_NAME" --notes-file CHANGELOG.md \
+            midway-misc-mods/build/libs/midway-misc-mods-*+mc*[0-9].jar ligand-lab/build/libs/ligand-lab-*+mc*[0-9].jar \
+            heat-treat/build/libs/heat-treat-*+mc*[0-9].jar build/mrpack/*.mrpack
+      - name: Modrinth
+        if: env.MODRINTH_TOKEN != ''
+        env:
+          MODRINTH_PROJECTS: ${{ vars.MODRINTH_PROJECTS }}
+        run: python3 tools/modrinth_publish.py --version "${GITHUB_REF_NAME#v}"

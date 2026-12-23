@@ -1,0 +1,13 @@
+name = "Midway Workshop Pack"
+author = "Evanda"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "2c9d078bb8a09bd534d7b5a0ef4bcc97a6b433448ff780f4804bb69679af8caf"
+
+[versions]
+minecraft = "26.4.1"
+fabric = "0.20.1"

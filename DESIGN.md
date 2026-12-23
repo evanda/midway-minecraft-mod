@@ -819,6 +819,9 @@ Changes made while building, kept here so the plan matches the code.
 - **Advancements:** each mod has one custom trigger (`<mod>:event` with an `event` name) for what our code notices, plus vanilla triggers (`inventory_changed`, `recipe_crafted`) where they fit. Ligand Lab also has an advancement for placing the iron detector.
 - **Recipe viewer:** the JEI plugin waits until `cdn.modrinth.com` can be reached from the cloud build (JEI's jar comes from there). Normal crafting and smelting recipes already show in JEI without it; only the crucible, crystallizer and forge steps need the plugin, and the guide book covers them.
 
+- **Packs:** named Midway Misc Pack (`packs/roadster`) and Midway Workshop Pack (`packs/workshop`). `tools/make_packs.py` writes the packwiz files (external mods from the Modrinth API with their published hashes, our jars pointing at the GitHub release for the tag) and local test `.mrpack` files with our jars inside. JEI and Mod Menu are client-only in the packs, so the server skips them. No tunnel mod is included (e4mc still has no 26.4.1 build).
+- **Releases:** `release.yml` makes the packs and `.mrpack` files for the tag, creates the GitHub release, and publishes to Modrinth with `tools/modrinth_publish.py` (Modrinth's API directly, in place of the Minotaur plugin) only if a `MODRINTH_TOKEN` secret and a `MODRINTH_PROJECTS` variable are set. Nothing runs until a `v*` tag is pushed.
+
 - **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step.
 
 ## Where to build, and open decisions
