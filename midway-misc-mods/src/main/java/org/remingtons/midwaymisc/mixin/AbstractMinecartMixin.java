@@ -6,6 +6,7 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import org.remingtons.midwaymisc.config.Configs;
+import org.remingtons.midwaymisc.net.ServerPresence;
 import org.remingtons.midwaymisc.logic.RailShapeLite;
 import org.remingtons.midwaymisc.physics.CartState;
 import org.remingtons.midwaymisc.physics.GapCrossing;
@@ -27,7 +28,8 @@ public abstract class AbstractMinecartMixin implements CartState {
 	/** Use vanilla's newer minecart physics in every world, without the experiment. Must match on client and server. */
 	@Inject(method = "useExperimentalMovement", at = @At("HEAD"), cancellable = true)
 	private static void midwayMisc$forceNewPhysics(Level level, CallbackInfoReturnable<Boolean> cir) {
-		if (Configs.get().forceNewPhysics) {
+		// On the client, only when the server runs this mod too; on a vanilla server, vanilla decides.
+		if (Configs.get().forceNewPhysics && (!level.isClientSide() || ServerPresence.moddedServer())) {
 			cir.setReturnValue(true);
 		}
 	}

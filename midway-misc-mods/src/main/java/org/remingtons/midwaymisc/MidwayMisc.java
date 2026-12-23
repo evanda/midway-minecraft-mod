@@ -3,6 +3,8 @@ package org.remingtons.midwaymisc;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import org.remingtons.midwaymisc.net.PresencePayload;
 import org.remingtons.midwaymisc.greet.GreetingSystem;
 import org.remingtons.midwaymisc.net.GreetPayload;
 import org.slf4j.Logger;
@@ -15,6 +17,9 @@ public final class MidwayMisc implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PayloadTypeRegistry.clientboundPlay().register(GreetPayload.TYPE, GreetPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PresencePayload.TYPE, PresencePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(PresencePayload.TYPE, (payload, context) -> {
+		});
 		ServerTickEvents.END_LEVEL_TICK.register(GreetingSystem::tick);
 		LOG.info("Midway Misc Mods loaded");
 	}

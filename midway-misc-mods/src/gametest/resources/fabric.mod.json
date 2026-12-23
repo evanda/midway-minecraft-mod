@@ -12,7 +12,8 @@
       "org.remingtons.midwaymisc.test.GreetGameTests"
     ],
     "fabric-client-gametest": [
-      "org.remingtons.midwaymisc.test.RoadsterClientGameTest"
+      "org.remingtons.midwaymisc.test.RoadsterClientGameTest",
+      "org.remingtons.midwaymisc.test.DedicatedServerClientGameTest"
     ]
   },
   "depends": {

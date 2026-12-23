@@ -35,5 +35,11 @@
       "config": "midway_misc.client.mixins.json",
       "environment": "client"
     }
-  ]
+  ],
+  "custom": {
+    "fabric:mod_protocol_v1": {
+      "version": "1",
+      "require_client": "1"
+    }
+  }
 }

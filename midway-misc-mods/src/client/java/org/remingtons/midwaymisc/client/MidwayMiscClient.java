@@ -12,6 +12,8 @@ import org.remingtons.midwaymisc.client.greet.HeadlightClientState;
 import org.remingtons.midwaymisc.client.render.RoadsterModelLayout;
 import org.remingtons.midwaymisc.client.render.RoadsterRenderer;
 import org.remingtons.midwaymisc.net.GreetPayload;
+import org.remingtons.midwaymisc.net.PresencePayload;
+import org.remingtons.midwaymisc.net.ServerPresence;
 
 public final class MidwayMiscClient implements ClientModInitializer {
 	private static boolean openSettingsNextTick;
@@ -39,6 +41,11 @@ public final class MidwayMiscClient implements ClientModInitializer {
 				mc.gui.setScreen(new MidwayConfigScreen(null));
 			}
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HeadlightClientState.clear());
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+				ServerPresence.set(ClientPlayNetworking.canSend(PresencePayload.TYPE)));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			HeadlightClientState.clear();
+			ServerPresence.set(false);
+		});
 	}
 }
