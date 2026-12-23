@@ -45,8 +45,31 @@ public class BikeLook extends ElementHolder {
 		EntityAttachment.ofTicking(new BikeLook(bike), bike);
 	}
 
+	/** Ticks until the bike's riders are sent again; see {@link #resendRiders()}. */
+	private int resendIn = 1;
+
+	/**
+	 * A vanilla server only says who rides an entity when someone does, and a new watcher's game may not know the
+	 * bike yet when this display first appears, so say that the display rides the bike a tick after anyone new
+	 * starts watching, and again every few seconds in case a packet arrived out of order.
+	 */
+	@Override
+	protected void startWatchingExtraPackets(net.minecraft.server.network.ServerGamePacketListenerImpl player,
+			java.util.function.Consumer<net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>> packets) {
+		super.startWatchingExtraPackets(player, packets);
+		resendIn = 2;
+	}
+
+	private void resendRiders() {
+		if (--resendIn <= 0) {
+			resendIn = 60;
+			sendPacket(new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(bike));
+		}
+	}
+
 	@Override
 	protected void onTick() {
+		resendRiders();
 		update();
 		body.startInterpolationIfDirty();
 	}

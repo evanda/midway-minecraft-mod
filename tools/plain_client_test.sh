@@ -23,10 +23,14 @@ rm -rf "$srv/world"
 
 cd "$srv"
 rm -f srv.in && mkfifo srv.in
-(tail -f srv.in | java -Xmx3G -jar fabric-server.jar nogui > srv.log 2>&1) &
+rm -f srv.pid
+(tail -f srv.in | bash -c 'echo $$ > srv.pid; exec java -Xmx3G -jar fabric-server.jar nogui' > srv.log 2>&1) &
 cleanup() {
+  cd "$srv"
+  pid="$(cat srv.pid 2>/dev/null || true)"
   echo stop > srv.in || true
-  for _ in $(seq 1 30); do pgrep -f "$srv/fabric-server.jar|fabric-server.jar nogui" > /dev/null || break; sleep 1; done
+  for _ in $(seq 1 60); do [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
   pkill -f "tail -f srv.in" || true
 }
 trap cleanup EXIT

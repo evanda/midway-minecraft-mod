@@ -143,6 +143,7 @@ public class PlainClientTest implements FabricClientGameTest {
 		shot("racing_roadster", 1.0, Y + 1.5, 2.5, -120, 20);
 		shot("racing_roadster_top", 4.5, Y + 5, 0.5, 0, 90);
 		shot("racing_bikes", 6.0, Y + 2, 1.5, 0, 30);
+		System.out.println("[plaintest] racing vehicles and their displays: " + vehicleRiders());
 		shot("racing_bikes_top", 6.0, Y + 6, 4.5, 0, 90);
 		shot("racing_board", 4.5, Y + 2, 9.0, 0, 10);
 		shot("racing_gates", 13, Y + 3, 1.0, -10, 30);
@@ -234,9 +235,29 @@ public class PlainClientTest implements FabricClientGameTest {
 		ctx.setScreen(() -> null);
 	}
 
+	/** Each minecart and horse the game knows, with how many entities ride it; MISSING marks one with none. */
+	private String vehicleRiders() {
+		return ctx.computeOnClient(mc -> {
+			StringBuilder out = new StringBuilder();
+			for (var e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.Display.ItemDisplay d) {
+					out.append(String.format("display@%.1f,%.1f,%.1f rides %s; ", d.getX(), d.getY(), d.getZ(),
+							d.getVehicle() == null ? "nothing" : d.getVehicle().getType().toShortString()));
+				}
+				if (e instanceof net.minecraft.world.entity.animal.equine.AbstractHorse || e instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) {
+					out.append(e.getType().toShortString()).append('=').append(e.getPassengers().size()).append(' ');
+					if (e.getPassengers().isEmpty()) {
+						out.append("MISSING ");
+					}
+				}
+			}
+			return out.toString();
+		});
+	}
+
 	/** The operator shortcuts: a test kit in the inventory and a ready-made loop. */
 	private void kitAndTrack() {
-		console("clear Tester", "tp Tester 10 " + Y + " -40 0 0");
+		console("clear Tester", "kill @e[type=!minecraft:player]", "tp Tester 10 " + Y + " -12 0 0");
 		ctx.waitTicks(40);
 		console("execute as Tester at Tester run midwaymisc kit", "execute as Tester at Tester run midwaymisc track");
 		ctx.waitTicks(40);
@@ -253,7 +274,15 @@ public class PlainClientTest implements FabricClientGameTest {
 			throw new AssertionError("the test kit should fill the inventory with 20 or more stacks, got " + stacks);
 		}
 		ctx.waitTicks(40);
-		shot("kit_track", 22.0, Y + 9, -47.0, 0, 45);
+		shot("kit_track", 22.0, Y + 9, -19.0, 0, 45);
+		console("data get entity @e[type=midway_misc:dirt_bike,limit=1] Pos", "data get entity @e[type=minecraft:minecart,limit=1] Pos");
+		shot("kit_track_bike", 16.5, Y + 0.6, -1.5, 0, 10);
+		// a bike that appears right next to the player must still carry its model, or the model sits in the ground
+		String carried = vehicleRiders();
+		System.out.println("[plaintest] loop vehicles and their displays: " + carried);
+		if (carried.contains("MISSING") || carried.isEmpty()) {
+			throw new AssertionError("the loop's bike and cart should each carry their model, got " + carried);
+		}
 	}
 
 	/** Ride the bike forward: the plain game should drive its stand-in horse and the server should follow. */

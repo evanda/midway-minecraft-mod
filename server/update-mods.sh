@@ -21,9 +21,14 @@ while read -r name url; do
   fi
 done < "$tmp/list"
 if [ "$changed" = 1 ]; then
-  # replace older copies of the same mods; anything else in mods/ is left alone
-  for prefix in midway-misc-mods- ligand-lab- heat-treat- fabric-api- polymer-; do
-    rm -f mods/"$prefix"*.jar
+  # remove older copies of the same mods (anything the list doesn't name); anything else in mods/ is left alone
+  for f in mods/*.jar; do
+    [ -e "$f" ] || continue
+    n="$(basename "$f")"
+    case "$n" in
+      midway-misc-mods-*|ligand-lab-*|heat-treat-*|fabric-api-*|polymer-*)
+        grep -q "^$n " "$tmp/list" || rm -f "$f" ;;
+    esac
   done
   while read -r name url; do
     [ -z "${name:-}" ] && continue

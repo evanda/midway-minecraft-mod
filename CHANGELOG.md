@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 (December 23, 2026)
+
+**Fixed**
+- Dirt bikes and roadsters could show sunk into the ground, because a player's game sometimes didn't learn that the model rides the bike or cart. The server now tells it again a moment after each player first sees one.
+- The server's mod updater (`update-mods.sh` and `update-mods.ps1`) removed mods that were already the current version, such as Fabric API, whenever another mod had an update. It now removes only older copies.
+
 ## 2.0.0 (December 23, 2026)
 
 Players no longer install anything. They use the normal Minecraft launcher; only the server runs Fabric, with Polymer, and it sends everyone a resource pack when they join.
