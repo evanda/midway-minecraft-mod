@@ -1,0 +1,13 @@
+name = "Midway Misc Pack"
+author = "Evanda"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "ad4905fa5e63fe7c0d8d2aaae592f134fb9dd5540921a71194726a3ac28ad693"
+
+[versions]
+minecraft = "26.4.1"
+fabric = "0.20.1"

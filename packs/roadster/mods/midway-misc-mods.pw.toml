@@ -1,0 +1,8 @@
+name = "Midway Misc Mods"
+filename = "midway-misc-mods-1.0.0+mc26.4.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/evanda/midway-minecraft-mod/releases/download/v1.0.0/midway-misc-mods-1.0.0%2Bmc26.4.1.jar"
+hash-format = "sha512"
+hash = "058c767edd8ea07a4199b4ec6ffc0e375cd4a3772ee034f3d1f449fdfbb0dcbd1743667dbb849bd8fc2d1fee0a47b1b3d942bb8f589bbdcc069bdfc637cf506a"

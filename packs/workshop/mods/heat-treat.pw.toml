@@ -1,0 +1,8 @@
+name = "Midway Misc: Heat Treat"
+filename = "heat-treat-1.0.0+mc26.4.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/evanda/midway-minecraft-mod/releases/download/v1.0.0/heat-treat-1.0.0%2Bmc26.4.1.jar"
+hash-format = "sha512"
+hash = "e1daef0e2d1521f49fc6a9bd62cdf1694e2fe70babe6be0509a6a71642e3052d0bad59b931c28ff9070b75365d5e9a58ac45017ae16135c5ad33136fbec06f08"

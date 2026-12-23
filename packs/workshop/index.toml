@@ -1,0 +1,31 @@
+hash-format = "sha256"
+
+[[files]]
+file = "mods/fabric-api.pw.toml"
+hash = "f996947547f69eeda36f88b4d670cade34651c875e1b1ca39ea92a5fddad487c"
+metafile = true
+
+[[files]]
+file = "mods/heat-treat.pw.toml"
+hash = "0067e498cc7cf21a8e22f0e7c99387f5968b1af5580e6cfcf22628982de1d6ed"
+metafile = true
+
+[[files]]
+file = "mods/jei.pw.toml"
+hash = "6c1f65618bd6316aea41415f07c4d45de45ba1736b67a1d5b3920066814d2641"
+metafile = true
+
+[[files]]
+file = "mods/ligand-lab.pw.toml"
+hash = "17e42fd6ba47660fd33cbb8609619a6e3151cc30b3f89f1f94c59db83d161af4"
+metafile = true
+
+[[files]]
+file = "mods/midway-misc-mods.pw.toml"
+hash = "065ffca3df783a3a9a4d17ccfbd0db3b9c435380ea3d2378ec9bb696baa323fc"
+metafile = true
+
+[[files]]
+file = "mods/modmenu.pw.toml"
+hash = "9e06b2fb4e468b1d98296caea63877dda88da40127a197a8fa3191b9e6cec069"
+metafile = true
