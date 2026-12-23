@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-A = ROOT / "heat-treat/src/client/resources/assets/heat_treat"
+A = ROOT / "heat-treat/src/main/resources/assets/heat_treat"
 D = ROOT / "heat-treat/src/main/resources/data"
 NS = "heat_treat"
 

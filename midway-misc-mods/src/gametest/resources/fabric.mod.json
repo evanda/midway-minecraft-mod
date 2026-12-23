@@ -14,7 +14,8 @@
       "org.remingtons.midwaymisc.test.RaceGameTests",
       "org.remingtons.midwaymisc.test.CourseBuilderGameTests",
       "org.remingtons.midwaymisc.test.HelpGameTests",
-      "org.remingtons.midwaymisc.test.KitGameTests"
+      "org.remingtons.midwaymisc.test.KitGameTests",
+      "org.remingtons.midwaymisc.test.EvandaGameTests"
     ]
   },
   "depends": {

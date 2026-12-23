@@ -15,14 +15,14 @@
     },
     {
       "heading": "The Alloy Crucible",
+      "recipe": "heat_treat:alloy_crucible",
       "text": "Put fire under it and add metals in the right ratio (sneak to add a stack), let them melt, then use it with an empty hand to pour.\nBronze 3 copper : 1 tin. Brass 2 copper : 1 zinc. Cupronickel 3 copper : 1 nickel. Cobalt-chrome 2 cobalt : 1 chromium. Stainless 7 steel : 2 chromium : 1 nickel.",
       "items": [
         "heat_treat:alloy_crucible",
         "heat_treat:bronze_ingot",
         "heat_treat:brass_ingot",
         "heat_treat:stainless_steel_ingot"
-      ],
-      "recipe": "heat_treat:alloy_crucible"
+      ]
     },
     {
       "heading": "Steel",
@@ -35,13 +35,13 @@
     },
     {
       "heading": "The Forge",
+      "recipe": "heat_treat:forge",
       "text": "Feed the forge coal and put a steel tool on it. Watch the glow: dull red, cherry red, orange, yellow. Take it out with an empty hand. You have about 9 seconds before it's too cool to harden.",
       "items": [
         "heat_treat:forge",
         "minecraft:coal",
         "heat_treat:steel_pickaxe"
-      ],
-      "recipe": "heat_treat:forge"
+      ]
     },
     {
       "heading": "Quenching",
