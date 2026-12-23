@@ -68,6 +68,27 @@ Target Java Edition 26.4.1 on Fabric only. Pin these in `gradle.properties` and 
 
 ## Repo layout and Gradle setup
 
+**As built (2.x):**
+
+```
+settings.gradle  build.gradle  gradle.properties (versions, mod_version)  gradle/mod.gradle (shared setup)
+midway-misc-mods/   mod id midway_misc, org.remingtons.midwaymisc
+  src/main/java/.../  MidwayMisc (entrypoint)  ModContent  bike/  block/  config/  greet/  help/  item/
+                      logic/ (pure Java, unit-tested)  look/ (display entities)  mixin/  physics/  poly/ (Polymer stand-ins)  race/
+  src/main/resources/ fabric.mod.json  midway_misc.mixins.json  assets/midway_misc/  data/midway_misc/
+  src/test/  JUnit tests for logic/ and config/      src/gametest/  server game tests
+ligand-lab/         mod id ligand_lab, org.remingtons.ligandlab: block/ chem/ item/ poly/ help/
+heat-treat/         mod id heat_treat, org.remingtons.heattreat: block/ item/ logic/ poly/ help/
+plain-client-test/  a stock game (no mods) that joins a test server; see docs/TESTING.md
+server/             start.sh, start.bat, update-mods.sh/.ps1, backup.sh, systemd units, server.properties.template
+tools/              gen_*.py asset generators, modrinth_publish.py, plain_client_test.sh
+docs/               INSTALL.md, SERVER.md, TESTING.md, VANILLA_NOTES.md, screenshots/, install-page/
+```
+
+There is no `src/client` source set any more: everything runs on the server and every asset ships in `src/main/resources`, which Polymer packs into the resource pack.
+
+**Original plan (1.0, kept for history):**
+
 One Gradle repo with three mod subprojects, repo name `midway-misc-mods`, Java packages under `org.remingtons`. Start from the official template generated at fabricmc.net/develop/template for 26.4.1 with split client sources turned on, then turn it into subprojects. Each subproject has the same inner layout; Midway Misc Mods is shown in full.
 
 ```
@@ -102,7 +123,7 @@ midway-misc-mods/
     logic/ HeatTreatModel  AlloyRatio      blocks: AlloyCrucible  Forge   items: ingots, steel tools, quench oil
     data/heat_treat/  alloy/*.json  treatment/*.json  worldgen ores
   art/  roadster.bbmodel  dirt_bike.bbmodel
-  tools/gen_texture.py                     draws starter textures
+  tools/gen_textures.py                     draws starter textures
   packs/roadster/  packs/workshop/         packwiz sources for the two .mrpack files
   server/  start.sh  start.bat  backup.sh  roadster-server.service  server.properties.template
   docs/  VANILLA_NOTES.md  INSTALL.md  SERVER.md  TESTING.md
@@ -175,7 +196,7 @@ The mod reskins the existing vanilla rideable minecart (`EntityType.MINECART`) i
 
 **Blockbench workflow:**
 
-1. Claude Code writes `RoadsterModel.createBodyLayer()` directly from the part table, with a 128x64 texture layout, and `tools/gen_texture.py` paints a starter `roadster.png` (flat black body, tan seats, grey wheels, lamp faces) and `roadster_lights.png` (only the lamp faces and tail lights, rest transparent).
+1. Claude Code writes `RoadsterModel.createBodyLayer()` directly from the part table, with a 128x64 texture layout, and `tools/gen_textures.py` paints a starter `roadster.png` (flat black body, tan seats, grey wheels, lamp faces) and `roadster_lights.png` (only the lamp faces and tail lights, rest transparent).
 2. Evanda (optional) opens the model in Blockbench with the “Modded Entity” format, refines shapes and paint, saves `art/roadster.bbmodel`, and exports Java with Mojang names. Paste the exported mesh code into `createBodyLayer()` and keep part names unchanged so the animation code still finds them.
 
 **Renderer** (client source set only):
@@ -359,7 +380,7 @@ The second rider has no controls.
 
 **Look:** a classic 250cc air-cooled trail bike: tall, flat seat; long-travel front forks with rubber fork boots; high front fender; small side number panels; upswept exhaust on the right side; round headlight in a small plate; single-cylinder engine with cooling fins and a skid plate; knobby tires, front wheel a little larger than the rear. No brand or model names, logos or lettering anywhere, the same rule as the roadster.
 
-**Model** (client): parts `frame`, `engine`, `tank`, `side_panels`, `seat` (long, two-up), `fork` (turns with steering, includes the boots), `handlebars`, `headlight`, `wheel_front` and `wheel_rear` (spin with speed), `fender_front`, `fender_rear`, `exhaust`, `skid_plate`. Two textures from `gen_texture.py` (64x64), refinable in Blockbench as `art/dirt_bike.bbmodel`: `dirt_bike.png` for parts that never change color (black frame and seat, silver engine and exhaust, black tires), and `dirt_bike_paint.png`, a grey-shaded paint layer for the tank, side panels and fenders that is tinted with the bike’s color. `DirtBikeRenderer` leans the bike into turns (up to 15 degrees, from turn rate) and tips the nose up while airborne. The headlight glows with the same emissive pass as the roadster’s lamps. The driver sits mid-seat with hands on the bars; the passenger sits 0.45 blocks behind.
+**Model** (client): parts `frame`, `engine`, `tank`, `side_panels`, `seat` (long, two-up), `fork` (turns with steering, includes the boots), `handlebars`, `headlight`, `wheel_front` and `wheel_rear` (spin with speed), `fender_front`, `fender_rear`, `exhaust`, `skid_plate`. Two textures from `gen_textures.py` (64x64), refinable in Blockbench as `art/dirt_bike.bbmodel`: `dirt_bike.png` for parts that never change color (black frame and seat, silver engine and exhaust, black tires), and `dirt_bike_paint.png`, a grey-shaded paint layer for the tank, side panels and fenders that is tinted with the bike’s color. `DirtBikeRenderer` leans the bike into turns (up to 15 degrees, from turn rate) and tips the nose up while airborne. The headlight glows with the same emissive pass as the roadster’s lamps. The driver sits mid-seat with hands on the bars; the passenger sits 0.45 blocks behind.
 
 **Player-chosen color:**
 
@@ -491,6 +512,8 @@ Each steel item carries `heat_treat:carbon` (low, medium, high), `heat_treat:sta
 
 ## In-game help
 
+> **Superseded in 2.0.0.** This section describes the 1.0 design, where every player installed the mods. See “2.0.0: server-only” for what replaced it.
+
 Players learn everything inside the game; the web page is only for downloads. Four parts, all in our mods:
 
 **Guide book** (Midway Misc Mods, client screen plus one item):
@@ -498,7 +521,7 @@ Players learn everything inside the game; the web page is only for downloads. Fo
 - Every player gets a “Midway Misc Guide” the first time they join a world or server with the mod (tracked per player, so it is given once). It can also be crafted from a book and an iron nugget if lost.
 - No guide-book library has a Fabric build for 26.4.1 (Patchouli, Lavender and Modonomicon had none on Dec 22), so the book is our own simple screen: pages defined in `assets/midway_misc/guide/*.json` with headings, short paragraphs and pictures (PNG files in `assets/midway_misc/textures/guide/`). Turn pages with arrows; a contents page jumps to each chapter.
 - Chapters: Roadster (placing, speed, gaps, two seats, headlights), Dirt Bike (crafting, colors, controls), Races (gates, wand, leaderboard, bike park), Crystals (metals, ligands, growing, what each crystal does), Alloys and Heat Treating (crucible, forge, quench, temper, anneal). The Crystals and Alloys chapters appear only when Ligand Lab and Heat Treat are installed, through a small chapter registry each mod adds to.
-- Pictures: item and block icons drawn live in the screen, a few diagrams made by `gen_texture.py` (a rail gap, the spectrochemical series, the temper colors), and screenshots captured by the client game test.
+- Pictures: item and block icons drawn live in the screen, a few diagrams made by `gen_textures.py` (a rail gap, the spectrochemical series, the temper colors), and screenshots captured by the client game test.
 
 **Advancements as a hint trail:** one tab per mod, data-generated, each description pointing at the next step:
 
@@ -517,6 +540,8 @@ Custom criteria fire from our code (riding, bridging, greeting, race finish, gro
 **Install page:** one modest page on Evanda’s GitHub Pages site (remingtons.org) with the two pack links, the server address, the whitelist request note and the short install steps from the friend install guide. It is written in milestone 23 and published only with his go-ahead at release.
 
 ## Client and server split
+
+> **Superseded in 2.0.0.** This section describes the 1.0 design, where every player installed the mods. See “2.0.0: server-only” for what replaced it.
 
 One jar works everywhere: it holds both the common code and the client code, and Fabric loads only the common part on a dedicated server. In single player, and when one player hosts for friends, that player’s game runs both halves.
 
@@ -542,31 +567,32 @@ One jar works everywhere: it holds both the common code and the client code, and
 
 ## Config
 
-One JSON file, `config/midway_misc.json`, read with Gson (already bundled with Minecraft). Missing or broken files are replaced with defaults; out-of-range values are clamped and written back. On a hosted game the host’s server values apply to everyone; the client values are each player’s own.
+One JSON file on the server, `config/midway_misc.json`, read with Gson (already bundled with Minecraft). Missing or broken files are replaced with defaults; out-of-range values are clamped and written back. Operators change settings with `/midwaymisc set <name> <value>` and reread the file with `/midwaymisc reload`. Since 2.0.0 everything is read on the server; there are no client settings. `configVersion` (not a setting) lets a newer release migrate older files: version 2 (2.0.2) raised `bikeHopHeight` to at least 2.25 and turned the second seats off.
 
-| Key | Side | Default | Range |
+| Key | Default | Range | Notes |
 | --- | --- | --- | --- |
-| `speedMultiplier` | server | 3.0 | 1.0 to 5.0 |
-| `curveSpeedMultiplier` | server | 2.0 | 1.0 to 5.0 |
-| `poweredRailBoost` | server | 2.0 | 1.0 to 4.0 |
-| `forceNewPhysics` | both | true | true or false |
-| `gapBridging` | server | true | true or false |
-| `maxGapBlocks` | server | 1 | 0 or 1 |
-| `minBridgeSpeed` | server | 2.0 blocks/s | 0.5 to 10 |
-| `twoSeats` | server | true | true or false |
-| `headlightGreeting` | server | true | true or false |
-| `greetRadius` | server | 3.0 | 1.5 to 6.0 |
-| `greetCooldownSeconds` | server | 10 | 2 to 60 |
-| `greetRequiresRider` | server | false | true or false |
-| `bikeTopSpeed` | server | 16 blocks/s | 6 to 24 |
-| `bikePassenger` | server | true | true or false |
-| `bikeHopHeight` | server | 1.5 blocks | 0 to 2 |
-| `raceIdleTimeoutMinutes` | server | 10 | 2 to 60 |
-| `roadsterModel` | client | true | true or false |
+| `speedMultiplier` | 3.0 | 1.0 to 5.0 | Times vanilla, on straight track |
+| `curveSpeedMultiplier` | 2.0 | 1.0 to 5.0 | Times vanilla, on curves |
+| `poweredRailBoost` | 2.0 | 1.0 to 4.0 | Scales the powered-rail push |
+| `forceNewPhysics` | true | true or false | Turns on vanilla's newer minecart physics for everyone; gap bridging needs it. Players pick up a change when they next join |
+| `gapBridging` | true | true or false | |
+| `maxGapBlocks` | 1 | 0 or 1 | |
+| `minBridgeSpeed` | 2.0 blocks/s | 0.5 to 10 | |
+| `twoSeats` | false | true or false | Off because a plain game draws both riders in one spot |
+| `headlightGreeting` | true | true or false | |
+| `greetRadius` | 3.0 | 1.5 to 6.0 | |
+| `greetCooldownSeconds` | 10 | 2 to 60 | |
+| `greetRequiresRider` | false | true or false | |
+| `bikeTopSpeed` | 16 blocks/s | 6 to 24 | |
+| `bikeTurnDegrees` | 4.0 | 0 to 15 | Degrees a tick that A and D turn a ridden bike |
+| `bikePassenger` | false | true or false | Off for the same reason as `twoSeats` |
+| `bikeHopHeight` | 2.25 blocks | 0 to 3 | |
+| `raceIdleTimeoutMinutes` | 10 | 2 to 60 | |
+| `roadsterModel` | true | true or false | Shows carts as roadsters; false leaves plain minecarts. Applies to carts as they load |
 
-Ligand Lab and Heat Treat keep their tuning in data files (`data/ligand_lab/`, `data/heat_treat/`) rather than this config, so players who know chemistry or materials science can edit values in a data pack without touching code.
+Ligand Lab and Heat Treat keep their tuning in JSON files (`data/ligand_lab/chemistry/chemistry.json`, `data/heat_treat/heat_treat/steel.json` and `alloys.json`) rather than this config. As built they are read once from the mod jar, so a data pack can't override them yet; making them reloadable is an open issue.
 
-**Mod Menu screen (optional):** if Mod Menu is installed, its Configure button opens `RoadsterConfigScreen`, built only from vanilla widgets (sliders, toggles, Done), so no extra config library is needed. Changes save to the file and apply right away in single player. On a joined server, server values show as read-only with the note “Set by the host”.
+**Mod Menu screen:** removed in 2.0.0 along with every client-side piece; settings are the `/midwaymisc` command.
 
 ## Automated tests
 
@@ -612,6 +638,8 @@ If a mock player cannot ride in 26.4.1, test the passenger-limit method directly
 | Heat Treat | `HeatTreatModelTest`: hardness and toughness after each step; crack chances; `AlloyRatioTest` | `crucibleMakesBronze`, `quenchTemperChangesStats` |
 
 ## Build, versioning, CI and release
+
+> **Superseded in 2.0.0.** The packwiz packs and `.mrpack` files described here are gone. Releases now publish the three jars and `server-mods.txt` whenever `mod_version` changes on `main` (see “2.0.0: server-only” and the README).
 
 **Versioning:** `MAJOR.MINOR.PATCH+mc<minecraft>`, for example `1.0.0+mc26.4.1`. A new Minecraft version means a new build with the same mod version. Git tags are `v1.0.0`. Keep a `CHANGELOG.md`.
 
@@ -662,6 +690,8 @@ Two packwiz packs live in `packs/roadster/` and `packs/workshop/`, each with its
 Creating the GitHub repo, adding the Modrinth token, publishing the projects and tagging releases all wait for Evanda’s go-ahead.
 
 ## Running your own server
+
+> **Superseded in 2.0.0.** The server no longer uses packwiz. `docs/SERVER.md` and the scripts in `server/` are the current guide.
 
 Evanda runs a Fabric dedicated server, and that is the main way people play. It replaces the Realm, which can’t run mods. One player hosting is kept as a fallback for when the server is down.
 
@@ -734,6 +764,8 @@ On Windows, `start.bat` from Task Scheduler at startup. `backup.sh` runs nightly
 
 ## Friend install guide
 
+> **Superseded in 2.0.0.** Players install nothing; `docs/INSTALL.md` is the current player guide.
+
 This goes into the repo as `docs/INSTALL.md` and on the Modrinth page, written for users. Placeholders in angle brackets are filled in at release.
 
 > **Midway Misc Mods: how to install**
@@ -776,6 +808,8 @@ This goes into the repo as `docs/INSTALL.md` and on the Modrinth page, written f
 At release, Claude Code checks each step against the current Modrinth App and Prism Launcher screens and fixes button names that changed.
 
 ## Milestones for Claude Code
+
+> **Historical.** The milestones that built 1.0.0. Later work is tracked in GitHub issues and `docs/AUDIT-2026-12.md`.
 
 Do these in order. Commit after each with a message naming the milestone. Stop and ask Evanda only at the points marked **Ask**. Never use a car brand or model name in code, assets, commits or text.
 
@@ -831,10 +865,10 @@ Do these in order. Commit after each with a message naming the milestone. Stop a
 
 Changes made while building, kept here so the plan matches the code.
 
-- **Races:** the Race Controller has no screen. Use it to start a race, sneak-use it to see the course, and use `/race` commands for the rest. `/race place bike_park` and `/race place rail_circuit` build the two ready-made courses in code instead of from structure files.
+- **Races:** the Race Controller has no screen. Used while riding, it starts a group countdown for riders at the start gate. Used on foot, it cycles which vehicles may race (sneak-use cycles the laps) and shows the course. `/race` commands do the rest, and `/race start <course>` starts a countdown from anywhere. `/race place bike_park` and `/race place rail_circuit` build the two ready-made courses in code instead of from structure files.
 - **Leaderboard:** a 2 x 2 block board so the names fit.
 - **Jump ramp:** the upward kick is 0.3 + 0.01 x speed in blocks per second (the plan said 0.6 + 0.02, which threw bikes far too high).
-- **Ligand Lab chemistry values** ship inside the mod as `data/ligand_lab/chemistry/chemistry.json` (metals, ligands, colors and failures in one file). A datapack with the same path overrides it.
+- **Ligand Lab chemistry values** ship inside the mod as `data/ligand_lab/chemistry/chemistry.json` (metals, ligands, colors and failures in one file). It is read once from the jar, so a datapack with the same path does not override it yet.
 - **Lab Bench:** use it holding an ingot to get two salts (copper, iron, nickel, cobalt, chromium); a cobalt(II) or iron(II) salt plus one redstone makes the (III) salt; a crystal of at least small size plus four copper ingots makes a paramagnetic charm.
 - **Crystallizer:** fill it with a water bucket or bottle, then a salt and a ligand. A campfire, fire, lava or magma block below dissolves it over 30 seconds; take the heat away and it cools and grows one stage every 5 minutes (a quarter of a Minecraft day). Wool on three sides means slow cooling, which can reach flawless. Use it with an empty hand to check on it; sneak-use to harvest early.
 - **Heat Treat crucible:** use it holding an ingredient to add one (sneak to add the stack): copper, tin, zinc, iron, coal or charcoal, nickel, chromium, cobalt or any steel ingot. Once heated for 10 seconds, use it with an empty hand to pour. Sneak-use with an empty hand tips the metals back out. The ratios are in `data/heat_treat/heat_treat/alloys.json`; stainless steel is 7 steel : 2 chromium : 1 nickel. Nickel, chromium and cobalt come from Ligand Lab (through the `c:ingots/*` tags), so those three alloys need both mods.
@@ -846,10 +880,10 @@ Changes made while building, kept here so the plan matches the code.
 - **Advancements:** each mod has one custom trigger (`<mod>:event` with an `event` name) for what our code notices, plus vanilla triggers (`inventory_changed`, `recipe_crafted`) where they fit. Ligand Lab also has an advancement for placing the iron detector.
 - **Recipe viewer:** the JEI plugin waits until `cdn.modrinth.com` can be reached from the cloud build (JEI's jar comes from there). Normal crafting and smelting recipes already show in JEI without it; only the crucible, crystallizer and forge steps need the plugin, and the guide book covers them.
 
-- **Packs:** named Midway Misc Pack (`packs/roadster`) and Midway Workshop Pack (`packs/workshop`). `tools/make_packs.py` writes the packwiz files (external mods from the Modrinth API with their published hashes, our jars pointing at the GitHub release for the tag) and local test `.mrpack` files with our jars inside. JEI and Mod Menu are client-only in the packs, so the server skips them. No tunnel mod is included (e4mc still has no 26.4.1 build).
-- **Releases:** `release.yml` makes the packs and `.mrpack` files for the tag, creates the GitHub release, and publishes to Modrinth with `tools/modrinth_publish.py` (Modrinth's API directly, in place of the Minotaur plugin) only if a `MODRINTH_TOKEN` secret and a `MODRINTH_PROJECTS` variable are set. It also pushes the regenerated pack files to a `packs` branch, which is what the server's `PACK_URL` reads. Downloads come from GitHub Releases, so the repo is public. Nothing runs until a `v*` tag is pushed.
+- **Packs (1.0 only, removed in 2.0.0):** named Midway Misc Pack (`packs/roadster`) and Midway Workshop Pack (`packs/workshop`). `tools/make_packs.py` writes the packwiz files (external mods from the Modrinth API with their published hashes, our jars pointing at the GitHub release for the tag) and local test `.mrpack` files with our jars inside. JEI and Mod Menu are client-only in the packs, so the server skips them. No tunnel mod is included (e4mc still has no 26.4.1 build).
+- **Releases (1.0 only; see “2.0.0: server-only” for the current flow):** `release.yml` made the packs and `.mrpack` files for the tag, creates the GitHub release, and publishes to Modrinth with `tools/modrinth_publish.py` (Modrinth's API directly, in place of the Minotaur plugin) only if a `MODRINTH_TOKEN` secret and a `MODRINTH_PROJECTS` variable are set. It also pushes the regenerated pack files to a `packs` branch, which is what the server's `PACK_URL` reads. Downloads come from GitHub Releases, so the repo is public. Nothing runs until a `v*` tag is pushed.
 
-- **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step.
+- **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step. As built the recipe accepts any potion, not only water.
 
 ## Where to build, and open decisions
 

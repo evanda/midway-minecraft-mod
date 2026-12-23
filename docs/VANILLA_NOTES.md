@@ -1,5 +1,7 @@
 # Vanilla notes for Minecraft 26.4.1 (milestone 2)
 
+> **Historical, from the 1.0 build.** The minecart, passenger and riding notes still describe what the server-side mixins hook. The rendering section and the Mod Protocol API note are about the 1.0 client design, which 2.0.0 removed.
+
 Read from Loom's decompiled sources (`./gradlew :midway-misc-mods:genSources`), Mojang names.
 Paths are relative to the decompiled common or client source roots.
 
