@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not released yet)
+## 1.0.0 (December 23, 2026)
 
 First release, for Minecraft Java 26.4.1 with Fabric.
 
