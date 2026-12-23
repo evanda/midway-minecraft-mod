@@ -1,0 +1,87 @@
+package org.remingtons.midwaymisc.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
+import org.remingtons.midwaymisc.race.RaceData;
+import org.remingtons.midwaymisc.race.RaceManager;
+
+/**
+ * Holds one race course. Use it to see the course; sneak-use to change the number of laps; use it to change which
+ * vehicles may race; use it while riding to start a group race countdown.
+ */
+public class RaceControllerBlock extends Block {
+	public RaceControllerBlock(Properties properties) {
+		super(properties);
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
+		super.setPlacedBy(level, pos, state, by, stack);
+		if (level instanceof ServerLevel server) {
+			RaceData data = RaceData.get(server.getServer());
+			String name = stack.has(DataComponents.CUSTOM_NAME)
+					? stack.getHoverName().getString().trim().toLowerCase().replaceAll("[^a-z0-9_-]+", "_")
+					: data.freshName();
+			if (name.isEmpty() || data.courses.containsKey(name)) {
+				name = data.freshName();
+			}
+			RaceData.Course c = new RaceData.Course();
+			c.name = name;
+			c.dimension = server.dimension().identifier().toString();
+			c.cx = pos.getX();
+			c.cy = pos.getY();
+			c.cz = pos.getZ();
+			data.courses.put(name, c);
+			data.save();
+			if (by instanceof Player p) {
+				p.sendSystemMessage(Component.translatable("midway_misc.race.controller_placed", name));
+			}
+		}
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (level instanceof ServerLevel server) {
+			RaceManager.removeCourseAt(server, pos);
+		}
+		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) {
+			return InteractionResult.SUCCESS;
+		}
+		RaceData data = RaceData.get(server.getServer());
+		var course = data.courseAt(server.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+		if (course.isEmpty()) {
+			player.sendSystemMessage(Component.translatable("midway_misc.race.no_course"));
+			return InteractionResult.SUCCESS;
+		}
+		RaceData.Course c = course.get();
+		if (player.getVehicle() != null) {
+			RaceManager.startCountdown(server, c.name, sp);
+			return InteractionResult.SUCCESS;
+		}
+		if (player.isSecondaryUseActive()) {
+			c.laps = c.laps % 10 + 1;
+		} else {
+			c.vehicles = RaceData.Vehicles.values()[(c.vehicles.ordinal() + 1) % RaceData.Vehicles.values().length];
+		}
+		data.save();
+		RaceManager.describe(c, sp);
+		return InteractionResult.SUCCESS;
+	}
+}

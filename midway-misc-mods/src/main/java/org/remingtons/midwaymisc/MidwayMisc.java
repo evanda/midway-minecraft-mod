@@ -1,7 +1,11 @@
 package org.remingtons.midwaymisc;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import org.remingtons.midwaymisc.race.RaceData;
+import org.remingtons.midwaymisc.race.RaceManager;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.remingtons.midwaymisc.net.PresencePayload;
@@ -22,6 +26,12 @@ public final class MidwayMisc implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(PresencePayload.TYPE, (payload, context) -> {
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(GreetingSystem::tick);
+		ServerTickEvents.END_LEVEL_TICK.register(RaceManager::tick);
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> RaceManager.registerCommands(dispatcher));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			RaceManager.clearRuntime();
+			RaceData.forget();
+		});
 		LOG.info("Midway Misc Mods loaded");
 	}
 }

@@ -1,0 +1,164 @@
+package org.remingtons.midwaymisc.race;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
+import org.remingtons.midwaymisc.MidwayMisc;
+
+/** Courses and best times, saved as JSON in the world folder (data/midway_misc_races.json). */
+public final class RaceData {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+	public enum Vehicles {
+		ROADSTER, BIKE, BOTH;
+
+		public boolean allows(String vehicle) {
+			return this == BOTH || name().equalsIgnoreCase(vehicle);
+		}
+	}
+
+	public static final class Gate {
+		public int x, y, z;
+		/** Horizontal direction riders travel through the gate: north, south, east or west. */
+		public String facing;
+
+		public Gate() {
+		}
+
+		public Gate(int x, int y, int z, String facing) {
+			this.x = x;
+			this.y = y;
+			this.z = z;
+			this.facing = facing;
+		}
+	}
+
+	public static final class Course {
+		public String name;
+		public String dimension;
+		public int cx, cy, cz;
+		public List<Gate> gates = new ArrayList<>();
+		public int laps = 1;
+		public Vehicles vehicles = Vehicles.BOTH;
+		/** Leaderboard boards showing this course (facing unused). */
+		public List<Gate> boards = new ArrayList<>();
+	}
+
+	public static final class Time {
+		public String player;
+		public String name;
+		public long ticks;
+
+		public Time() {
+		}
+
+		public Time(String player, String name, long ticks) {
+			this.player = player;
+			this.name = name;
+			this.ticks = ticks;
+		}
+	}
+
+	public Map<String, Course> courses = new LinkedHashMap<>();
+	/** course name -> vehicle ("roadster"/"bike") -> player uuid -> best time */
+	public Map<String, Map<String, Map<String, Time>>> times = new LinkedHashMap<>();
+
+	private transient Path file;
+
+	private static RaceData current;
+	private static MinecraftServer currentServer;
+
+	public static synchronized RaceData get(MinecraftServer server) {
+		if (current == null || currentServer != server) {
+			Path f = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("midway_misc_races.json");
+			RaceData d = null;
+			if (Files.isRegularFile(f)) {
+				try {
+					d = GSON.fromJson(Files.readString(f), RaceData.class);
+				} catch (IOException | RuntimeException e) {
+					MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
+				}
+			}
+			if (d == null) {
+				d = new RaceData();
+			}
+			if (d.courses == null) {
+				d.courses = new LinkedHashMap<>();
+			}
+			if (d.times == null) {
+				d.times = new LinkedHashMap<>();
+			}
+			d.file = f;
+			current = d;
+			currentServer = server;
+		}
+		return current;
+	}
+
+	public static synchronized void forget() {
+		current = null;
+		currentServer = null;
+	}
+
+	public void save() {
+		if (file == null) {
+			return;
+		}
+		try {
+			Files.createDirectories(file.getParent());
+			Files.writeString(file, GSON.toJson(this));
+		} catch (IOException e) {
+			MidwayMisc.LOG.error("Could not save {}", file, e);
+		}
+	}
+
+	public Optional<Course> courseAt(String dimension, int x, int y, int z) {
+		return courses.values().stream().filter(c -> c.dimension.equals(dimension) && c.cx == x && c.cy == y && c.cz == z).findFirst();
+	}
+
+	public String freshName() {
+		for (int i = 1; ; i++) {
+			String n = "course" + i;
+			if (!courses.containsKey(n)) {
+				return n;
+			}
+		}
+	}
+
+	/** Records a finished run. Returns true if it is the player's new best for that course and vehicle. */
+	public boolean record(String course, String vehicle, String uuid, String name, long ticks) {
+		Map<String, Time> byPlayer = times.computeIfAbsent(course, k -> new LinkedHashMap<>()).computeIfAbsent(vehicle, k -> new LinkedHashMap<>());
+		Time old = byPlayer.get(uuid);
+		if (old != null && old.ticks <= ticks) {
+			if (!old.name.equals(name)) {
+				old.name = name;
+			}
+			return false;
+		}
+		byPlayer.put(uuid, new Time(uuid, name, ticks));
+		save();
+		return true;
+	}
+
+	public record Row(String name, String vehicle, long ticks) {
+	}
+
+	/** Best times on a course across vehicles, fastest first. */
+	public List<Row> top(String course, int limit) {
+		List<Row> rows = new ArrayList<>();
+		Map<String, Map<String, Time>> byVehicle = times.getOrDefault(course, Map.of());
+		byVehicle.forEach((vehicle, players) -> players.values().forEach(t -> rows.add(new Row(t.name, vehicle, t.ticks))));
+		rows.sort(Comparator.comparingLong(Row::ticks));
+		return rows.size() > limit ? rows.subList(0, limit) : rows;
+	}
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "midway_misc:block/race_controller_top",
+    "bottom": "midway_misc:block/race_controller_side",
+    "side": "midway_misc:block/race_controller_side"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "midway_misc:block/start_finish_gate",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "midway_misc:block/start_finish_gate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "midway_misc:block/start_finish_gate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "midway_misc:block/start_finish_gate",
+      "y": 270
+    }
+  }
+}

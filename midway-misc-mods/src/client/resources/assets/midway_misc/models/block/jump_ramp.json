@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "ramp": "midway_misc:block/jump_ramp",
+    "particle": "midway_misc:block/jump_ramp"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        10.667
+      ],
+      "to": [
+        16,
+        6,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ramp"
+        },
+        "south": {
+          "texture": "#ramp"
+        },
+        "east": {
+          "texture": "#ramp"
+        },
+        "west": {
+          "texture": "#ramp"
+        },
+        "up": {
+          "texture": "#ramp"
+        },
+        "down": {
+          "texture": "#ramp"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5.333
+      ],
+      "to": [
+        16,
+        10,
+        10.667
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ramp"
+        },
+        "south": {
+          "texture": "#ramp"
+        },
+        "east": {
+          "texture": "#ramp"
+        },
+        "west": {
+          "texture": "#ramp"
+        },
+        "up": {
+          "texture": "#ramp"
+        },
+        "down": {
+          "texture": "#ramp"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0.0
+      ],
+      "to": [
+        16,
+        14,
+        5.333
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ramp"
+        },
+        "south": {
+          "texture": "#ramp"
+        },
+        "east": {
+          "texture": "#ramp"
+        },
+        "west": {
+          "texture": "#ramp"
+        },
+        "up": {
+          "texture": "#ramp"
+        },
+        "down": {
+          "texture": "#ramp"
+        }
+      }
+    }
+  ]
+}

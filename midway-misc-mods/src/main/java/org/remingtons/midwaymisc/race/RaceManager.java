@@ -1,0 +1,445 @@
+package org.remingtons.midwaymisc.race;
+
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import com.mojang.brigadier.context.CommandContext;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.remingtons.midwaymisc.bike.DirtBikeEntity;
+import org.remingtons.midwaymisc.block.GateBlock;
+import org.remingtons.midwaymisc.block.LeaderboardBlockEntity;
+import org.remingtons.midwaymisc.config.Configs;
+import org.remingtons.midwaymisc.logic.RaceLogic;
+
+/** Server side of racing: gate crossings, runs, the action-bar timer, group countdowns, boards and /race. */
+public final class RaceManager {
+	public static final String ROADSTER = "roadster";
+	public static final String BIKE = "bike";
+
+	private record ActiveRun(String course, String vehicle, RaceLogic.Run run) {
+	}
+
+	private record Countdown(String course, long goTick, Set<UUID> riders) {
+	}
+
+	/** Called on every finished run. For tests. */
+	public interface FinishListener {
+		void finished(ServerPlayer player, String course, String vehicle, long ticks);
+	}
+
+	public static final List<FinishListener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final Map<UUID, ActiveRun> RUNS = new HashMap<>();
+	private static final Map<UUID, Vec3> LAST = new HashMap<>();
+	private static final Map<String, Countdown> COUNTDOWNS = new HashMap<>();
+
+	private RaceManager() {
+	}
+
+	/** "roadster", "bike", or null when the player isn't driving a vehicle that can race. */
+	public static String vehicleOf(ServerPlayer player) {
+		Entity v = player.getVehicle();
+		if (v instanceof DirtBikeEntity bike && bike.getControllingPassenger() == player) {
+			return BIKE;
+		}
+		if (v instanceof Minecart cart && cart.getFirstPassenger() == player) {
+			return ROADSTER;
+		}
+		return null;
+	}
+
+	public static void tick(ServerLevel level) {
+		MinecraftServer server = level.getServer();
+		RaceData data = RaceData.get(server);
+		String dim = level.dimension().identifier().toString();
+		long tick = level.getGameTime();
+		long idle = Configs.get().raceIdleTimeoutMinutes * 60L * 20L;
+		for (ServerPlayer p : level.players()) {
+			UUID id = p.getUUID();
+			String vehicle = vehicleOf(p);
+			ActiveRun ar = RUNS.get(id);
+			if (vehicle == null) {
+				LAST.remove(id);
+				if (ar != null) {
+					cancel(p, Component.translatable("midway_misc.race.cancel_off"));
+				}
+				continue;
+			}
+			if (ar != null && !ar.vehicle.equals(vehicle)) {
+				cancel(p, Component.translatable("midway_misc.race.cancel_vehicle"));
+				ar = null;
+			}
+			Entity v = p.getVehicle();
+			Vec3 now = v.position().add(0, 0.4, 0);
+			Vec3 prev = LAST.put(id, now);
+			if (prev != null && prev.distanceToSqr(now) > 1e-8) {
+				for (RaceData.Course c : data.courses.values()) {
+					if (!c.dimension.equals(dim) || c.gates.isEmpty() || !c.vehicles.allows(vehicle)) {
+						continue;
+					}
+					for (int i = 0; i < c.gates.size(); i++) {
+						if (crosses(c.gates.get(i), prev, now)) {
+							onGate(level, p, c, i, vehicle, tick);
+						}
+					}
+				}
+			}
+			ar = RUNS.get(id);
+			if (ar != null) {
+				RaceData.Course c = data.courses.get(ar.course);
+				if (c == null) {
+					cancel(p, Component.translatable("midway_misc.race.cancel_removed"));
+				} else if (RaceLogic.timedOut(ar.run, tick, idle)) {
+					cancel(p, Component.translatable("midway_misc.race.cancel_idle"));
+				} else if (tick % 2 == 0) {
+					p.sendOverlayMessage(status(p, c, ar, tick));
+				}
+			}
+		}
+		tickCountdowns(level, tick);
+	}
+
+	static boolean crosses(RaceData.Gate g, Vec3 from, Vec3 to) {
+		Direction facing = Direction.byName(g.facing);
+		if (facing == null) {
+			facing = Direction.NORTH;
+		}
+		Vec3 move = to.subtract(from);
+		if (move.x * facing.getStepX() + move.z * facing.getStepZ() <= 0) {
+			return false; // only counts going the way the gate faces
+		}
+		AABB box = GateBlock.opening(g.x, g.y, g.z, facing);
+		// the gate's middle plane: count the tick whose movement crosses it
+		double plane = facing.getAxis() == Direction.Axis.Z ? g.z + 0.5 : g.x + 0.5;
+		double a = facing.getAxis() == Direction.Axis.Z ? from.z : from.x;
+		double b = facing.getAxis() == Direction.Axis.Z ? to.z : to.x;
+		if ((a - plane) * (b - plane) > 0 || a == b) {
+			return false;
+		}
+		double t = (plane - a) / (b - a);
+		Vec3 hit = from.add(move.scale(t));
+		return box.inflate(0.3, 0.0, 0.3).contains(hit);
+	}
+
+	private static void onGate(ServerLevel level, ServerPlayer p, RaceData.Course c, int gate, String vehicle, long tick) {
+		UUID id = p.getUUID();
+		ActiveRun ar = RUNS.get(id);
+		if (ar == null || !ar.course.equals(c.name)) {
+			if (gate != 0) {
+				return;
+			}
+			if (ar != null) {
+				RUNS.remove(id);
+			}
+			RUNS.put(id, new ActiveRun(c.name, vehicle, RaceLogic.start(tick, c.gates.size())));
+			p.sendSystemMessage(Component.translatable("midway_misc.race.started", c.name).withStyle(ChatFormatting.GREEN));
+			return;
+		}
+		RaceLogic.Result r = RaceLogic.pass(ar.run, gate, c.gates.size(), c.laps, tick);
+		switch (r.event()) {
+			case CHECKPOINT -> p.sendSystemMessage(Component.translatable("midway_misc.race.checkpoint", r.number(), c.gates.size() - 1,
+					RaceLogic.formatTime(r.ticks())));
+			case LAP -> p.sendSystemMessage(Component.translatable("midway_misc.race.lap", r.number(), c.laps, RaceLogic.formatTime(r.ticks())));
+			case MISSED -> cancel(p, Component.translatable("midway_misc.race.missed", r.number()));
+			case FINISHED -> finish(level, p, c, ar, r.ticks());
+			default -> {
+			}
+		}
+	}
+
+	private static void finish(ServerLevel level, ServerPlayer p, RaceData.Course c, ActiveRun ar, long ticks) {
+		RUNS.remove(p.getUUID());
+		RaceData data = RaceData.get(level.getServer());
+		boolean best = data.record(c.name, ar.vehicle, p.getUUID().toString(), p.getGameProfile().name(), ticks);
+		Component msg = Component.translatable(best ? "midway_misc.race.finished_best" : "midway_misc.race.finished",
+				c.name, RaceLogic.formatTime(ticks)).withStyle(best ? ChatFormatting.GOLD : ChatFormatting.AQUA);
+		p.sendSystemMessage(msg);
+		p.sendOverlayMessage(msg);
+		refreshBoards(level.getServer(), c);
+		for (FinishListener l : LISTENERS) {
+			l.finished(p, c.name, ar.vehicle, ticks);
+		}
+	}
+
+	private static void cancel(ServerPlayer p, Component why) {
+		if (RUNS.remove(p.getUUID()) != null) {
+			p.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
+			p.sendOverlayMessage(why);
+		}
+	}
+
+	private static Component status(ServerPlayer p, RaceData.Course c, ActiveRun ar, long tick) {
+		int checkpoints = c.gates.size() - 1;
+		int done = ar.run.next == 0 ? checkpoints : ar.run.next - 1;
+		String position = "";
+		int rivals = 0;
+		int ahead = 0;
+		for (Map.Entry<UUID, ActiveRun> e : RUNS.entrySet()) {
+			if (e.getValue().course.equals(c.name) && e.getValue().run.startTick == ar.run.startTick && !e.getKey().equals(p.getUUID())) {
+				rivals++;
+				if (e.getValue().run.progress(c.gates.size()) > ar.run.progress(c.gates.size())) {
+					ahead++;
+				}
+			}
+		}
+		if (rivals > 0) {
+			position = "P" + (ahead + 1) + "/" + (rivals + 1) + "  ";
+		}
+		return Component.literal(position).append(Component.translatable("midway_misc.race.status", ar.run.lap, c.laps, done, checkpoints,
+				RaceLogic.formatTime(tick - ar.run.startTick)));
+	}
+
+	// ---- group countdown ----
+
+	public static void startCountdown(ServerLevel level, String course, ServerPlayer starter) {
+		RaceData.Course c = RaceData.get(level.getServer()).courses.get(course);
+		if (c == null || c.gates.isEmpty()) {
+			starter.sendSystemMessage(Component.translatable("midway_misc.race.no_gates", course));
+			return;
+		}
+		RaceData.Gate start = c.gates.get(0);
+		Direction facing = Direction.byName(start.facing);
+		AABB waiting = GateBlock.opening(start.x, start.y, start.z, facing == null ? Direction.NORTH : facing)
+				.expandTowards(facing == null ? 0 : -facing.getStepX() * 4.0, 0, facing == null ? 0 : -facing.getStepZ() * 4.0)
+				.inflate(0.5);
+		Set<UUID> riders = new HashSet<>();
+		for (ServerPlayer p : level.players()) {
+			String v = vehicleOf(p);
+			if (v != null && c.vehicles.allows(v) && waiting.contains(p.getVehicle().position())) {
+				riders.add(p.getUUID());
+			}
+		}
+		if (riders.isEmpty()) {
+			starter.sendSystemMessage(Component.translatable("midway_misc.race.no_riders"));
+			return;
+		}
+		COUNTDOWNS.put(c.name, new Countdown(c.name, level.getGameTime() + 60, riders));
+	}
+
+	private static void tickCountdowns(ServerLevel level, long tick) {
+		RaceData data = RaceData.get(level.getServer());
+		for (Countdown cd : new ArrayList<>(COUNTDOWNS.values())) {
+			RaceData.Course c = data.courses.get(cd.course);
+			long left = cd.goTick - tick;
+			for (UUID id : cd.riders) {
+				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+				if (p == null || p.level() != level) {
+					continue;
+				}
+				if (left > 0 && left % 20 == 0) {
+					p.sendOverlayMessage(Component.literal(String.valueOf(left / 20)).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
+				} else if (left == 0 && c != null) {
+					String v = vehicleOf(p);
+					if (v != null) {
+						RaceLogic.Run run = RaceLogic.start(tick, c.gates.size());
+						RUNS.put(id, new ActiveRun(c.name, v, run));
+						p.sendOverlayMessage(Component.translatable("midway_misc.race.go").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+					}
+				}
+			}
+			if (left <= 0) {
+				COUNTDOWNS.remove(cd.course);
+			}
+		}
+	}
+
+	// ---- course info, boards, removal ----
+
+	public static void describe(RaceData.Course c, ServerPlayer p) {
+		p.sendSystemMessage(Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
+				Component.translatable("midway_misc.race.vehicles." + c.vehicles.name().toLowerCase())));
+	}
+
+	public static void linkBoard(ServerLevel level, LeaderboardBlockEntity board, RaceData.Course c) {
+		RaceData data = RaceData.get(level.getServer());
+		BlockPos pos = board.getBlockPos();
+		for (RaceData.Course other : data.courses.values()) {
+			other.boards.removeIf(b -> b.x == pos.getX() && b.y == pos.getY() && b.z == pos.getZ());
+		}
+		c.boards.add(new RaceData.Gate(pos.getX(), pos.getY(), pos.getZ(), level.dimension().identifier().toString()));
+		data.save();
+		board.set(c.name, boardLines(data, c.name));
+	}
+
+	public static List<String> boardLines(RaceData data, String course) {
+		List<String> lines = new ArrayList<>();
+		lines.add(course);
+		int i = 1;
+		for (RaceData.Row row : data.top(course, 10)) {
+			lines.add(i++ + ". " + row.name() + "  " + RaceLogic.formatTime(row.ticks()) + "  " + row.vehicle());
+		}
+		return lines;
+	}
+
+	public static void refreshBoards(MinecraftServer server, RaceData.Course c) {
+		RaceData data = RaceData.get(server);
+		List<String> lines = boardLines(data, c.name);
+		for (ServerLevel level : server.getAllLevels()) {
+			String dim = level.dimension().identifier().toString();
+			for (RaceData.Gate b : c.boards) {
+				BlockPos pos = new BlockPos(b.x, b.y, b.z);
+				if (dim.equals(b.facing) && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LeaderboardBlockEntity board) {
+					board.set(c.name, lines);
+				}
+			}
+		}
+	}
+
+	public static void removeCourseAt(ServerLevel level, BlockPos pos) {
+		RaceData data = RaceData.get(level.getServer());
+		data.courseAt(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ()).ifPresent(c -> {
+			data.courses.remove(c.name);
+			data.save();
+		});
+	}
+
+	public static boolean hasRun(UUID player) {
+		return RUNS.containsKey(player);
+	}
+
+	public static void clearRuntime() {
+		RUNS.clear();
+		LAST.clear();
+		COUNTDOWNS.clear();
+	}
+
+	// ---- /race ----
+
+	// course names aren't offered as suggestions: 26.x only allows built-in suggestion types
+
+
+	public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("race")
+				.then(Commands.literal("list").executes(RaceManager::list))
+				.then(Commands.literal("top").then(Commands.argument("course", StringArgument.word()).executes(RaceManager::top)))
+				.then(Commands.literal("start").then(Commands.argument("course", StringArgument.word()).executes(ctx -> {
+					ServerPlayer p = ctx.getSource().getPlayerOrException();
+					startCountdown(p.level(), StringArgument.getString(ctx, "course"), p);
+					return 1;
+				})))
+				.then(Commands.literal("laps").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.argument("course", StringArgument.word())
+								.then(Commands.argument("laps", IntegerArgument.integer(1, 10)).executes(ctx -> edit(ctx, c ->
+										c.laps = IntegerArgument.getInteger(ctx, "laps"))))))
+				.then(Commands.literal("vehicles").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.argument("course", StringArgument.word())
+								.then(Commands.literal("roadster").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.ROADSTER)))
+								.then(Commands.literal("bike").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.BIKE)))
+								.then(Commands.literal("both").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.BOTH)))))
+				.then(Commands.literal("rename").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.argument("course", StringArgument.word())
+								.then(Commands.argument("name", StringArgument.word()).executes(RaceManager::rename))))
+				.then(Commands.literal("reset").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.argument("course", StringArgument.word()).executes(ctx -> {
+							RaceData data = RaceData.get(ctx.getSource().getServer());
+							String course = StringArgument.getString(ctx, "course");
+							data.times.remove(course);
+							data.save();
+							RaceData.Course c = data.courses.get(course);
+							if (c != null) {
+								refreshBoards(ctx.getSource().getServer(), c);
+							}
+							ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.reset", course), true);
+							return 1;
+						})))
+				.then(Commands.literal("remove").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.argument("player", StringArgument.word())
+								.then(Commands.argument("course", StringArgument.word()).executes(RaceManager::removeTime)))));
+	}
+
+	private static int list(CommandContext<CommandSourceStack> ctx) {
+		RaceData data = RaceData.get(ctx.getSource().getServer());
+		if (data.courses.isEmpty()) {
+			ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.list_empty"), false);
+		}
+		for (RaceData.Course c : data.courses.values()) {
+			ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
+					Component.translatable("midway_misc.race.vehicles." + c.vehicles.name().toLowerCase())), false);
+		}
+		return data.courses.size();
+	}
+
+	private static int top(CommandContext<CommandSourceStack> ctx) {
+		RaceData data = RaceData.get(ctx.getSource().getServer());
+		String course = StringArgument.getString(ctx, "course");
+		List<String> lines = boardLines(data, course);
+		if (lines.size() == 1) {
+			ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.no_times", course), false);
+		}
+		for (String line : lines) {
+			ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+		}
+		return lines.size() - 1;
+	}
+
+	private static int edit(CommandContext<CommandSourceStack> ctx, java.util.function.Consumer<RaceData.Course> change) {
+		RaceData data = RaceData.get(ctx.getSource().getServer());
+		RaceData.Course c = data.courses.get(StringArgument.getString(ctx, "course"));
+		if (c == null) {
+			ctx.getSource().sendFailure(Component.translatable("midway_misc.race.unknown", StringArgument.getString(ctx, "course")));
+			return 0;
+		}
+		change.accept(c);
+		data.save();
+		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
+				Component.translatable("midway_misc.race.vehicles." + c.vehicles.name().toLowerCase())), true);
+		return 1;
+	}
+
+	private static int rename(CommandContext<CommandSourceStack> ctx) {
+		RaceData data = RaceData.get(ctx.getSource().getServer());
+		String from = StringArgument.getString(ctx, "course");
+		String to = StringArgument.getString(ctx, "name").toLowerCase();
+		RaceData.Course c = data.courses.get(from);
+		if (c == null || data.courses.containsKey(to)) {
+			ctx.getSource().sendFailure(Component.translatable("midway_misc.race.rename_failed", from, to));
+			return 0;
+		}
+		data.courses.remove(from);
+		c.name = to;
+		data.courses.put(to, c);
+		var times = data.times.remove(from);
+		if (times != null) {
+			data.times.put(to, times);
+		}
+		data.save();
+		refreshBoards(ctx.getSource().getServer(), c);
+		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.renamed", from, to), true);
+		return 1;
+	}
+
+	private static int removeTime(CommandContext<CommandSourceStack> ctx) {
+		RaceData data = RaceData.get(ctx.getSource().getServer());
+		String player = StringArgument.getString(ctx, "player");
+		String course = StringArgument.getString(ctx, "course");
+		int[] removed = {0};
+		data.times.getOrDefault(course, Map.of()).values().forEach(byPlayer ->
+				byPlayer.values().removeIf(t -> t.name.equalsIgnoreCase(player) && ++removed[0] > 0));
+		data.save();
+		RaceData.Course c = data.courses.get(course);
+		if (c != null) {
+			refreshBoards(ctx.getSource().getServer(), c);
+		}
+		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.removed", removed[0], player, course), true);
+		return removed[0];
+	}
+}

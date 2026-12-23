@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "front": "midway_misc:block/leaderboard_front",
+    "side": "midway_misc:block/leaderboard_side",
+    "particle": "midway_misc:block/leaderboard_side"
+  },
+  "elements": [
+    {
+      "from": [
+        -8,
+        0,
+        14
+      ],
+      "to": [
+        24,
+        32,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}
