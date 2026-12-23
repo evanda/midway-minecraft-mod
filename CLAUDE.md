@@ -8,7 +8,7 @@ Three Fabric mods for Minecraft Java Edition 26.4.1 (Java 25), built from one Gr
 
 | Folder | Mod id | Package | What it adds |
 | --- | --- | --- | --- |
-| `midway-misc-mods/` | `midway_misc` | `org.remingtons.midwaymisc` | Roadster minecarts, headlight greeting, dirt bike, races, guide book, `/midwaymisc` and `/race` |
+| `midway-misc-mods/` | `midway_misc` | `org.remingtons.midwaymisc` | Roadster minecarts, headlight greeting, dirt bike, races, the Evanda character, guide book, `/midwaymisc` and `/race` |
 | `ligand-lab/` | `ligand_lab` | `org.remingtons.ligandlab` | Ores, salts, ligands, crystallizer, crystals |
 | `heat-treat/` | `heat_treat` | `org.remingtons.heattreat` | Tin and zinc, alloy crucible, steels, forge, quenching, tempering |
 | `plain-client-test/` | (test only) | `org.remingtons.plaintest` | A stock game that joins a test server and checks what players see |
