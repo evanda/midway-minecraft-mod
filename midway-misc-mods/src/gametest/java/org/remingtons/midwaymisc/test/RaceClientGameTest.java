@@ -52,6 +52,18 @@ public class RaceClientGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("tp @a 2.5 -58.4 -1.2 180 0");
 			context.waitTicks(5);
 			context.takeScreenshot("leaderboard");
+
+			sp.getServer().runOnServer(server -> {
+				org.remingtons.midwaymisc.race.CourseBuilders.bikePark(server.overworld(), new BlockPos(20, -60, 20), "bike_park");
+				org.remingtons.midwaymisc.race.CourseBuilders.railCircuit(server.overworld(), new BlockPos(20, -60, 60), "rail_circuit");
+			});
+			sp.getServer().runCommand("tp @a 44 -30 6 0 50");
+			sp.getConnection().waitForChunksRender();
+			context.waitTicks(10);
+			context.takeScreenshot("bike_park");
+			sp.getServer().runCommand("tp @a 40 -40 50 0 55");
+			context.waitTicks(10);
+			context.takeScreenshot("rail_circuit");
 		}
 	}
 }

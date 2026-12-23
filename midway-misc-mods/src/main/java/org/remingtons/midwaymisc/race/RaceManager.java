@@ -361,9 +361,26 @@ public final class RaceManager {
 							ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.reset", course), true);
 							return 1;
 						})))
+				.then(Commands.literal("place").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.literal("bike_park").executes(ctx -> place(ctx, true)))
+						.then(Commands.literal("rail_circuit").executes(ctx -> place(ctx, false))))
 				.then(Commands.literal("remove").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.then(Commands.argument("player", StringArgument.word())
 								.then(Commands.argument("course", StringArgument.word()).executes(RaceManager::removeTime)))));
+	}
+
+	private static int place(CommandContext<CommandSourceStack> ctx, boolean bikePark) {
+		ServerLevel level = ctx.getSource().getLevel();
+		BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+		RaceData data = RaceData.get(ctx.getSource().getServer());
+		String base = bikePark ? "bike_park" : "rail_circuit";
+		String name = base;
+		for (int i = 2; data.courses.containsKey(name); i++) {
+			name = base + i;
+		}
+		RaceData.Course c = bikePark ? CourseBuilders.bikePark(level, origin, name) : CourseBuilders.railCircuit(level, origin, name);
+		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.placed", c.name), true);
+		return 1;
 	}
 
 	private static int list(CommandContext<CommandSourceStack> ctx) {

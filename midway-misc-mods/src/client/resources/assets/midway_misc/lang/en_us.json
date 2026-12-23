@@ -65,5 +65,6 @@
   "midway_misc.race.renamed": "Renamed %s to %s.",
   "midway_misc.race.reset": "Cleared all times on %s.",
   "midway_misc.race.removed": "Removed %s times for %s on %s.",
-  "midway_misc.board.empty": "Link with a Course Wand"
+  "midway_misc.board.empty": "Link with a Course Wand",
+  "midway_misc.race.placed": "Built course %s here, with its gates linked and a leaderboard."
 }

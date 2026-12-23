@@ -11,7 +11,8 @@
       "org.remingtons.midwaymisc.test.SeatGameTests",
       "org.remingtons.midwaymisc.test.GreetGameTests",
       "org.remingtons.midwaymisc.test.BikeGameTests",
-      "org.remingtons.midwaymisc.test.RaceGameTests"
+      "org.remingtons.midwaymisc.test.RaceGameTests",
+      "org.remingtons.midwaymisc.test.CourseBuilderGameTests"
     ],
     "fabric-client-gametest": [
       "org.remingtons.midwaymisc.test.RoadsterClientGameTest",
