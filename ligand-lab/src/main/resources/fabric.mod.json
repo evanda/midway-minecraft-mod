@@ -13,17 +13,18 @@
     "main": [
       "org.remingtons.ligandlab.LigandLab"
     ],
-    "client": [
-      "org.remingtons.ligandlab.client.LigandLabClient"
+    "preLaunch": [
+      "org.remingtons.ligandlab.poly.AutoHostDefaults"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.4.1",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "polymer-core": "*",
+    "polymer-virtual-entity": "*",
+    "polymer-resource-pack": "*"
   },
-  "suggests": {
-    "modmenu": "*"
-  }
+  "mixins": []
 }

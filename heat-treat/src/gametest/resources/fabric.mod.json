@@ -5,9 +5,11 @@
   "name": "Heat Treat game tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["org.remingtons.heattreat.test.HeatTreatGameTests"],
-    "fabric-client-gametest": ["org.remingtons.heattreat.test.HeatTreatClientGameTest"]
+    "fabric-gametest": [
+      "org.remingtons.heattreat.test.HeatTreatGameTests"
+    ]
   },
-  "depends": { "heat_treat": "*" },
-  "mixins": ["heat_treat_test.mixins.json"]
+  "depends": {
+    "heat_treat": "*"
+  }
 }

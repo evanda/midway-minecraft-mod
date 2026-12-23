@@ -14,19 +14,9 @@
       "org.remingtons.midwaymisc.test.RaceGameTests",
       "org.remingtons.midwaymisc.test.CourseBuilderGameTests",
       "org.remingtons.midwaymisc.test.HelpGameTests"
-    ],
-    "fabric-client-gametest": [
-      "org.remingtons.midwaymisc.test.RoadsterClientGameTest",
-      "org.remingtons.midwaymisc.test.DedicatedServerClientGameTest",
-      "org.remingtons.midwaymisc.test.DirtBikeClientGameTest",
-      "org.remingtons.midwaymisc.test.RaceClientGameTest",
-      "org.remingtons.midwaymisc.test.GuideClientGameTest"
     ]
   },
   "depends": {
     "midway_misc": "*"
-  },
-  "mixins": [
-    "midway_misc_test.mixins.json"
-  ]
+  }
 }

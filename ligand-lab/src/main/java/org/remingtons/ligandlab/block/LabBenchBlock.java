@@ -1,5 +1,9 @@
 package org.remingtons.ligandlab.block;
 
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.resources.Identifier;
+import org.remingtons.ligandlab.poly.Models;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -32,7 +36,9 @@ import org.remingtons.ligandlab.item.CrystalItems;
  * iron(II) salt (with redstone in your inventory as the oxidizer) to make the (III) salt. Hold a crystal (small or
  * bigger, with four copper ingots in your inventory) to set it in a paramagnetic charm.
  */
-public class LabBenchBlock extends Block {
+public class LabBenchBlock extends Block implements PolymerTexturedBlock {
+	private static final BlockState CLIENT_STATE = Models.fullBlock(Identifier.fromNamespaceAndPath("ligand_lab", "block/lab_bench"));
+
 	public LabBenchBlock(Properties properties) {
 		super(properties);
 	}
@@ -140,5 +146,10 @@ public class LabBenchBlock extends Block {
 			}
 		}
 		return true;
+	}
+
+	@Override
+	public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+		return CLIENT_STATE;
 	}
 }

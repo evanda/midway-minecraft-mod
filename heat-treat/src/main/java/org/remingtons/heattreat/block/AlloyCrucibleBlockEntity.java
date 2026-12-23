@@ -102,6 +102,11 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, AlloyCrucibleBlockEntity be) {
+		// molten metal spits a little; plain games don't run the block's own effects, so the server sends them
+		if (state.getValue(AlloyCrucibleBlock.CONTENTS) == 2 && level instanceof net.minecraft.server.level.ServerLevel server
+				&& server.getRandom().nextInt(16) == 0) {
+			server.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
+		}
 		boolean heated = Heat.isHeat(level.getBlockState(pos.below()));
 		if (be.total() > 0 && heated && be.melt < MELT_TICKS) {
 			be.melt++;

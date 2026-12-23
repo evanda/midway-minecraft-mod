@@ -13,33 +13,20 @@
     "main": [
       "org.remingtons.midwaymisc.MidwayMisc"
     ],
-    "client": [
-      "org.remingtons.midwaymisc.client.MidwayMiscClient"
-    ],
-    "modmenu": [
-      "org.remingtons.midwaymisc.client.config.ModMenuIntegration"
+    "preLaunch": [
+      "org.remingtons.midwaymisc.poly.AutoHostDefaults"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.4.1",
     "java": ">=25",
-    "fabric-api": "*"
-  },
-  "suggests": {
-    "modmenu": "*"
+    "fabric-api": "*",
+    "polymer-core": "*",
+    "polymer-virtual-entity": "*",
+    "polymer-resource-pack": "*"
   },
   "mixins": [
-    "midway_misc.mixins.json",
-    {
-      "config": "midway_misc.client.mixins.json",
-      "environment": "client"
-    }
-  ],
-  "custom": {
-    "fabric:mod_protocol_v1": {
-      "version": "1",
-      "require_client": "1"
-    }
-  }
+    "midway_misc.mixins.json"
+  ]
 }

@@ -11,7 +11,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.BlockItem;
+import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
+import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
+import eu.pb4.polymer.core.api.item.PolymerBlockItem;
+import net.minecraft.world.item.Items;
+import org.remingtons.midwaymisc.poly.Poly;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -68,7 +72,8 @@ public final class ModContent {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, id(name));
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props.setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id(name));
-		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		// plain games see paper with our block's model, so their game doesn't try to place a block of its own
+		Registry.register(BuiltInRegistries.ITEM, itemKey, new PolymerBlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix(), Items.PAPER));
 		return block;
 	}
 
@@ -78,6 +83,11 @@ public final class ModContent {
 
 	static void init() {
 		FabricDefaultAttributeRegistry.register(DIRT_BIKE, DirtBikeEntity.createAttributes());
+		// tell Polymer these exist only on the server; plain games get stand-ins
+		PolymerEntityUtils.registerType(DIRT_BIKE);
+		PolymerBlockUtils.registerBlockEntity(LEADERBOARD_BE);
+		Poly.item(DIRT_BIKE_ITEM);
+		Poly.item(COURSE_WAND, Items.STICK);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(output -> {
 					output.accept(new ItemStack(DIRT_BIKE_ITEM));

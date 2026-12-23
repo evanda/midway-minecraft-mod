@@ -1,5 +1,14 @@
 package org.remingtons.ligandlab.block;
 
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import eu.pb4.polymer.blocks.api.BlockModelType;
+import eu.pb4.polymer.blocks.api.PolymerBlockResourceUtils;
+import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import net.minecraft.server.level.ServerLevel;
+import org.remingtons.ligandlab.poly.Poly;
+import net.minecraft.world.phys.shapes.Shapes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +42,10 @@ import org.remingtons.ligandlab.item.CrystalItems;
  * tetrachlorocobaltate crystal turns pink and gives a redstone signal when wet (like cobalt chloride paper), and the
  * iron(II) phenanthroline crystal glows red and gives a signal when iron ore is within 8 blocks.
  */
-public class CrystalBlock extends Block implements EntityBlock {
+public class CrystalBlock extends Block implements EntityBlock, PolymerTexturedBlock, BlockWithElementHolder {
+	/** What plain games see: an empty plant state (an outline, no collision); a display entity draws the colored crystal. */
+	private static final BlockState CLIENT_STATE = PolymerBlockResourceUtils.requestEmpty(BlockModelType.PLANT);
+
 	public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 4);
 	/** Humidity sensor: wet. Iron detector: iron ore near. Either way, a redstone signal. */
 	public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -109,5 +121,31 @@ public class CrystalBlock extends Block implements EntityBlock {
 	@Override
 	protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return state.getValue(ACTIVE) ? 15 : 0;
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		// players walk through crystals, as they do through the plant that stands in for one on plain games
+		return Shapes.empty();
+	}
+
+	@Override
+	public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+		return CLIENT_STATE;
+	}
+
+	@Override
+	public ElementHolder createElementHolder(ServerLevel level, BlockPos pos, BlockState initial) {
+		return new BlockModelHolder(level, pos, l -> {
+			BlockState state = l.getBlockState(pos);
+			int stage = state.hasProperty(STAGE) ? state.getValue(STAGE) : initial.getValue(STAGE);
+			int color = l.getBlockEntity(pos) instanceof CrystalBlockEntity be ? be.color() : 0xFFFFFF;
+			return Poly.displayModel("crystal", "stage" + stage, color);
+		});
+	}
+
+	@Override
+	public boolean tickElementHolder(ServerLevel level, BlockPos pos, BlockState state) {
+		return true;
 	}
 }

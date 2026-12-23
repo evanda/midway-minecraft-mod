@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "midway_misc:guide/rail_gap.png",
+      "ascent": 7,
+      "height": 35,
+      "chars": [
+        "\ue000"
+      ]
+    }
+  ]
+}

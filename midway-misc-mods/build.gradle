@@ -11,23 +11,8 @@ fabricApi {
 		createSourceSet = true
 		modId = 'midway_misc_test'
 		enableGameTests = true
-		enableClientGameTests = true
+		enableClientGameTests = false
 		// Evanda accepted the Minecraft EULA for automated test runs on Dec 22, 2026.
 		eula = true
 	}
-}
-
-// The cloud build's virtual screen has no sRGB visual; see HeadlessGlMixin in the test sources.
-afterEvaluate {
-    loom.runs.matching { it.name == 'clientGameTest' }.configureEach { vmArg '-Dmidway.headless=true' }
-}
-
-// Mod Menu's API, compile-time only (see src/modmenuStubs). The real Mod Menu supplies it at run time.
-sourceSets {
-    modmenuStubs {
-        compileClasspath += configurations.clientCompileClasspath
-    }
-    client {
-        compileClasspath += sourceSets.modmenuStubs.output
-    }
 }

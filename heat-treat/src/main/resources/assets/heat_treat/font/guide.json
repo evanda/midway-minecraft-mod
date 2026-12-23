@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "heat_treat:guide/temper_colors.png",
+      "ascent": 7,
+      "height": 16,
+      "chars": [
+        "\ue000"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 package org.remingtons.midwaymisc.block;
 
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import eu.pb4.polymer.blocks.api.BlockModelType;
+import java.util.Map;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
+import org.remingtons.midwaymisc.poly.Models;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -20,7 +28,12 @@ import org.remingtons.midwaymisc.bike.DirtBikeEntity;
  * A ramp: riding up it at speed (the way it faces) kicks a dirt bike into the air. Extra upward speed is
  * 0.3 plus 0.01 times the speed in blocks/second, in blocks per tick.
  */
-public class JumpRampBlock extends HorizontalDirectionalBlock {
+public class JumpRampBlock extends HorizontalDirectionalBlock implements PolymerTexturedBlock {
+	/** What plain games see: a stairs state (close to the ramp's steps) drawn with the ramp model. */
+	private static final Map<Direction, BlockState> CLIENT_STATES = Models.byFacing(
+			d -> BlockModelType.getStairs(d, Half.BOTTOM, StairsShape.STRAIGHT, false),
+			Identifier.fromNamespaceAndPath("midway_misc", "block/jump_ramp"));
+
 	public static final double KICK = 0.3;
 	public static final double KICK_PER_BPS = 0.01;
 	/** Collision as three steps rising toward FACING, so bikes climb it smoothly. */
@@ -80,5 +93,10 @@ public class JumpRampBlock extends HorizontalDirectionalBlock {
 			}
 		}
 		super.stepOn(level, pos, state, entity);
+	}
+
+	@Override
+	public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+		return CLIENT_STATES.get(state.getValue(FACING));
 	}
 }

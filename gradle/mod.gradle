@@ -3,19 +3,39 @@ version = "${project.mod_version}+mc${project.minecraft_version}"
 group = project.maven_group
 
 loom {
-	splitEnvironmentSourceSets()
 	mods {
 		register(project.ext.modId) {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
 		}
 	}
+}
+
+// Polymer lets plain, unmodded games join: it shows our blocks, items and vehicles with vanilla
+// stand-ins plus a resource pack the server sends. Modrinth's Maven gives the bundled jar; we compile
+// against the libraries nested inside it.
+repositories {
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+configurations { polymerBundle }
+def polymerLibs = rootProject.layout.buildDirectory.dir("polymer-libs/${project.polymer_version}")
+def extractPolymer = tasks.register('extractPolymer', Copy) {
+	from({ zipTree(configurations.polymerBundle.singleFile) }) {
+		include 'META-INF/jars/*.jar'
+		eachFile { it.path = it.name }
+	}
+	includeEmptyDirs = false
+	into polymerLibs
 }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	polymerBundle "maven.modrinth:polymer:${project.polymer_version}"
+	implementation files(polymerLibs.map { dir -> dir.asFileTree.matching { include '*.jar' }.files.sort() }) { builtBy extractPolymer }
 	testImplementation platform('org.junit:junit-bom:5.13.4')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "org.remingtons.midwaymisc.test.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["HeadlessGlMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

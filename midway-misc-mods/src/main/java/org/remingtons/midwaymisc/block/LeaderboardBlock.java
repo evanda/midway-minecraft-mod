@@ -1,5 +1,14 @@
 package org.remingtons.midwaymisc.block;
 
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import eu.pb4.polymer.blocks.api.BlockModelType;
+import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import java.util.Map;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import org.remingtons.midwaymisc.poly.Models;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -14,7 +23,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A board that shows a course's top 10 times. Link it with the Course Wand. FACING is the way the board faces. */
-public class LeaderboardBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class LeaderboardBlock extends HorizontalDirectionalBlock implements EntityBlock, PolymerTexturedBlock, BlockWithElementHolder {
+	/** What plain games see: an open trapdoor against the same wall, drawn with the board model. */
+	private static final Map<Direction, BlockState> CLIENT_STATES = Models.byFacing(
+			d -> BlockModelType.getTrapdoor(d, false), Identifier.fromNamespaceAndPath("midway_misc", "block/leaderboard"));
+
 	private static final VoxelShape[] SHAPES = {
 			Block.box(0, 0, 0, 16, 16, 2), // south-facing board on a north wall... indexed by 2D data value
 			Block.box(14, 0, 0, 16, 16, 16),
@@ -48,5 +61,20 @@ public class LeaderboardBlock extends HorizontalDirectionalBlock implements Enti
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new LeaderboardBlockEntity(pos, state);
+	}
+
+	@Override
+	public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+		return CLIENT_STATES.get(state.getValue(FACING));
+	}
+
+	@Override
+	public ElementHolder createElementHolder(ServerLevel level, BlockPos pos, BlockState state) {
+		return new LeaderboardText(level, pos, state.getValue(FACING));
+	}
+
+	@Override
+	public boolean tickElementHolder(ServerLevel level, BlockPos pos, BlockState state) {
+		return true;
 	}
 }

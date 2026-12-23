@@ -6,7 +6,9 @@
     "AbstractMinecartMixin",
     "MinecartBehaviorAccessor",
     "NewMinecartBehaviorMixin",
-    "MinecartSeatsMixin"
+    "MinecartSeatsMixin",
+    "AbstractHorseAccessor",
+    "EnabledFeaturesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

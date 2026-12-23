@@ -1,26 +1,31 @@
 package org.remingtons.midwaymisc.help;
 
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
+import eu.pb4.polymer.core.api.item.PolymerItem;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-/** The Midway Misc Guide: opens the guide screen on the client. */
-public class GuideItem extends Item {
-	/** Set by the client entrypoint; does nothing on a dedicated server. */
-	public static Runnable openScreen = () -> {
-	};
-
+/**
+ * The Midway Misc Guide. Plain games see a written book holding every chapter, which opens on their side with no
+ * help from the server; the cover keeps our guide model.
+ */
+public class GuideItem extends Item implements PolymerItem {
 	public GuideItem(Properties properties) {
 		super(properties);
 	}
 
 	@Override
-	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (level.isClientSide()) {
-			openScreen.run();
-		}
-		return InteractionResult.SUCCESS;
+	public Item getPolymerItem(ItemStack stack, PacketContext context) {
+		return Items.WRITTEN_BOOK;
+	}
+
+	@Override
+	public void modifyBasePolymerItemStack(ItemStack out, ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
+		out.set(DataComponents.WRITTEN_BOOK_CONTENT, GuideBook.content());
+		// a written book's name shows its title in yellow; keep the guide's own name instead
+		out.set(DataComponents.ITEM_NAME, stack.getItemName());
 	}
 }

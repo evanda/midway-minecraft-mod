@@ -5,9 +5,11 @@
   "name": "Ligand Lab game tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["org.remingtons.ligandlab.test.LabGameTests"],
-    "fabric-client-gametest": ["org.remingtons.ligandlab.test.LabClientGameTest"]
+    "fabric-gametest": [
+      "org.remingtons.ligandlab.test.LabGameTests"
+    ]
   },
-  "depends": { "ligand_lab": "*" },
-  "mixins": ["ligand_lab_test.mixins.json"]
+  "depends": {
+    "ligand_lab": "*"
+  }
 }

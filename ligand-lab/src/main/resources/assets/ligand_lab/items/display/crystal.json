@@ -1,0 +1,71 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "stage1",
+    "model": {
+     "type": "minecraft:model",
+     "model": "ligand_lab:block/crystal_stage1",
+     "tints": [
+      {
+       "type": "minecraft:dye",
+       "default": -1
+      }
+     ]
+    }
+   },
+   {
+    "when": "stage2",
+    "model": {
+     "type": "minecraft:model",
+     "model": "ligand_lab:block/crystal_stage2",
+     "tints": [
+      {
+       "type": "minecraft:dye",
+       "default": -1
+      }
+     ]
+    }
+   },
+   {
+    "when": "stage3",
+    "model": {
+     "type": "minecraft:model",
+     "model": "ligand_lab:block/crystal_stage3",
+     "tints": [
+      {
+       "type": "minecraft:dye",
+       "default": -1
+      }
+     ]
+    }
+   },
+   {
+    "when": "stage4",
+    "model": {
+     "type": "minecraft:model",
+     "model": "ligand_lab:block/crystal_stage4",
+     "tints": [
+      {
+       "type": "minecraft:dye",
+       "default": -1
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "ligand_lab:block/crystal_stage0",
+   "tints": [
+    {
+     "type": "minecraft:dye",
+     "default": -1
+    }
+   ]
+  }
+ }
+}

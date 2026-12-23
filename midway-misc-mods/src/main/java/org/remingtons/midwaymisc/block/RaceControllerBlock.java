@@ -1,5 +1,9 @@
 package org.remingtons.midwaymisc.block;
 
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import org.remingtons.midwaymisc.poly.Models;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -21,7 +25,9 @@ import org.remingtons.midwaymisc.race.RaceManager;
  * Holds one race course. Use it to see the course; sneak-use to change the number of laps; use it to change which
  * vehicles may race; use it while riding to start a group race countdown.
  */
-public class RaceControllerBlock extends Block {
+public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
+	private static final BlockState CLIENT_STATE = Models.fullBlock(Identifier.fromNamespaceAndPath("midway_misc", "block/race_controller"));
+
 	public RaceControllerBlock(Properties properties) {
 		super(properties);
 	}
@@ -83,5 +89,10 @@ public class RaceControllerBlock extends Block {
 		data.save();
 		RaceManager.describe(c, sp);
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+		return CLIENT_STATE;
 	}
 }

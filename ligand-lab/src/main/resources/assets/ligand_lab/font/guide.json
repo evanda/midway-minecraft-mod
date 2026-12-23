@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "ligand_lab:guide/spectrochemical.png",
+      "ascent": 7,
+      "height": 18,
+      "chars": [
+        "\ue000"
+      ]
+    }
+  ]
+}

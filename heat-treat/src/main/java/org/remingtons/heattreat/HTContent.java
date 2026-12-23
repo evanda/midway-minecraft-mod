@@ -1,5 +1,15 @@
 package org.remingtons.heattreat;
 
+import eu.pb4.polymer.core.api.block.PolymerBlock;
+import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
+import eu.pb4.polymer.core.api.item.PolymerBlockItem;
+import eu.pb4.polymer.core.api.other.PolymerComponent;
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import org.remingtons.heattreat.block.ForgeBlock;
+import org.remingtons.heattreat.poly.Models;
+import org.remingtons.heattreat.poly.Poly;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -181,11 +191,44 @@ public final class HTContent {
 
 	private static Block block(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
 		Block b = registerBlock(name, factory, props);
-		item(name, p -> new BlockItem(b, p.useBlockDescriptionPrefix()));
+		// plain games see paper with our block's model, so their game doesn't try to place a block of its own
+		item(name, p -> new PolymerBlockItem(b, p.useBlockDescriptionPrefix(), Items.PAPER));
 		return b;
 	}
 
+	/** A plain full block for plain games: a spare vanilla state drawn with our block model. */
+	private static void texturedCube(Block block, String model) {
+		BlockState client = Models.fullBlock(id("block/" + model));
+		PolymerBlock.registerOverlay(block, (PolymerTexturedBlock) (state, context) -> client);
+	}
+
+	/** Plain games see a vanilla item that behaves the same way (a pickaxe mines, a helmet goes on the head), with our model. */
+	private static Item vanillaLike(String kind) {
+		return switch (kind) {
+			case "pickaxe" -> Items.IRON_PICKAXE;
+			case "axe" -> Items.IRON_AXE;
+			case "shovel" -> Items.IRON_SHOVEL;
+			case "hoe" -> Items.IRON_HOE;
+			default -> Items.IRON_SWORD;
+		};
+	}
+
 	static void init() {
+		PolymerComponent.registerDataComponent(HEAT);
+		PolymerBlockUtils.registerBlockEntity(FORGE_BE, CRUCIBLE_BE);
+		for (Block b : List.of(TIN_ORE, DEEPSLATE_TIN_ORE, ZINC_ORE, DEEPSLATE_ZINC_ORE, BRONZE_BLOCK, BRASS_BLOCK, CUPRONICKEL_BLOCK, STEEL_BLOCK)) {
+			texturedCube(b, BuiltInRegistries.BLOCK.getKey(b).getPath());
+		}
+		((ForgeBlock) FORGE).requestClientStates();
+		for (Item i : List.of(RAW_TIN, RAW_ZINC, TIN_INGOT, ZINC_INGOT, BRONZE_INGOT, BRASS_INGOT, CUPRONICKEL_INGOT, MILD_STEEL_INGOT,
+				MEDIUM_CARBON_STEEL_INGOT, HIGH_CARBON_STEEL_INGOT, STAINLESS_STEEL_INGOT, COBALT_CHROME_INGOT, STEEL_SCRAP, QUENCH_OIL)) {
+			Poly.item(i);
+		}
+		TOOLS.forEach((name, item) -> Poly.item(item, vanillaLike(name.substring(name.lastIndexOf('_') + 1))));
+		Poly.item(STEEL_HELMET, Items.IRON_HELMET);
+		Poly.item(STEEL_CHESTPLATE, Items.IRON_CHESTPLATE);
+		Poly.item(STEEL_LEGGINGS, Items.IRON_LEGGINGS);
+		Poly.item(STEEL_BOOTS, Items.IRON_BOOTS);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.heat_treat"))
 				.icon(() -> TOOLS.get("steel_pickaxe").getDefaultInstance())

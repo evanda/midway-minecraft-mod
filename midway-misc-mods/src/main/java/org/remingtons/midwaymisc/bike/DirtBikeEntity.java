@@ -1,6 +1,18 @@
 package org.remingtons.midwaymisc.bike;
 
+import com.mojang.datafixers.util.Pair;
+import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.Holder;
+import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.Equippable;
+import org.remingtons.midwaymisc.mixin.AbstractHorseAccessor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,13 +48,21 @@ import org.remingtons.midwaymisc.logic.BikeMath;
 
 /**
  * The dirt bike. A living entity with no AI, so vanilla's riding code handles the controlling rider, step-up,
- * gravity and fall damage; the movement itself comes from {@link BikeMath}. Like a horse, the rider's own game
- * moves it and the server checks the moves.
+ * gravity and fall damage. Like a horse, the rider's own game moves it and the server checks the moves.
+ *
+ * <p>Plain games see an invisible, silent, tame, saddled horse at half size, which their own game knows how to ride;
+ * {@link org.remingtons.midwaymisc.look.BikeLook} draws the bike on top. So on a plain game the bike steers and
+ * hops the way a horse does, with the bike's top speed and hop height.
  */
-public class DirtBikeEntity extends LivingEntity {
+public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
+
 	/** Red, the same shade as red dye. */
 	public static final int DEFAULT_COLOR = 0xB02E26;
 	public static final double SEAT_HEIGHT = 0.72;
+	/** The horse plain games see is scaled so its seat (1.44375 blocks up at full size) sits at the bike's seat height. */
+	public static final double HORSE_SCALE = SEAT_HEIGHT / 1.44375;
+	/** Blocks per second of a ridden horse per point of its movement speed attribute, on flat ground. */
+	public static final double HORSE_BPS_PER_SPEED = 43.17;
 	public static final double PASSENGER_BACK = 0.45;
 	private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(DirtBikeEntity.class, EntityDataSerializers.INT);
 
@@ -65,11 +85,56 @@ public class DirtBikeEntity extends LivingEntity {
 
 	public DirtBikeEntity(EntityType<? extends DirtBikeEntity> type, Level level) {
 		super(type, level);
+		// what plain games see: an invisible horse that makes no sound of its own, wearing a saddle they don't draw
+		setInvisible(true);
+		setSilent(true);
+		setItemSlot(EquipmentSlot.SADDLE, hiddenSaddle());
+	}
+
+	/** A saddle with no look of its own: it tells a plain game the horse can be steered, and draws nothing. */
+	static ItemStack hiddenSaddle() {
+		ItemStack saddle = new ItemStack(Items.SADDLE);
+		saddle.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).build());
+		return saddle;
+	}
+
+	// ---- what plain games see ----
+
+	@Override
+	public EntityType<?> getPolymerEntityType(PacketContext context) {
+		return net.minecraft.world.entity.EntityTypes.HORSE;
+	}
+
+	@Override
+	public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer player, boolean initial) {
+		// the bike's color means nothing to a horse (and has the id of a horse's own byte field), so swap it for the tame flag
+		data.removeIf(v -> v.id() == COLOR.id());
+		if (initial) {
+			data.add(SynchedEntityData.DataValue.create(AbstractHorseAccessor.midwayMisc$flags(), (byte) 2));
+		}
+	}
+
+	@Override
+	public void modifyRawEntityAttributeData(List<ClientboundUpdateAttributesPacket.AttributeSnapshot> data, ServerPlayer player, boolean initial) {
+		RoadsterConfig cfg = Configs.get();
+		data.removeIf(a -> a.attribute().equals(Attributes.MOVEMENT_SPEED) || a.attribute().equals(Attributes.SCALE)
+				|| a.attribute().equals(Attributes.STEP_HEIGHT) || a.attribute().equals(Attributes.JUMP_STRENGTH));
+		data.add(snapshot(Attributes.MOVEMENT_SPEED, cfg.bikeTopSpeed / HORSE_BPS_PER_SPEED));
+		data.add(snapshot(Attributes.SCALE, HORSE_SCALE));
+		data.add(snapshot(Attributes.STEP_HEIGHT, 1.0));
+		data.add(snapshot(Attributes.JUMP_STRENGTH, BikeMath.horseJumpStrength(cfg.bikeHopHeight)));
+	}
+
+	private static ClientboundUpdateAttributesPacket.AttributeSnapshot snapshot(Holder<Attribute> attribute, double value) {
+		return new ClientboundUpdateAttributesPacket.AttributeSnapshot(attribute, value, List.of());
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
+		if (level() instanceof ServerLevel server) {
+			engineSound(server);
+		}
 		if (level().isClientSide()) {
 			double dx = getX() - xo;
 			double dz = getZ() - zo;
@@ -87,6 +152,16 @@ public class DirtBikeEntity extends LivingEntity {
 			}
 			engineSoundOn = ridden;
 		}
+	}
+
+	/** The engine: vanilla's minecart rumble, restarted every second and a half while ridden, its pitch rising with speed. */
+	private void engineSound(ServerLevel server) {
+		if (getPassengers().isEmpty() || tickCount % 30 != 0) {
+			return;
+		}
+		double bps = Math.hypot(getX() - xo, getZ() - zo) * 20.0;
+		float frac = (float) Math.min(1.0, bps / Math.max(1.0, Configs.get().bikeTopSpeed));
+		server.playSound(null, getX(), getY(), getZ(), SoundEvents.MINECART_INSIDE, SoundSource.NEUTRAL, 0.25F + 0.45F * frac, 0.6F + frac);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -188,7 +263,7 @@ public class DirtBikeEntity extends LivingEntity {
 					if (!player.getInventory().add(item)) {
 						spawnAtLocation((ServerLevel) level(), item);
 					}
-					playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.0F);
+					level().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.6F, 1.0F);
 					discard();
 				}
 				return InteractionResult.SUCCESS;
@@ -202,7 +277,7 @@ public class DirtBikeEntity extends LivingEntity {
 				if (level() instanceof ServerLevel) {
 					setColor(rgb);
 					held.consume(1, player);
-					playSound(SoundEvents.DYE_USE, 1.0F, 1.0F);
+					level().playSound(null, getX(), getY(), getZ(), SoundEvents.DYE_USE, SoundSource.NEUTRAL, 1.0F, 1.0F);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -235,7 +310,7 @@ public class DirtBikeEntity extends LivingEntity {
 		hurtTime = 10;
 		hurtDuration = 10;
 		level.broadcastDamageEvent(this, source);
-		playSound(SoundEvents.ITEM_BREAK.value(), 0.4F, 1.6F);
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.NEUTRAL, 0.4F, 1.6F);
 		if (getHealth() <= 0) {
 			spawnAtLocation(level, toItem());
 			discard();
@@ -314,7 +389,7 @@ public class DirtBikeEntity extends LivingEntity {
 		if (grounded && driver.isJumping() && hopCooldown == 0) {
 			vy = BikeMath.hopVelocity(cfg.bikeHopHeight);
 			hopCooldown = 10;
-			playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.4F);
+			level().playSound(null, getX(), getY(), getZ(), SoundEvents.HORSE_JUMP, SoundSource.NEUTRAL, 0.4F, 1.4F);
 		}
 		setDeltaMovement(dx, vy, dz);
 		move(MoverType.SELF, getDeltaMovement());

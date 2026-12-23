@@ -1,5 +1,13 @@
 package org.remingtons.ligandlab;
 
+import eu.pb4.polymer.core.api.block.PolymerBlock;
+import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
+import eu.pb4.polymer.core.api.item.PolymerBlockItem;
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import org.remingtons.ligandlab.poly.Models;
+import org.remingtons.ligandlab.poly.Poly;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -120,11 +128,27 @@ public final class LLContent {
 
 	private static Block block(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
 		Block b = registerBlock(name, factory, props);
-		registerItem(name, p -> new BlockItem(b, p.useBlockDescriptionPrefix()));
+		// plain games see paper with our block's model, so their game doesn't try to place a block of its own
+		registerItem(name, p -> new PolymerBlockItem(b, p.useBlockDescriptionPrefix(), Items.PAPER));
 		return b;
 	}
 
+	/** A plain full block for plain games: a spare vanilla state drawn with our block model. */
+	private static void texturedCube(Block block, String model) {
+		BlockState client = Models.fullBlock(id("block/" + model));
+		PolymerBlock.registerOverlay(block, (PolymerTexturedBlock) (state, context) -> client);
+	}
+
 	static void init() {
+		texturedCube(DEEPSLATE_NICKEL_ORE, "deepslate_nickel_ore");
+		texturedCube(DEEPSLATE_COBALT_ORE, "deepslate_cobalt_ore");
+		texturedCube(DEEPSLATE_CHROMIUM_ORE, "deepslate_chromium_ore");
+		PolymerBlockUtils.registerBlockEntity(CRYSTALLIZER_BE, CRYSTAL_BE);
+		for (Item i : List.of(RAW_NICKEL, RAW_COBALT, RAW_CHROMIUM, NICKEL_INGOT, COBALT_INGOT, CHROMIUM_INGOT, CHARM)) {
+			Poly.item(i);
+		}
+		SALTS.values().forEach(Poly::item);
+		LIGANDS.values().forEach(Poly::item);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.ligand_lab"))
 				.icon(() -> CrystalItems.crystal("co_ii", "chloride", 3, 1))

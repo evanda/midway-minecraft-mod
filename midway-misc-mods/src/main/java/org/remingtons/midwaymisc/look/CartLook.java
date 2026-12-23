@@ -1,0 +1,118 @@
+package org.remingtons.midwaymisc.look;
+
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
+import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
+import it.unimi.dsi.fastutil.ints.Int2LongMap;
+import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.remingtons.midwaymisc.config.Configs;
+import org.remingtons.midwaymisc.logic.HeadlightAnimation;
+import org.remingtons.midwaymisc.physics.Seats;
+
+/**
+ * Draws a minecart for plain games. The server's resource pack makes vanilla's minecart body see-through; a display
+ * entity riding along with the cart shows the roadster (rideable carts) or a plain cart body (every other kind).
+ */
+public class CartLook extends ElementHolder {
+	/** Model rotations reach the target over this many ticks, smoothing the 20-per-second updates. */
+	private static final int SMOOTHING_TICKS = 2;
+	/** Game time each cart's latest headlight greeting started, by entity id. */
+	private static final Int2LongMap GREETINGS = new Int2LongOpenHashMap();
+
+	private final AbstractMinecart cart;
+	private final boolean roadster;
+	private final ItemDisplayElement body = new ItemDisplayElement();
+	private String variant = "";
+	private float lastYaw = Float.NaN;
+	private float lastPitch = Float.NaN;
+
+	CartLook(AbstractMinecart cart) {
+		this.cart = cart;
+		this.roadster = cart instanceof Minecart && Configs.get().roadsterModel;
+		body.setItemDisplayContext(ItemDisplayContext.NONE);
+		body.setInterpolationDuration(SMOOTHING_TICKS);
+		body.setShadowRadius(roadster ? 0.6F : 0.5F);
+		body.setShadowStrength(0.8F);
+		body.setViewRange(2.0F);
+		update();
+		addPassengerElement(body);
+	}
+
+	/** Gives every minecart its look when it loads on the server. */
+	public static void attach(Entity entity, ServerLevel level) {
+		if (entity instanceof AbstractMinecart cart) {
+			EntityAttachment.ofTicking(new CartLook(cart), cart);
+		}
+	}
+
+	/** Starts the pop-up headlight greeting on this cart. */
+	public static void greet(AbstractMinecart cart) {
+		synchronized (GREETINGS) {
+			GREETINGS.put(cart.getId(), cart.level().getGameTime());
+		}
+	}
+
+	@Override
+	protected void onTick() {
+		update();
+		body.startInterpolationIfDirty();
+	}
+
+	private void update() {
+		String v = roadster ? "roadster_" + headlights() : "cart_body";
+		if (!v.equals(variant)) {
+			variant = v;
+			body.setItem(DisplayItems.model(roadster ? "roadster" : "cart_body", roadster ? headlights() : null));
+		}
+		float yaw;
+		float pitch = 0;
+		if (roadster) {
+			double[] front = Seats.front(cart);
+			yaw = (float) Math.atan2(-front[1], front[0]);
+			Vec3 v3 = cart.getDeltaMovement();
+			double horizontal = Math.hypot(v3.x, v3.z);
+			if (horizontal > 0.01) {
+				pitch = (float) Math.max(-Math.PI / 4, Math.min(Math.PI / 4, Math.atan2(v3.y, horizontal)));
+				// the model's front leads the motion, so climbing means nose up
+				if (front[0] * v3.x + front[1] * v3.z < 0) {
+					pitch = -pitch;
+				}
+			}
+		} else {
+			yaw = (float) Math.toRadians(-cart.getYRot());
+		}
+		if (yaw != lastYaw || pitch != lastPitch) {
+			lastYaw = yaw;
+			lastPitch = pitch;
+			body.setLeftRotation(new Quaternionf().rotateY(yaw).rotateZ(pitch));
+		}
+	}
+
+	private String headlights() {
+		long start;
+		synchronized (GREETINGS) {
+			start = GREETINGS.getOrDefault(cart.getId(), -1L);
+		}
+		if (start < 0) {
+			return "closed";
+		}
+		HeadlightAnimation.Frame f = HeadlightAnimation.at(cart.level().getGameTime() - start);
+		if (f.done()) {
+			synchronized (GREETINGS) {
+				GREETINGS.remove(cart.getId());
+			}
+			return "closed";
+		}
+		if (f.lit()) {
+			return "lit";
+		}
+		return f.angle() < 0.35F ? "closed" : f.angle() < 0.8F ? "half" : "open";
+	}
+}

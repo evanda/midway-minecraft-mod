@@ -13,24 +13,18 @@
     "main": [
       "org.remingtons.heattreat.HeatTreat"
     ],
-    "client": [
-      "org.remingtons.heattreat.client.HeatTreatClient"
+    "preLaunch": [
+      "org.remingtons.heattreat.poly.AutoHostDefaults"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.4.1",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "polymer-core": "*",
+    "polymer-virtual-entity": "*",
+    "polymer-resource-pack": "*"
   },
-  "suggests": {
-    "modmenu": "*",
-    "ligand_lab": "*"
-  },
-  "mixins": [
-    {
-      "config": "heat_treat.client.mixins.json",
-      "environment": "client"
-    }
-  ]
+  "mixins": []
 }

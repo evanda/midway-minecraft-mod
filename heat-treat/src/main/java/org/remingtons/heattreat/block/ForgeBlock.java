@@ -1,5 +1,17 @@
 package org.remingtons.heattreat.block;
 
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import eu.pb4.polymer.blocks.api.BlockModelType;
+import eu.pb4.polymer.blocks.api.PolymerBlockModel;
+import eu.pb4.polymer.blocks.api.PolymerBlockResourceUtils;
+import net.minecraft.resources.Identifier;
+import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import net.minecraft.server.level.ServerLevel;
+import java.util.HashMap;
+import java.util.Map;
+import org.remingtons.heattreat.poly.Models;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,7 +40,10 @@ import org.remingtons.heattreat.HTContent;
  * A coal-fired forge. Feed it coal or charcoal, put a steel tool in, and watch its glow. Take it out with an empty
  * hand. Let the fire go out with a hot tool inside and it cools slowly: that's annealing.
  */
-public class ForgeBlock extends Block implements EntityBlock {
+public class ForgeBlock extends Block implements EntityBlock, PolymerTexturedBlock, BlockWithElementHolder {
+	/** What plain games see: spare full-block states drawn with the forge models, one per facing, lit or not. */
+	private static final Map<BlockState, BlockState> CLIENT_STATES = new HashMap<>();
+
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -85,5 +100,28 @@ public class ForgeBlock extends Block implements EntityBlock {
 				level.addParticle(ParticleTypes.FLAME, x + random.nextGaussian() * 0.15, y - 0.1, z + random.nextGaussian() * 0.15, 0, 0.01, 0);
 			}
 		}
+	}
+
+	@Override
+	public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+		return CLIENT_STATES.computeIfAbsent(state, s -> PolymerBlockResourceUtils.requestBlock(BlockModelType.FULL_BLOCK, PolymerBlockModel.of(
+				Identifier.fromNamespaceAndPath("heat_treat", s.getValue(LIT) ? "block/forge_on" : "block/forge"), 0, Models.yRot(s.getValue(FACING)))));
+	}
+
+	/** Reserve the states while mods load, before the server builds its resource pack. */
+	public void requestClientStates() {
+		for (BlockState s : getStateDefinition().getPossibleStates()) {
+			getPolymerBlockState(s, null);
+		}
+	}
+
+	@Override
+	public ElementHolder createElementHolder(ServerLevel level, BlockPos pos, BlockState state) {
+		return new ForgeLook(level, pos);
+	}
+
+	@Override
+	public boolean tickElementHolder(ServerLevel level, BlockPos pos, BlockState state) {
+		return true;
 	}
 }
