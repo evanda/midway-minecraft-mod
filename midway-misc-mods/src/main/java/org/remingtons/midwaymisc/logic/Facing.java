@@ -28,6 +28,24 @@ public final class Facing {
 		return new double[] {lookX / lookLen, lookZ / lookLen};
 	}
 
+	/**
+	 * The rail direction (one of {@code dirs}) closest to a look vector, as a unit {x, z}. A stopped car with no
+	 * remembered front points along its rail this way, never across it. With no look, the first direction wins.
+	 * Returns the look unchanged when there is no rail.
+	 */
+	public static double[] alongRail(Iterable<Dir> dirs, double lookX, double lookZ) {
+		Dir best = null;
+		double bestDot = Double.NEGATIVE_INFINITY;
+		for (Dir d : dirs) {
+			double dot = d.dx * lookX + d.dz * lookZ;
+			if (best == null || dot > bestDot + 1.0e-9) {
+				best = d;
+				bestDot = dot;
+			}
+		}
+		return best == null ? new double[] {lookX, lookZ} : new double[] {best.dx, best.dz};
+	}
+
 	/** Unit vector to the left of a front vector (east is +x, south is +z). */
 	public static double[] left(double[] front) {
 		return new double[] {front[1], -front[0]};

@@ -48,4 +48,17 @@ class FacingTest {
 		assertEquals(90f, Facing.yawOf(new double[] {-1, 0}), 1e-4);
 		assertEquals(-90f, Facing.yawOf(new double[] {1, 0}), 1e-4);
 	}
+
+	@Test
+	void stoppedCarPointsAlongItsRailNotAcross() {
+		java.util.Set<Dir> eastWest = java.util.EnumSet.of(Dir.EAST, Dir.WEST);
+		assertArrayEquals(new double[] {1, 0}, Facing.alongRail(eastWest, 0, 0), 1e-9);
+		assertArrayEquals(new double[] {-1, 0}, Facing.alongRail(eastWest, -0.3, 0.9), 1e-9);
+		assertArrayEquals(new double[] {1, 0}, Facing.alongRail(eastWest, 0.2, -0.9), 1e-9);
+	}
+
+	@Test
+	void noRailKeepsTheLook() {
+		assertArrayEquals(new double[] {0.6, 0.8}, Facing.alongRail(java.util.List.of(), 0.6, 0.8), 1e-9);
+	}
 }

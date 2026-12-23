@@ -9,9 +9,15 @@
       "org.remingtons.midwaymisc.test.CartGameTests",
       "org.remingtons.midwaymisc.test.GapGameTests",
       "org.remingtons.midwaymisc.test.SeatGameTests"
+    ],
+    "fabric-client-gametest": [
+      "org.remingtons.midwaymisc.test.RoadsterClientGameTest"
     ]
   },
   "depends": {
     "midway_misc": "*"
-  }
+  },
+  "mixins": [
+    "midway_misc_test.mixins.json"
+  ]
 }
