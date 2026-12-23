@@ -41,6 +41,14 @@ public final class ModContent {
 					.clientTrackingRange(10)
 					.build(DIRT_BIKE_KEY));
 
+	public static final ResourceKey<EntityType<?>> EVANDA_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("evanda"));
+	public static final EntityType<org.remingtons.midwaymisc.npc.EvandaEntity> EVANDA = Registry.register(BuiltInRegistries.ENTITY_TYPE, EVANDA_KEY,
+			EntityType.Builder.<org.remingtons.midwaymisc.npc.EvandaEntity>of(org.remingtons.midwaymisc.npc.EvandaEntity::new, MobCategory.MISC)
+					.sized(0.6F, 1.8F)
+					.eyeHeight(1.62F)
+					.clientTrackingRange(10)
+					.build(EVANDA_KEY));
+
 	public static final ResourceKey<Item> DIRT_BIKE_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("dirt_bike"));
 	public static final Item DIRT_BIKE_ITEM = Registry.register(BuiltInRegistries.ITEM, DIRT_BIKE_ITEM_KEY,
 			new DirtBikeItem(new Item.Properties().setId(DIRT_BIKE_ITEM_KEY).stacksTo(1)));
@@ -85,6 +93,8 @@ public final class ModContent {
 		FabricDefaultAttributeRegistry.register(DIRT_BIKE, DirtBikeEntity.createAttributes());
 		// tell Polymer these exist only on the server; plain games get stand-ins
 		PolymerEntityUtils.registerType(DIRT_BIKE);
+		FabricDefaultAttributeRegistry.register(EVANDA, org.remingtons.midwaymisc.npc.EvandaEntity.createAttributes());
+		PolymerEntityUtils.registerType(EVANDA);
 		PolymerBlockUtils.registerBlockEntity(LEADERBOARD_BE);
 		Poly.item(DIRT_BIKE_ITEM);
 		Poly.item(COURSE_WAND, Items.STICK);

@@ -87,5 +87,6 @@
   "advancements.midway_misc.beat_best.description": "Beat your own best time on a course",
   "item.midway_misc.guide": "Midway Misc Guide",
   "midway_misc.guide.contents": "Contents",
-  "midway_misc.guide.intro": "Pick a chapter. Arrow keys turn pages."
+  "midway_misc.guide.intro": "Pick a chapter. Arrow keys turn pages.",
+  "entity.midway_misc.evanda": "Evanda"
 }
