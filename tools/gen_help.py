@@ -9,7 +9,7 @@ MODS = {"midway_misc": "midway-misc-mods", "ligand_lab": "ligand-lab", "heat_tre
 
 
 def assets(ns):
-    return ROOT / MODS[ns] / "src/client/resources/assets" / ns
+    return ROOT / MODS[ns] / "src/main/resources/assets" / ns
 
 
 def data(ns):
@@ -139,6 +139,12 @@ chapter("midway_misc", "races", "Races", 30, "midway_misc:race_controller", [
      "items": ["midway_misc:leaderboard", "midway_misc:jump_ramp"]},
     {"heading": "Ready-made courses",
      "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard."},
+])
+chapter("midway_misc", "evanda", "Evanda", 35, "minecraft:book", [
+    {"heading": "Meet Evanda",
+     "text": "Evanda wears a red shirt and jeans and carries a purple book. Right-click him and he'll share a proverb, a line of Tennyson or Poe, or an insult from Shakespeare. Once a day he hands you something to eat."},
+    {"heading": "Don't hit Evanda",
+     "text": "He can't be hurt. Hit him anyway and he's not mad, just disappointed: up you go, and when you land, a flock of chickens pecks you for a few seconds before it disappears. An operator can place him with /midwaymisc evanda."},
 ])
 chapter("ligand_lab", "crystals", "Crystals", 40, "ligand_lab:crystal_cluster", [
     {"heading": "Growing crystals",

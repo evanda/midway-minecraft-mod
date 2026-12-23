@@ -20,6 +20,8 @@ public final class MidwayMisc implements ModInitializer {
 		org.remingtons.midwaymisc.help.HelpEvents.register();
 		org.remingtons.midwaymisc.poly.Poly.initPack(MOD_ID);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(org.remingtons.midwaymisc.look.Looks::onLoad);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> org.remingtons.midwaymisc.npc.Revenge.onLoad(entity));
+		ServerTickEvents.END_SERVER_TICK.register(org.remingtons.midwaymisc.npc.Revenge::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			org.remingtons.midwaymisc.config.ConfigCommand.register(dispatcher);
 			org.remingtons.midwaymisc.help.KitCommand.register(dispatcher);

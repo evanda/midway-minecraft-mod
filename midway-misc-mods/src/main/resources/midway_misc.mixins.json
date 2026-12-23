@@ -9,7 +9,10 @@
     "MinecartSeatsMixin",
     "AbstractHorseAccessor",
     "EnabledFeaturesMixin",
-    "EntityAccessor"
+    "EntityAccessor",
+    "MannequinAccessor",
+    "AvatarAccessor",
+    "MobAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

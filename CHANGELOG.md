@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 (December 23, 2026)
+
+**Evanda**
+- A new character: Evanda, in a red shirt, jeans and black shoes, carrying a purple book. Operators place him with `/midwaymisc evanda`, and plain Minecraft draws him with his own skin from the server's resource pack.
+- Right-click him for a line chosen at random from Proverbs (King James Version), Tennyson or Poe, or a Shakespearean insult. The first time each day he also hands you some food.
+- He can't be hurt. Hit him and he says "I'm not mad, just disappointed.", launches you into the air (you land without fall damage), and a ring of chickens pecks you for a few seconds before they vanish.
+- The guide has a new Evanda chapter.
+
+**Fixed**
+- The asset generators in `tools/` write to the right folders again.
+
 ## 2.0.3 (December 23, 2026)
 
 **Dirt bike**

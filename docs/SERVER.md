@@ -29,6 +29,7 @@ The mods build the pack themselves each time the server starts, and the server h
 Make yourself an operator in the server window with `op <your name>`. Then, in the game:
 
 - `/midwaymisc kit` gives you a test kit: rails, minecarts, a dirt bike, the race blocks, the guide and samples from Ligand Lab and Heat Treat.
+- `/midwaymisc evanda` places Evanda, a friendly character, two blocks in front of you. Players right-click him for a quote and a daily snack. `/kill @e[type=midway_misc:evanda]` removes him.
 - `/midwaymisc track` builds a small powered rail loop where you stand, with a roadster on it, a dirt bike and two jump ramps. Right-click the roadster to get in.
 - `/race place bike_park` and `/race place rail_circuit` build the two full courses.
 - `/midwaymisc` lists the settings, `/midwaymisc set <name> <value>` changes one (for example `/midwaymisc set twoSeats true` for the roadster's second seat), and `/midwaymisc reload` rereads `config/midway_misc.json`.

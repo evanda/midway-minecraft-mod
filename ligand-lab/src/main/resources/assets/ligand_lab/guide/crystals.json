@@ -14,6 +14,7 @@
     },
     {
       "heading": "Salts at the Lab Bench",
+      "recipe": "ligand_lab:lab_bench",
       "text": "Use a Lab Bench while holding an ingot to get two metal salts. A cobalt(II) or iron(II) salt plus one redstone makes the (III) salt.",
       "items": [
         "ligand_lab:lab_bench",
@@ -21,8 +22,7 @@
         "ligand_lab:nickel_ii_salt",
         "ligand_lab:cobalt_ii_salt",
         "ligand_lab:iron_iii_salt"
-      ],
-      "recipe": "ligand_lab:lab_bench"
+      ]
     },
     {
       "heading": "Ligands, weak to strong",
@@ -33,14 +33,14 @@
     },
     {
       "heading": "The Crystallizer",
+      "recipe": "ligand_lab:crystallizer",
       "text": "Fill it with water, add a salt and a ligand, and put a campfire under it. When it's dissolved, take the fire away and let it cool. Wool on three sides cools it slowly, the only way to grow a flawless crystal. Use it with an empty hand to check; sneak-use to harvest early.",
       "items": [
         "ligand_lab:crystallizer",
         "minecraft:water_bucket",
         "minecraft:campfire",
         "minecraft:white_wool"
-      ],
-      "recipe": "ligand_lab:crystallizer"
+      ]
     },
     {
       "heading": "What crystals do",

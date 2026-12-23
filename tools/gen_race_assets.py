@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-A = ROOT / "midway-misc-mods/src/client/resources/assets/midway_misc"
+A = ROOT / "midway-misc-mods/src/main/resources/assets/midway_misc"
 NS = "midway_misc"
 
 

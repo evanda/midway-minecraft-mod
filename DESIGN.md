@@ -885,6 +885,8 @@ Changes made while building, kept here so the plan matches the code.
 
 - **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step. As built the recipe accepts any potion, not only water.
 
+- **Evanda (2.1.0):** a character added after the plan. Server side he is a `midway_misc:evanda` mob that can't be hurt and doesn't move; a plain game is told he's a Mannequin (the player-shaped entity in 26.x) whose profile points at the skin `midway_misc:entity/evanda` in the server's resource pack, holding a book with the `midway_misc:purple_book` model. Right-click: one line, picked first by kind (Proverbs in the King James Version, Tennyson or Poe, or a Shakespearean insult, a third each) and then at random, plus one food item per player per day (a player tag holds the day). When a player hits him he says "I'm not mad, just disappointed.", the player is thrown up about 7 blocks with fall damage cancelled, and on landing six chickens ring them, peck for half a heart about every 1.5 seconds (on Easy or harder) and vanish after 6 seconds. Operators place him with `/midwaymisc evanda`; the guide has an Evanda chapter.
+
 ## Where to build, and open decisions
 
 **Cloud build:** Evanda allowed the Fabric download sites on Dec 22, so milestones can run on the Claude cloud machine. That machine has Java 21, and Fabric for 26.x needs Java 25 to run Gradle itself, so the build first installs JDK 25. If a download is blocked, add its host. The full list a Fabric build normally fetches:

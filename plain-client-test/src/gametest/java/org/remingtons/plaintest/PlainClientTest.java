@@ -57,7 +57,7 @@ public class PlainClientTest implements FabricClientGameTest {
 			guide();
 		}
 		if (scenes.contains("orient")) {
-			console("kill @e[type=midway_misc:dirt_bike]");
+			console("kill @e[type=midway_misc:dirt_bike]", "kill @e[type=minecraft:item]");
 			for (int i = 0; i < 4; i++) {
 				console("summon midway_misc:dirt_bike " + (i * 3 + 0.5) + " " + Y + " 30.5 {Rotation:[" + (i * 90) + "f,0f]}");
 			}
@@ -75,6 +75,9 @@ public class PlainClientTest implements FabricClientGameTest {
 		}
 		if (wants(scenes, "recipes")) {
 			recipes();
+		}
+		if (wants(scenes, "evanda")) {
+			evanda();
 		}
 		if (scenes.contains("readme")) {
 			readme();
@@ -568,6 +571,137 @@ public class PlainClientTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 	}
 
+	/** What the plain game knows of the first mannequin it sees. */
+	private String seeEvanda() {
+		return ctx.computeOnClient(mc -> {
+			for (Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) {
+					return "mannequin name=" + (m.getCustomName() == null ? null : m.getCustomName().getString())
+							+ " skin=" + m.getProfile().skinPatch().body().map(t -> t.id().toString()).orElse("none")
+							+ " holding=" + m.getMainHandItem().get(DataComponents.ITEM_MODEL);
+				}
+			}
+			return "no mannequin";
+		});
+	}
+
+	/** Evanda: drawn with his skin, talks, and doesn't take kindly to being hit. */
+	private void evanda() {
+		// the test server is peaceful, where mobs (pecking chickens included) do no damage
+		console("ride Tester dismount", "kill @e[type=!minecraft:player]", "gamemode creative Tester", "effect clear Tester", "difficulty easy",
+				"fill 0 " + Y + " 22 30 " + (Y + 12) + " 40 minecraft:air",
+				"fill 0 " + (Y - 1) + " 22 30 " + (Y - 1) + " 40 minecraft:grass_block",
+				"tp Tester 10.5 " + Y + " 30.5 0 0", "clear Tester", "tag Tester remove dummy");
+		// land in creative first, so a fall carried over from an earlier scene can't hurt
+		ctx.runOnClient(mc -> mc.player.getAbilities().flying = false);
+		ctx.waitTicks(20);
+		console("gamemode survival Tester", "effect give Tester minecraft:instant_health 1 5 true");
+		ctx.waitTicks(10);
+		console("execute as Tester at Tester rotated 0 0 run midwaymisc evanda");
+		// after a long teleport the game may take a few seconds to load the spot and hear about him
+		String seen = "no mannequin";
+		for (int wait = 0; wait < 10 && seen.equals("no mannequin"); wait++) {
+			ctx.waitTicks(20);
+			seen = seeEvanda();
+		}
+		System.out.println("[plaintest] Evanda as seen by a plain game: " + seen);
+		if (!seen.contains("name=Evanda") || !seen.contains("midway_misc:entity/evanda") || !seen.contains("purple_book")) {
+			throw new AssertionError("a plain game should see Evanda as a named mannequin with his skin and book: " + seen);
+		}
+		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+		ctx.takeScreenshot("evanda");
+		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+
+		// talk to him: a line, and (first time today) some food
+		ctx.runOnClient(mc -> mc.player.setXRot(10));
+		ctx.waitTicks(2);
+		ctx.getInput().pressKey(options -> options.keyUse);
+		ctx.waitTicks(20);
+		int food = ctx.computeOnClient(mc -> {
+			int n = 0;
+			for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+				if (!mc.player.getInventory().getItem(i).isEmpty()) {
+					n += mc.player.getInventory().getItem(i).getCount();
+				}
+			}
+			return n;
+		});
+		System.out.println("[plaintest] items after talking to Evanda: " + food);
+		if (food == 0) {
+			throw new AssertionError("Evanda should hand over some food the first time each day");
+		}
+
+		// hit him: up you go, no fall damage, then chickens
+		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
+		double startY = ctx.computeOnClient(mc -> mc.player.getY());
+		ctx.getInput().pressKey(options -> options.keyAttack);
+		double peak = startY;
+		float afterLanding = health;
+		for (int i = 0; i < 100; i++) {
+			ctx.waitTick();
+			peak = Math.max(peak, ctx.computeOnClient(mc -> mc.player.getY()));
+			if (peak - startY > 1 && ctx.computeOnClient(mc -> mc.player.onGround())) {
+				ctx.waitTicks(2);
+				afterLanding = ctx.computeOnClient(mc -> mc.player.getHealth());
+				break;
+			}
+		}
+		ctx.waitTicks(10);
+		ctx.runOnClient(mc -> {
+			mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+			mc.player.setXRot(30);
+			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+		});
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("evanda_chickens");
+		ctx.runOnClient(mc -> {
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+		});
+		int chickens = ctx.computeOnClient(mc -> {
+			int n = 0;
+			for (Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.animal.chicken.Chicken && e.distanceTo(mc.player) < 6) {
+					n++;
+				}
+			}
+			return n;
+		});
+		float afterPecks = afterLanding;
+		for (int i = 0; i < 140; i++) {
+			ctx.waitTick();
+			afterPecks = Math.min(afterPecks, ctx.computeOnClient(mc -> mc.player.getHealth()));
+		}
+		// a flat world grows its own chickens out in the fields, so count only those near the player
+		int chickensLeft = ctx.computeOnClient(mc -> {
+			int n = 0;
+			for (Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.animal.chicken.Chicken && e.distanceTo(mc.player) < 6) {
+					n++;
+				}
+			}
+			return n;
+		});
+		System.out.printf("[plaintest] hit Evanda: rose %.1f blocks, health %.1f -> %.1f on landing, lowest %.1f while pecked, %d chickens, %d left after%n",
+				peak - startY, health, afterLanding, afterPecks, chickens, chickensLeft);
+		console("gamemode creative Tester", "difficulty peaceful");
+		if (peak - startY < 3) {
+			throw new AssertionError("hitting Evanda should launch the player, rose " + (peak - startY));
+		}
+		if (afterLanding < health - 0.01) {
+			throw new AssertionError("the landing should do no damage, health went " + health + " -> " + afterLanding);
+		}
+		if (chickens < 4) {
+			throw new AssertionError("chickens should surround the player after landing, saw " + chickens);
+		}
+		if (afterPecks >= afterLanding) {
+			throw new AssertionError("the chickens should peck a little, health stayed " + afterPecks);
+		}
+		if (chickensLeft > 0) {
+			throw new AssertionError("the chickens should be gone after a few seconds, " + chickensLeft + " left");
+		}
+	}
+
 	/** Pictures for the README (only when asked for by name, not part of "all"). */
 	private void readme() {
 		int z0 = 22;
@@ -584,6 +718,14 @@ public class PlainClientTest implements FabricClientGameTest {
 		}
 		ctx.waitTicks(20);
 		shot("readme_bikes", 12.0, Y + 2.2, 21.0, 0, 18);
+
+		// Evanda, looking at the camera
+		console("kill @e[type=midway_misc:dirt_bike]", "kill @e[type=minecraft:item]");
+		ctx.waitTicks(5);
+		console("summon midway_misc:evanda 20.5 " + Y + " 26.5 {Rotation:[180f,0f]}");
+		ctx.waitTicks(30);
+		shot("readme_evanda", 19.6, Y + 0.6, 24.0, -20, 8);
+		console("kill @e[type=midway_misc:evanda]");
 
 		// a parked roadster flashing its headlights as another one drives past
 		console("kill @e[type=midway_misc:dirt_bike]",

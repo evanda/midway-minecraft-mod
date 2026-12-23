@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-A = ROOT / "ligand-lab/src/client/resources/assets/ligand_lab"
+A = ROOT / "ligand-lab/src/main/resources/assets/ligand_lab"
 D = ROOT / "ligand-lab/src/main/resources/data"
 NS = "ligand_lab"
 
