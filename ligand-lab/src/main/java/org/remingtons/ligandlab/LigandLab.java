@@ -47,8 +47,7 @@ public final class LigandLab implements ModInitializer {
 		for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(radius))) {
 			Vec3 to = target.subtract(item.position());
 			double d = to.length();
-			// skip items still on pickup delay, such as ones the player just threw, so the charm doesn't pull them back
-			if (d > 0.3 && d <= radius + 0.5 && !item.hasPickUpDelay()) {
+			if (d > 0.3 && d <= radius + 0.5) {
 				item.setDeltaMovement(item.getDeltaMovement().scale(0.6).add(to.scale(0.12 / d)));
 			}
 		}
