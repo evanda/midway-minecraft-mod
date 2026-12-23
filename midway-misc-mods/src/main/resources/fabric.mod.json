@@ -15,6 +15,9 @@
     ],
     "client": [
       "org.remingtons.midwaymisc.client.MidwayMiscClient"
+    ],
+    "modmenu": [
+      "org.remingtons.midwaymisc.client.config.ModMenuIntegration"
     ]
   },
   "depends": {

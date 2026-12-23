@@ -62,6 +62,11 @@ public class RoadsterClientGameTest implements FabricClientGameTest {
 			context.waitFor(mc -> passingCartsFlashed(mc, 2), 400);
 			context.waitTicks(7);
 			context.takeScreenshot("roadster_pass_greeting");
+
+			context.setScreen(() -> new org.remingtons.midwaymisc.client.config.MidwayConfigScreen(null));
+			context.waitTicks(2);
+			context.takeScreenshot("settings_screen");
+			context.setScreen(() -> null);
 		}
 	}
 

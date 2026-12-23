@@ -1,6 +1,10 @@
 package org.remingtons.midwaymisc.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import org.remingtons.midwaymisc.client.config.MidwayConfigScreen;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -10,6 +14,8 @@ import org.remingtons.midwaymisc.client.render.RoadsterRenderer;
 import org.remingtons.midwaymisc.net.GreetPayload;
 
 public final class MidwayMiscClient implements ClientModInitializer {
+	private static boolean openSettingsNextTick;
+
 	@Override
 	public void onInitializeClient() {
 		ModelLayerRegistry.registerModelLayer(RoadsterRenderer.LAYER, RoadsterModelLayout::createBodyLayer);
@@ -19,6 +25,18 @@ public final class MidwayMiscClient implements ClientModInitializer {
 				long now = level.getGameTime();
 				HeadlightClientState.start(payload.cartA(), now);
 				HeadlightClientState.start(payload.cartB(), now);
+			}
+		});
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
+				ClientCommands.literal("midwaymisc").executes(ctx -> {
+					// the chat screen closes after the command runs, so open ours on the next tick
+					openSettingsNextTick = true;
+					return 1;
+				})));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (openSettingsNextTick) {
+				openSettingsNextTick = false;
+				mc.gui.setScreen(new MidwayConfigScreen(null));
 			}
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HeadlightClientState.clear());
