@@ -77,6 +77,9 @@ public final class Quenching {
 		double x = pos.getX() + 0.5, y = pos.getY() + 1.0, z = pos.getZ() + 0.5;
 		switch (r) {
 			case HARDENED -> {
+				if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+					org.remingtons.heattreat.help.EventTrigger.fire(sp, "quench");
+				}
 				level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1, medium == Medium.WATER ? 1.2F : 0.7F);
 				level.sendParticles(medium == Medium.WATER ? ParticleTypes.CLOUD : ParticleTypes.LARGE_SMOKE, x, y, z, 12, 0.2, 0.2, 0.2, 0.02);
 				var p = HeatTreating.props(stack);
@@ -84,6 +87,9 @@ public final class Quenching {
 						p.hardness(), p.toughness()));
 			}
 			case CRACKED -> {
+				if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+					org.remingtons.heattreat.help.EventTrigger.fire(sp, "crack");
+				}
 				player.setItemInHand(hand, new ItemStack(HTContent.STEEL_SCRAP, 2));
 				level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1, 0.8F);
 				level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1, 1.2F);

@@ -135,6 +135,11 @@ public final class RaceData {
 		}
 	}
 
+	/** True if this player already has a time on the course in this vehicle. */
+	public boolean hasTime(String course, String vehicle, String uuid) {
+		return times.getOrDefault(course, Map.of()).getOrDefault(vehicle, Map.of()).containsKey(uuid);
+	}
+
 	/** Records a finished run. Returns true if it is the player's new best for that course and vehicle. */
 	public boolean record(String course, String vehicle, String uuid, String name, long ticks) {
 		Map<String, Time> byPlayer = times.computeIfAbsent(course, k -> new LinkedHashMap<>()).computeIfAbsent(vehicle, k -> new LinkedHashMap<>());

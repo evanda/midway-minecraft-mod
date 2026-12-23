@@ -57,5 +57,21 @@
   "tag.item.c.ores.cobalt": "Cobalt Ores",
   "tag.item.c.ingots.chromium": "Chromium Ingots",
   "tag.item.c.raw_materials.chromium": "Raw Chromium",
-  "tag.item.c.ores.chromium": "Chromium Ores"
+  "tag.item.c.ores.chromium": "Chromium Ores",
+  "advancements.ligand_lab.root.title": "Ligand Lab",
+  "advancements.ligand_lab.root.description": "Find nickel, cobalt or chromium deep in deepslate",
+  "advancements.ligand_lab.make_salt.title": "Pass the Salt",
+  "advancements.ligand_lab.make_salt.description": "Use a Lab Bench with an ingot to make a metal salt",
+  "advancements.ligand_lab.make_ligand.title": "Ligand Up",
+  "advancements.ligand_lab.make_ligand.description": "Make a ligand: sea salt, oxalic acid, ammonia, en or phen",
+  "advancements.ligand_lab.grow_crystal.title": "Seed Crystal",
+  "advancements.ligand_lab.grow_crystal.description": "Grow a crystal: heat a Crystallizer, then let it cool",
+  "advancements.ligand_lab.grow_flawless.title": "Flawless",
+  "advancements.ligand_lab.grow_flawless.description": "Grow a flawless crystal. Wool around the Crystallizer cools it slowly",
+  "advancements.ligand_lab.make_charm.title": "Attractive",
+  "advancements.ligand_lab.make_charm.description": "Set a crystal in copper at the Lab Bench to make a charm",
+  "advancements.ligand_lab.place_humidity_sensor.title": "Rain Check",
+  "advancements.ligand_lab.place_humidity_sensor.description": "Place a cobalt chloride crystal: it turns pink near water",
+  "advancements.ligand_lab.place_iron_detector.title": "Iron Sense",
+  "advancements.ligand_lab.place_iron_detector.description": "Place an iron phen crystal: it lights up near iron ore"
 }

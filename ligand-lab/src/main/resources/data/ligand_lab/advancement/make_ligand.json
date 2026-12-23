@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ligand_lab:sea_salt",
+              "ligand_lab:oxalic_acid",
+              "ligand_lab:ammonia_flask",
+              "ligand_lab:ethylenediamine",
+              "ligand_lab:phenanthroline"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "ligand_lab:ammonia_flask"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.make_ligand.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.make_ligand.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "parent": "ligand_lab:make_salt"
+}

@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ligand_lab:copper_ii_salt",
+              "ligand_lab:nickel_ii_salt",
+              "ligand_lab:cobalt_ii_salt",
+              "ligand_lab:cobalt_iii_salt",
+              "ligand_lab:iron_ii_salt",
+              "ligand_lab:iron_iii_salt",
+              "ligand_lab:chromium_iii_salt"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "ligand_lab:copper_ii_salt"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.make_salt.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.make_salt.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "parent": "ligand_lab:root"
+}

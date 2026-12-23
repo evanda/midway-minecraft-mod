@@ -231,6 +231,9 @@ public class CrystallizerBlockEntity extends BlockEntity {
 			return;
 		}
 		ItemStack crystals = CrystalItems.crystal(metal, ligand, stage, CrystalGrowth.harvestCount(stage, slowCooling));
+		if (stage == CrystalGrowth.FLAWLESS && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+			org.remingtons.ligandlab.help.EventTrigger.fire(sp, "grow_flawless");
+		}
 		if (!player.getInventory().add(crystals)) {
 			player.spawnAtLocation((net.minecraft.server.level.ServerLevel) player.level(), crystals);
 		}

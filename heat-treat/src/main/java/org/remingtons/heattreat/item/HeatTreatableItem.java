@@ -31,7 +31,12 @@ public class HeatTreatableItem extends Item {
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
 		if (level.getGameTime() % 10 == 0) {
+			State before = HeatTreating.get(stack).stateValue();
 			HeatTreating.tick(stack, level.getGameTime());
+			if (before != State.TEMPERED && HeatTreating.get(stack).stateValue() == State.TEMPERED
+					&& owner instanceof net.minecraft.server.level.ServerPlayer sp) {
+				org.remingtons.heattreat.help.EventTrigger.fire(sp, "temper");
+			}
 		}
 	}
 

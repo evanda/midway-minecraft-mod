@@ -54,6 +54,9 @@ public final class ModContent {
 			JumpRampBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).noOcclusion());
 	public static final BlockEntityType<LeaderboardBlockEntity> LEADERBOARD_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			id("leaderboard"), new BlockEntityType<>(LeaderboardBlockEntity::new, Set.of(LEADERBOARD)));
+	public static final ResourceKey<Item> GUIDE_KEY = ResourceKey.create(Registries.ITEM, id("guide"));
+	public static final Item GUIDE = Registry.register(BuiltInRegistries.ITEM, GUIDE_KEY,
+			new org.remingtons.midwaymisc.help.GuideItem(new Item.Properties().setId(GUIDE_KEY).stacksTo(1)));
 	public static final ResourceKey<Item> COURSE_WAND_KEY = ResourceKey.create(Registries.ITEM, id("course_wand"));
 	public static final Item COURSE_WAND = Registry.register(BuiltInRegistries.ITEM, COURSE_WAND_KEY,
 			new CourseWandItem(new Item.Properties().setId(COURSE_WAND_KEY).stacksTo(1)));
@@ -79,6 +82,7 @@ public final class ModContent {
 				.register(output -> {
 					output.accept(new ItemStack(DIRT_BIKE_ITEM));
 					output.accept(new ItemStack(COURSE_WAND));
+					output.accept(new ItemStack(GUIDE));
 				});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			for (Block b : new Block[] {RACE_CONTROLLER, START_FINISH_GATE, CHECKPOINT_GATE, LEADERBOARD, JUMP_RAMP}) {

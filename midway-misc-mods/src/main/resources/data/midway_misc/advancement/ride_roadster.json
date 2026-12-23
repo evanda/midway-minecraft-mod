@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "ride_roadster": {
+      "trigger": "midway_misc:event",
+      "conditions": {
+        "event": "ride_roadster"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:minecart"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.ride_roadster.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.ride_roadster.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "ride_roadster"
+    ]
+  ],
+  "parent": "midway_misc:root"
+}

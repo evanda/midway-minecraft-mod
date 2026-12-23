@@ -1,0 +1,57 @@
+{
+  "title": "Crystals",
+  "order": 40,
+  "icon": "ligand_lab:crystal_cluster",
+  "pages": [
+    {
+      "heading": "Growing crystals",
+      "text": "Metals plus ligands make colored crystals, like real chemistry. Mine nickel, cobalt and chromium deep down in deepslate, and use copper and iron too.",
+      "items": [
+        "ligand_lab:deepslate_nickel_ore",
+        "ligand_lab:deepslate_cobalt_ore",
+        "ligand_lab:deepslate_chromium_ore"
+      ]
+    },
+    {
+      "heading": "Salts at the Lab Bench",
+      "text": "Use a Lab Bench while holding an ingot to get two metal salts. A cobalt(II) or iron(II) salt plus one redstone makes the (III) salt.",
+      "items": [
+        "ligand_lab:lab_bench",
+        "ligand_lab:copper_ii_salt",
+        "ligand_lab:nickel_ii_salt",
+        "ligand_lab:cobalt_ii_salt",
+        "ligand_lab:iron_iii_salt"
+      ]
+    },
+    {
+      "heading": "Ligands, weak to strong",
+      "image": "ligand_lab:textures/guide/spectrochemical.png",
+      "image_width": 252,
+      "image_height": 40,
+      "text": "Chloride (sea salt, from smelting a water bottle), oxalate (sugar and redstone), water, ammonia (bone meal, bottle, coal), en (ammonia and dried kelp) and phen (ammonia, glow ink sac, coal)."
+    },
+    {
+      "heading": "The Crystallizer",
+      "text": "Fill it with water, add a salt and a ligand, and put a campfire under it. When it's dissolved, take the fire away and let it cool. Wool on three sides cools it slowly, the only way to grow a flawless crystal. Use it with an empty hand to check; sneak-use to harvest early.",
+      "items": [
+        "ligand_lab:crystallizer",
+        "minecraft:water_bucket",
+        "minecraft:campfire",
+        "minecraft:white_wool"
+      ]
+    },
+    {
+      "heading": "What crystals do",
+      "text": "Every crystal glows in its own color. Cobalt chloride turns pink and powers redstone near water. Iron with phen lights up when iron ore is within 8 blocks. A crystal plus four copper ingots at the bench makes a charm that pulls dropped items to you.",
+      "items": [
+        "ligand_lab:paramagnetic_charm",
+        "minecraft:copper_ingot",
+        "minecraft:redstone"
+      ]
+    },
+    {
+      "heading": "Why the colors?",
+      "text": "Ligands push on the metal's outer electrons and split them into two energy levels. Stronger ligands split them more. The crystal soaks up light of that energy and you see the color left over. Unpaired electrons make it magnetic, so a charm's pull depends on how many it has."
+    }
+  ]
+}

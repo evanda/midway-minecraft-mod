@@ -1,0 +1,39 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ligand_lab:raw_nickel",
+              "ligand_lab:raw_cobalt",
+              "ligand_lab:raw_chromium"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "ligand_lab:deepslate_cobalt_ore"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.root.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:gui/advancements/backgrounds/adventure"
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

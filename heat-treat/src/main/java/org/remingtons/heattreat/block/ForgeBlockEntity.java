@@ -142,6 +142,9 @@ public class ForgeBlockEntity extends BlockEntity {
 		HeatState s = HeatTreating.get(out);
 		out.set(HTContent.HEAT, s.at(temp, level.getGameTime(), s.austenite(), s.peak()));
 		HeatTreating.updateGlow(out, temp);
+		if (s.stateValue() == State.ANNEALED && player instanceof ServerPlayer sp) {
+			org.remingtons.heattreat.help.EventTrigger.fire(sp, "anneal");
+		}
 		if (!player.getInventory().add(out)) {
 			player.spawnAtLocation((ServerLevel) level, out);
 		}

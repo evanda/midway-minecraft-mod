@@ -25,6 +25,11 @@ public final class GapCrossing {
 				return false;
 			}
 			state.midwayMisc$setBridge(bridge);
+			for (var rider : cart.getPassengers()) {
+				if (rider instanceof net.minecraft.server.level.ServerPlayer sp) {
+					org.remingtons.midwaymisc.help.EventTrigger.fire(sp, "jump_gap");
+				}
+			}
 		}
 		return step(cart, state, bridge);
 	}

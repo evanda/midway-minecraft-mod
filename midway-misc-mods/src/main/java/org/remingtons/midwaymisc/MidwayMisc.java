@@ -21,6 +21,7 @@ public final class MidwayMisc implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModContent.init();
+		org.remingtons.midwaymisc.help.HelpEvents.register();
 		PayloadTypeRegistry.clientboundPlay().register(GreetPayload.TYPE, GreetPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PresencePayload.TYPE, PresencePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PresencePayload.TYPE, (payload, context) -> {

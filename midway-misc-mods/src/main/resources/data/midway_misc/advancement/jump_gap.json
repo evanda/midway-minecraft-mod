@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "jump_gap": {
+      "trigger": "midway_misc:event",
+      "conditions": {
+        "event": "jump_gap"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:rail"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.jump_gap.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.jump_gap.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "jump_gap"
+    ]
+  ],
+  "parent": "midway_misc:ride_roadster"
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Dirt Bike",
+  "order": 20,
+  "icon": "midway_misc:dirt_bike",
+  "pages": [
+    {
+      "heading": "Making a bike",
+      "text": "Craft a dirt bike from three iron ingots, a furnace for the engine and two black wool for the tires. It needs no fuel.",
+      "items": [
+        "minecraft:iron_ingot",
+        "minecraft:furnace",
+        "minecraft:black_wool",
+        "midway_misc:dirt_bike"
+      ]
+    },
+    {
+      "heading": "Riding",
+      "text": "Place it on the ground and right-click to get on. W goes, S brakes and reverses, A and D steer, and Space hops. It climbs one-block steps by itself and tops out at 16 blocks a second. Sneak to get off."
+    },
+    {
+      "heading": "Your color",
+      "text": "Craft the bike with any dye to paint it. Craft again with another dye to repaint it. Each bike keeps its own color.",
+      "items": [
+        "minecraft:red_dye",
+        "minecraft:blue_dye",
+        "minecraft:lime_dye",
+        "minecraft:yellow_dye",
+        "midway_misc:dirt_bike"
+      ]
+    }
+  ]
+}

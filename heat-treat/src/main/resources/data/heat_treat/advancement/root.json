@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "heat_treat:bronze_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "heat_treat:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancements.heat_treat.root.title"
+    },
+    "description": {
+      "translate": "advancements.heat_treat.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:gui/advancements/backgrounds/nether"
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

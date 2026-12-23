@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "place_humidity_sensor": {
+      "trigger": "ligand_lab:event",
+      "conditions": {
+        "event": "place_humidity_sensor"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.place_humidity_sensor.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.place_humidity_sensor.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "place_humidity_sensor"
+    ]
+  ],
+  "parent": "ligand_lab:grow_crystal"
+}

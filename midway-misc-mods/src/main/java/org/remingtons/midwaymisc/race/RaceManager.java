@@ -169,12 +169,17 @@ public final class RaceManager {
 	private static void finish(ServerLevel level, ServerPlayer p, RaceData.Course c, ActiveRun ar, long ticks) {
 		RUNS.remove(p.getUUID());
 		RaceData data = RaceData.get(level.getServer());
+		boolean hadTime = data.hasTime(c.name, ar.vehicle, p.getUUID().toString());
 		boolean best = data.record(c.name, ar.vehicle, p.getUUID().toString(), p.getGameProfile().name(), ticks);
 		Component msg = Component.translatable(best ? "midway_misc.race.finished_best" : "midway_misc.race.finished",
 				c.name, RaceLogic.formatTime(ticks)).withStyle(best ? ChatFormatting.GOLD : ChatFormatting.AQUA);
 		p.sendSystemMessage(msg);
 		p.sendOverlayMessage(msg);
 		refreshBoards(level.getServer(), c);
+		org.remingtons.midwaymisc.help.EventTrigger.fire(p, "finish_race");
+		if (best && hadTime) {
+			org.remingtons.midwaymisc.help.EventTrigger.fire(p, "beat_best");
+		}
 		for (FinishListener l : LISTENERS) {
 			l.finished(p, c.name, ar.vehicle, ticks);
 		}

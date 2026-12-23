@@ -1,0 +1,39 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "heat_treat:mild_steel_ingot",
+              "heat_treat:medium_carbon_steel_ingot",
+              "heat_treat:high_carbon_steel_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "heat_treat:medium_carbon_steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.heat_treat.make_steel.title"
+    },
+    "description": {
+      "translate": "advancements.heat_treat.make_steel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "parent": "heat_treat:root"
+}

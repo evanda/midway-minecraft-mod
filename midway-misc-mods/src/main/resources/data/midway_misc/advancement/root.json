@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "midway_misc:guide"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "midway_misc:guide"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.root.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:gui/advancements/backgrounds/stone"
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

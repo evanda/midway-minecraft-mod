@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "anneal": {
+      "trigger": "heat_treat:event",
+      "conditions": {
+        "event": "anneal"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "heat_treat:forge"
+    },
+    "title": {
+      "translate": "advancements.heat_treat.anneal.title"
+    },
+    "description": {
+      "translate": "advancements.heat_treat.anneal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "anneal"
+    ]
+  ],
+  "parent": "heat_treat:make_steel"
+}

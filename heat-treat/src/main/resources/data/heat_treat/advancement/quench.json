@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "quench": {
+      "trigger": "heat_treat:event",
+      "conditions": {
+        "event": "quench"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancements.heat_treat.quench.title"
+    },
+    "description": {
+      "translate": "advancements.heat_treat.quench.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "quench"
+    ]
+  ],
+  "parent": "heat_treat:make_steel"
+}

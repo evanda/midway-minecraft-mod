@@ -1,0 +1,65 @@
+{
+  "title": "Alloys and Heat Treating",
+  "order": 50,
+  "icon": "heat_treat:steel_pickaxe",
+  "pages": [
+    {
+      "heading": "New ores",
+      "text": "Tin and zinc ores turn up in stone and deepslate. Smelt the raw metal into ingots.",
+      "items": [
+        "heat_treat:tin_ore",
+        "heat_treat:zinc_ore",
+        "heat_treat:tin_ingot",
+        "heat_treat:zinc_ingot"
+      ]
+    },
+    {
+      "heading": "The Alloy Crucible",
+      "text": "Put fire under it and add metals in the right ratio (sneak to add a stack), let them melt, then use it with an empty hand to pour.\nBronze 3 copper : 1 tin. Brass 2 copper : 1 zinc. Cupronickel 3 copper : 1 nickel. Cobalt-chrome 2 cobalt : 1 chromium. Stainless 7 steel : 2 chromium : 1 nickel.",
+      "items": [
+        "heat_treat:alloy_crucible",
+        "heat_treat:bronze_ingot",
+        "heat_treat:brass_ingot",
+        "heat_treat:stainless_steel_ingot"
+      ]
+    },
+    {
+      "heading": "Steel",
+      "text": "8 iron with 1 coal makes mild steel, with 2 coal medium-carbon steel, with 3 coal high-carbon steel. More carbon hardens more, but is more brittle. Your tool's carbon comes from the ingots you craft it from.",
+      "items": [
+        "heat_treat:mild_steel_ingot",
+        "heat_treat:medium_carbon_steel_ingot",
+        "heat_treat:high_carbon_steel_ingot"
+      ]
+    },
+    {
+      "heading": "The Forge",
+      "text": "Feed the forge coal and put a steel tool on it. Watch the glow: dull red, cherry red, orange, yellow. Take it out with an empty hand. You have about 9 seconds before it's too cool to harden.",
+      "items": [
+        "heat_treat:forge",
+        "minecraft:coal",
+        "heat_treat:steel_pickaxe"
+      ]
+    },
+    {
+      "heading": "Quenching",
+      "text": "Dunk a cherry-red or hotter tool in a cauldron of water or quench oil. It becomes very hard but brittle. Water is harsher: high-carbon steel can crack. Pour quench oil (a bottle and four seeds) into an empty cauldron.",
+      "items": [
+        "minecraft:water_bucket",
+        "heat_treat:quench_oil",
+        "minecraft:cauldron"
+      ]
+    },
+    {
+      "heading": "Tempering",
+      "image": "heat_treat:textures/guide/temper_colors.png",
+      "image_width": 252,
+      "image_height": 36,
+      "text": "Warm a quenched tool gently in the forge and take it out early. Hotter gives straw, then bronze, purple and blue: each step is a bit softer and much tougher."
+    },
+    {
+      "heading": "Annealing and effects",
+      "text": "Leave a hot tool in the forge and let the fire go out: it anneals, soft and very tough. Hardness speeds up mining and adds damage. Toughness adds durability. A hard tool that was never tempered can chip on stone."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "place_iron_detector": {
+      "trigger": "ligand_lab:event",
+      "conditions": {
+        "event": "place_iron_detector"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:raw_iron"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.place_iron_detector.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.place_iron_detector.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "place_iron_detector"
+    ]
+  ],
+  "parent": "ligand_lab:grow_crystal"
+}

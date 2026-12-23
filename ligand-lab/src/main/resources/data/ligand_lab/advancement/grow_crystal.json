@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ligand_lab:crystal_cluster"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "ligand_lab:crystal_cluster"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.grow_crystal.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.grow_crystal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "parent": "ligand_lab:make_ligand"
+}

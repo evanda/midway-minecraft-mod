@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "crack": {
+      "trigger": "heat_treat:event",
+      "conditions": {
+        "event": "crack"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "heat_treat:steel_scrap"
+    },
+    "title": {
+      "translate": "advancements.heat_treat.crack.title"
+    },
+    "description": {
+      "translate": "advancements.heat_treat.crack.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "crack"
+    ]
+  ],
+  "parent": "heat_treat:quench"
+}

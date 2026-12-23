@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "grow_flawless": {
+      "trigger": "ligand_lab:event",
+      "conditions": {
+        "event": "grow_flawless"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "advancements.ligand_lab.grow_flawless.title"
+    },
+    "description": {
+      "translate": "advancements.ligand_lab.grow_flawless.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "grow_flawless"
+    ]
+  ],
+  "parent": "ligand_lab:grow_crystal"
+}

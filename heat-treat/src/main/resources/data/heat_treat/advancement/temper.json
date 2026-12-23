@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "temper": {
+      "trigger": "heat_treat:event",
+      "conditions": {
+        "event": "temper"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "heat_treat:steel_sword"
+    },
+    "title": {
+      "translate": "advancements.heat_treat.temper.title"
+    },
+    "description": {
+      "translate": "advancements.heat_treat.temper.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "temper"
+    ]
+  ],
+  "parent": "heat_treat:quench"
+}

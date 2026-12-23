@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "finish_race": {
+      "trigger": "midway_misc:event",
+      "conditions": {
+        "event": "finish_race"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "midway_misc:start_finish_gate"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.finish_race.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.finish_race.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "finish_race"
+    ]
+  ],
+  "parent": "midway_misc:craft_bike"
+}

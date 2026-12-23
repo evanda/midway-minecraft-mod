@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "midway_misc:dirt_bike"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "midway_misc:dirt_bike"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.craft_bike.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.craft_bike.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "parent": "midway_misc:root"
+}

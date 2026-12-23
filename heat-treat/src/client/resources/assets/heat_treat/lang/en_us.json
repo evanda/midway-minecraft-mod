@@ -126,5 +126,17 @@
   "tag.item.heat_treat.steel_ingots": "Steel Ingots",
   "tag.item.heat_treat.bronze_tool_materials": "Bronze Tool Materials",
   "tag.item.heat_treat.stainless_tool_materials": "Stainless Tool Materials",
-  "tag.item.heat_treat.cobalt_chrome_tool_materials": "Cobalt-Chrome Tool Materials"
+  "tag.item.heat_treat.cobalt_chrome_tool_materials": "Cobalt-Chrome Tool Materials",
+  "advancements.heat_treat.root.title": "Heat Treat",
+  "advancements.heat_treat.root.description": "Make bronze in an Alloy Crucible: 3 copper to 1 tin",
+  "advancements.heat_treat.make_steel.title": "Man of Steel",
+  "advancements.heat_treat.make_steel.description": "Melt 8 iron with coal to make steel",
+  "advancements.heat_treat.quench.title": "Hiss",
+  "advancements.heat_treat.quench.description": "Quench a cherry-red steel tool in water or oil",
+  "advancements.heat_treat.temper.title": "Keep Your Temper",
+  "advancements.heat_treat.temper.description": "Warm a quenched tool gently to temper it",
+  "advancements.heat_treat.anneal.title": "Slow Cooker",
+  "advancements.heat_treat.anneal.description": "Let the forge go out with a hot tool inside to anneal it",
+  "advancements.heat_treat.crack.title": "Snap!",
+  "advancements.heat_treat.crack.description": "Crack a tool in the quench. Oil is gentler"
 }

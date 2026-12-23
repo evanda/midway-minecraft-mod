@@ -78,6 +78,9 @@ public class CrystalBlock extends Block implements EntityBlock {
 		if (level.getBlockEntity(pos) instanceof CrystalBlockEntity be) {
 			be.set(CrystalItems.metal(stack), CrystalItems.ligand(stack));
 			level.setBlock(pos, state.setValue(STAGE, CrystalItems.stage(stack)), Block.UPDATE_ALL);
+			if ((be.isHumiditySensor() || be.isIronDetector()) && by instanceof net.minecraft.server.level.ServerPlayer sp) {
+				org.remingtons.ligandlab.help.EventTrigger.fire(sp, be.isHumiditySensor() ? "place_humidity_sensor" : "place_iron_detector");
+			}
 		}
 	}
 

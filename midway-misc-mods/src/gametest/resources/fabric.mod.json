@@ -12,13 +12,15 @@
       "org.remingtons.midwaymisc.test.GreetGameTests",
       "org.remingtons.midwaymisc.test.BikeGameTests",
       "org.remingtons.midwaymisc.test.RaceGameTests",
-      "org.remingtons.midwaymisc.test.CourseBuilderGameTests"
+      "org.remingtons.midwaymisc.test.CourseBuilderGameTests",
+      "org.remingtons.midwaymisc.test.HelpGameTests"
     ],
     "fabric-client-gametest": [
       "org.remingtons.midwaymisc.test.RoadsterClientGameTest",
       "org.remingtons.midwaymisc.test.DedicatedServerClientGameTest",
       "org.remingtons.midwaymisc.test.DirtBikeClientGameTest",
-      "org.remingtons.midwaymisc.test.RaceClientGameTest"
+      "org.remingtons.midwaymisc.test.RaceClientGameTest",
+      "org.remingtons.midwaymisc.test.GuideClientGameTest"
     ]
   },
   "depends": {

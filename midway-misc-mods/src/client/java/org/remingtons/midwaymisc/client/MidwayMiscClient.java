@@ -27,6 +27,7 @@ public final class MidwayMiscClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ModelLayerRegistry.registerModelLayer(RoadsterRenderer.LAYER, RoadsterModelLayout::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(DirtBikeRenderer.LAYER, DirtBikeModelLayout::createBodyLayer);
+		org.remingtons.midwaymisc.help.GuideItem.openScreen = () -> Minecraft.getInstance().gui.setScreen(new org.remingtons.midwaymisc.client.guide.GuideScreen());
 		DirtBikeEntity.engineSoundStarter = bike -> Minecraft.getInstance().getSoundManager().play(new BikeEngineSound(bike));
 		ClientPlayNetworking.registerGlobalReceiver(GreetPayload.TYPE, (payload, context) -> {
 			var level = context.client().level;

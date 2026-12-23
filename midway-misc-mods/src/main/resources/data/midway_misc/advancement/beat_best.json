@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "beat_best": {
+      "trigger": "midway_misc:event",
+      "conditions": {
+        "event": "beat_best"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "midway_misc:leaderboard"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.beat_best.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.beat_best.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "beat_best"
+    ]
+  ],
+  "parent": "midway_misc:finish_race"
+}

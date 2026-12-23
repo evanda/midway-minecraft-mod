@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "paint": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "midway_misc:dirt_bike_dyed"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:red_dye"
+    },
+    "title": {
+      "translate": "advancements.midway_misc.paint_bike.title"
+    },
+    "description": {
+      "translate": "advancements.midway_misc.paint_bike.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "paint"
+    ]
+  ],
+  "parent": "midway_misc:craft_bike"
+}

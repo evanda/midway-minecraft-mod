@@ -815,6 +815,10 @@ Changes made while building, kept here so the plan matches the code.
 - **Forge:** fed with coal, charcoal or a coal block, it heats a tool to about 1100°C. Nearby players see the tool's temperature and glow color. Use it with an empty hand to take the tool out. Out of the forge a tool stays hot enough to harden for about 9 seconds.
 - **Quench oil** is a bottle (glass bottle + 4 wheat seeds) poured into an empty cauldron, up to three bottles.
 
+- **Guide book:** chapters are found by listing every `assets/<mod>/guide/*.json`, so Ligand Lab's and Heat Treat's chapters appear only when those mods are installed, with no code link between the mods. Every player gets the guide once on first join (tracked with a player tag); it's also crafted from a book and an iron nugget.
+- **Advancements:** each mod has one custom trigger (`<mod>:event` with an `event` name) for what our code notices, plus vanilla triggers (`inventory_changed`, `recipe_crafted`) where they fit. Ligand Lab also has an advancement for placing the iron detector.
+- **Recipe viewer:** the JEI plugin waits until `cdn.modrinth.com` can be reached from the cloud build (JEI's jar comes from there). Normal crafting and smelting recipes already show in JEI without it; only the crucible, crystallizer and forge steps need the plugin, and the guide book covers them.
+
 - **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step.
 
 ## Where to build, and open decisions
