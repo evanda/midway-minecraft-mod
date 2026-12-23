@@ -43,7 +43,8 @@ public final class KitCommand {
 		dispatcher.register(Commands.literal("midwaymisc")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("kit").executes(KitCommand::kit))
-				.then(Commands.literal("track").executes(KitCommand::track)));
+				.then(Commands.literal("track").executes(KitCommand::track))
+				.then(Commands.literal("evanda").executes(KitCommand::evanda)));
 	}
 
 	/** Item ids and counts; ids of mods that aren't installed are skipped. */
@@ -91,6 +92,23 @@ public final class KitCommand {
 		build(level, origin);
 		ctx.getSource().sendSuccess(() -> Component.literal("Built a test loop at " + origin.toShortString()
 				+ ". Right-click the roadster to get in; the powered rails keep it going."), true);
+		return 1;
+	}
+
+	/** Places Evanda two blocks in front of you, facing you. */
+	private static int evanda(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ServerLevel level = (ServerLevel) player.level();
+		var npc = ModContent.EVANDA.create(level, EntitySpawnReason.COMMAND);
+		if (npc == null) {
+			return 0;
+		}
+		net.minecraft.world.phys.Vec3 look = player.getLookAngle().multiply(1, 0, 1).normalize().scale(2);
+		npc.snapTo(player.getX() + look.x, player.getY(), player.getZ() + look.z, player.getYRot() + 180F, 0F);
+		npc.setYHeadRot(player.getYRot() + 180F);
+		npc.setYBodyRot(player.getYRot() + 180F);
+		level.addFreshEntity(npc);
+		ctx.getSource().sendSuccess(() -> Component.literal("Evanda is here. Right-click him to talk."), true);
 		return 1;
 	}
 

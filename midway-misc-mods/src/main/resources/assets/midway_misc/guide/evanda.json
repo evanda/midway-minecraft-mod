@@ -1,0 +1,15 @@
+{
+  "title": "Evanda",
+  "order": 35,
+  "icon": "minecraft:book",
+  "pages": [
+    {
+      "heading": "Meet Evanda",
+      "text": "Evanda wears a red shirt and jeans and carries a purple book. Right-click him and he'll share a proverb, a line of Tennyson or Poe, or an insult from Shakespeare. Once a day he hands you something to eat."
+    },
+    {
+      "heading": "Don't hit Evanda",
+      "text": "He can't be hurt. Hit him anyway and he's not mad, just disappointed: up you go, and when you land, a flock of chickens pecks you for a few seconds before it disappears. An operator can place him with /midwaymisc evanda."
+    }
+  ]
+}
