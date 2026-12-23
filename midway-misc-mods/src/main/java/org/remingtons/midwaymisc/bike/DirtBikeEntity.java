@@ -141,6 +141,7 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	public void tick() {
 		super.tick();
 		if (level() instanceof ServerLevel server) {
+			steer();
 			lastTickPos = position();
 			if (rampCooldown > 0) {
 				rampCooldown--;
@@ -363,6 +364,23 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	 */
 	public Vec3 motionThisTick() {
 		return getControllingPassenger() != null ? position().subtract(lastTickPos) : getDeltaMovement();
+	}
+
+	/**
+	 * A plain game moves a ridden horse sideways on A and D. Bikes don't strafe, so the server also turns the rider's
+	 * view (and with it the bike) while A or D is held: the bike carves a turn, and the model points along it.
+	 */
+	private void steer() {
+		if (getControllingPassenger() instanceof ServerPlayer rider) {
+			net.minecraft.world.entity.player.Input in = rider.getLastClientInput();
+			int steer = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
+			double rate = Configs.get().bikeTurnDegrees;
+			if (steer != 0 && rate > 0) {
+				// backing up, the bike turns the other way, as a steered wheel does
+				float turn = (float) (steer * rate * (in.backward() && !in.forward() ? -1 : 1));
+				rider.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket(turn, true, 0F, true));
+			}
+		}
 	}
 
 	public boolean canRampKick() {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3 (December 23, 2026)
+
+**Dirt bike**
+- A and D steer the bike: holding one turns the bike and your view about 80 degrees a second (`/midwaymisc set bikeTurnDegrees` changes the rate, in degrees a tick). Plain Minecraft still slides a ridden horse a little to that side, so the bike model now points the way it is really going, and the slide looks like carving the turn.
+
 ## 2.0.2 (December 23, 2026)
 
 **Roadster**

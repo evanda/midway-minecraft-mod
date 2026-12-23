@@ -32,6 +32,8 @@ public final class RoadsterConfig {
 	public int greetCooldownSeconds = 10;
 	public boolean greetRequiresRider = false;
 	public double bikeTopSpeed = 16.0;
+	/** Degrees a tick that A and D turn a ridden bike (and its rider's view). */
+	public double bikeTurnDegrees = 4.0;
 	public boolean bikePassenger = false;
 	public double bikeHopHeight = 2.25;
 	public int raceIdleTimeoutMinutes = 10;
@@ -49,6 +51,7 @@ public final class RoadsterConfig {
 		greetRadius = clamp(greetRadius, 1.5, 6.0);
 		greetCooldownSeconds = (int) clamp(greetCooldownSeconds, 2, 60);
 		bikeTopSpeed = clamp(bikeTopSpeed, 6.0, 24.0);
+		bikeTurnDegrees = clamp(bikeTurnDegrees, 0.0, 15.0);
 		bikeHopHeight = clamp(bikeHopHeight, 0.0, 3.0);
 		raceIdleTimeoutMinutes = (int) clamp(raceIdleTimeoutMinutes, 2, 60);
 		return !GSON.toJson(before).equals(GSON.toJson(this));

@@ -123,7 +123,7 @@ chapter("midway_misc", "dirt_bike", "Dirt Bike", 20, "midway_misc:dirt_bike", [
      "text": "Craft a dirt bike on a crafting table from three iron ingots, a furnace for the engine and two black wool for the tires, placed as the crafting grid shows. It needs no fuel.",
      "recipe": "midway_misc:dirt_bike"},
     {"heading": "Riding",
-     "text": "Place it on the ground and right-click to get on. It goes where you look: W goes, S backs up slowly, and A and D slide sideways. Hold Space for half a second and let go to hop over two blocks; a shorter press hops lower. It climbs one-block steps by itself and tops out at 16 blocks a second. Sneak to get off."},
+     "text": "Place it on the ground and right-click to get on. It goes where you look: W goes, S backs up slowly, and A and D steer left and right. Hold Space for half a second and let go to hop over two blocks; a shorter press hops lower. It climbs one-block steps by itself and tops out at 16 blocks a second. Sneak to get off."},
     {"heading": "Your color",
      "text": "Craft the bike with any dye to paint it. Craft again with another dye to repaint it. Each bike keeps its own color.",
      "items": ["minecraft:red_dye", "minecraft:blue_dye", "minecraft:lime_dye", "minecraft:yellow_dye", "midway_misc:dirt_bike"]},

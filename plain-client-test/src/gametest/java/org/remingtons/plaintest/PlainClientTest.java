@@ -420,6 +420,25 @@ public class PlainClientTest implements FabricClientGameTest {
 		if (rampPeak - Y < 1.6) {
 			throw new AssertionError("the ramp should throw the bike up past 1.6 blocks, peaked at " + (rampPeak - Y));
 		}
+		// 4. W with D held turns the bike right (the server turns the rider's view) instead of sliding it sideways
+		console("fill 0 " + Y + " 38 70 " + (Y + 2) + " 38 minecraft:air");
+		mountNewBike(35.5, 30.5, -90);
+		float yaw0 = ctx.computeOnClient(mc -> mc.player.getYRot());
+		ctx.getInput().holdKey(options -> options.keyUp);
+		ctx.getInput().holdKey(options -> options.keyRight);
+		ctx.waitTicks(12);
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("bike_turning");
+		ctx.waitTicks(10);
+		ctx.getInput().releaseKey(options -> options.keyRight);
+		ctx.getInput().releaseKey(options -> options.keyUp);
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		float turned = ctx.computeOnClient(mc -> mc.player.getYRot()) - yaw0;
+		System.out.printf("[plaintest] W and D for 25 ticks turned the rider %.0f degrees%n", turned);
+		if (turned < 60) {
+			throw new AssertionError("holding D should turn the bike right, turned " + turned + " degrees");
+		}
 		console("ride Tester dismount", "kill @e[type=midway_misc:dirt_bike]");
 	}
 

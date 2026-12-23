@@ -24,6 +24,10 @@ public class BikeLook extends ElementHolder {
 	private int color = -1;
 	private float lean;
 	private float lastYaw = Float.NaN;
+	private double lastX = Double.NaN;
+	private double lastZ = Double.NaN;
+	/** Degrees between where the bike points and where it is going. */
+	private float headingOffset;
 
 	BikeLook(DirtBikeEntity bike) {
 		this.bike = bike;
@@ -80,16 +84,31 @@ public class BikeLook extends ElementHolder {
 			body.setItem(DisplayItems.dyed("dirt_bike", color));
 		}
 		float yaw = bike.getYRot();
-		float turn = Float.isNaN(lastYaw) ? 0 : Mth.wrapDegrees(yaw - lastYaw);
-		double moved = Math.hypot(bike.getX() - bike.xo, bike.getZ() - bike.zo);
+		// a plain game slides a horse sideways on A and D; point the bike the way it is really going, so a slide reads
+		// as the bike carving a turn (backing up keeps it facing forward)
+		double dx = Double.isNaN(lastX) ? 0 : bike.getX() - lastX;
+		double dz = Double.isNaN(lastZ) ? 0 : bike.getZ() - lastZ;
+		lastX = bike.getX();
+		lastZ = bike.getZ();
+		double moved = Math.hypot(dx, dz);
+		float targetOffset = 0;
+		if (moved > 0.03) {
+			float heading = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			targetOffset = Mth.wrapDegrees(heading - yaw);
+			if (Math.abs(targetOffset) > 90) {
+				targetOffset = Mth.wrapDegrees(targetOffset + 180);
+			}
+			targetOffset = Math.max(-30F, Math.min(30F, targetOffset));
+		}
+		headingOffset += (targetOffset - headingOffset) * 0.5F;
+		float turn = Float.isNaN(lastYaw) ? 0 : Mth.wrapDegrees(yaw + headingOffset - lastYaw);
 		float target = (float) BikeMath.lean(turn, moved, Configs.get().bikeTopSpeed);
 		lean += (target - lean) * 0.35F;
-		if (yaw != lastYaw || Math.abs(target - lean) > 0.05F) {
-			lastYaw = yaw;
-			// the display turns with its own yaw, which the rider's game also sets to the horse's while riding; keep
-			// it at the bike's yaw, then turn the model (front +X) a quarter turn to face that way and lean it
-			body.setYaw(yaw);
-			body.setLeftRotation(new Quaternionf().rotateY((float) (-Math.PI / 2)).rotateX((float) Math.toRadians(lean)));
-		}
+		lastYaw = yaw + headingOffset;
+		// the display turns with its own yaw, which the rider's game also sets to the horse's while riding; keep it at
+		// the bike's yaw, then turn the model (front +X) a quarter turn plus the heading offset, and lean it
+		body.setYaw(yaw);
+		body.setLeftRotation(new Quaternionf().rotateY((float) Math.toRadians(-headingOffset)).rotateY((float) (-Math.PI / 2))
+				.rotateX((float) Math.toRadians(lean)));
 	}
 }
