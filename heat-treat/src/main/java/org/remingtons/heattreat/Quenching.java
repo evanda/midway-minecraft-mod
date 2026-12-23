@@ -30,6 +30,10 @@ public final class Quenching {
 	}
 
 	public static InteractionResult onUse(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+		// Fabric runs this before vanilla's spectator check
+		if (player.isSpectator()) {
+			return InteractionResult.PASS;
+		}
 		ItemStack stack = player.getItemInHand(hand);
 		BlockPos pos = hit.getBlockPos();
 		BlockState state = level.getBlockState(pos);

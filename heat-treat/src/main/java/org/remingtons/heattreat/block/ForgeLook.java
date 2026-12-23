@@ -53,12 +53,22 @@ public class ForgeLook extends ElementHolder {
 		BlockState state = level.getBlockState(pos);
 		ItemStack now = level.getBlockEntity(pos) instanceof ForgeBlockEntity be ? be.item() : ItemStack.EMPTY;
 		Direction f = state.hasProperty(ForgeBlock.FACING) ? state.getValue(ForgeBlock.FACING) : Direction.NORTH;
-		if (!ItemStack.matches(now, shown) || f != facing) {
+		// the forge rewrites the tool's heat record every tick; only a change the display can show (the item, its glow) is resent
+		if (!ItemStack.matches(withoutHeat(now), withoutHeat(shown)) || f != facing) {
 			shown = now.copy();
 			facing = f;
 			item.setItem(shown);
 			item.setLeftRotation(new Quaternionf().rotateY((float) Math.toRadians(-f.toYRot())).rotateX((float) Math.toRadians(90)));
 			item.tick();
 		}
+	}
+
+	private static ItemStack withoutHeat(ItemStack stack) {
+		if (!stack.has(org.remingtons.heattreat.HTContent.HEAT)) {
+			return stack;
+		}
+		ItemStack copy = stack.copy();
+		copy.remove(org.remingtons.heattreat.HTContent.HEAT);
+		return copy;
 	}
 }

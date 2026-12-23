@@ -39,7 +39,11 @@ public final class RaceManager {
 	private record ActiveRun(String course, String vehicle, RaceLogic.Run run) {
 	}
 
-	private record Countdown(String course, long goTick, Set<UUID> riders) {
+	private record Countdown(String course, String dimension, long goTick, Set<UUID> riders) {
+	}
+
+	/** Where a rider's vehicle was last tick, and in which dimension, so a gate is never "crossed" across a portal. */
+	private record Last(String dimension, Vec3 pos) {
 	}
 
 	/** Called on every finished run. For tests. */
@@ -49,7 +53,7 @@ public final class RaceManager {
 
 	public static final List<FinishListener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private static final Map<UUID, ActiveRun> RUNS = new HashMap<>();
-	private static final Map<UUID, Vec3> LAST = new HashMap<>();
+	private static final Map<UUID, Last> LAST = new HashMap<>();
 	private static final Map<String, Countdown> COUNTDOWNS = new HashMap<>();
 
 	private RaceManager() {
@@ -73,6 +77,9 @@ public final class RaceManager {
 		String dim = level.dimension().identifier().toString();
 		long tick = level.getGameTime();
 		long idle = Configs.get().raceIdleTimeoutMinutes * 60L * 20L;
+		if (tick % 20 == 0) {
+			forgetOffline(server);
+		}
 		for (ServerPlayer p : level.players()) {
 			UUID id = p.getUUID();
 			String vehicle = vehicleOf(p);
@@ -90,7 +97,8 @@ public final class RaceManager {
 			}
 			Entity v = p.getVehicle();
 			Vec3 now = v.position().add(0, 0.4, 0);
-			Vec3 prev = LAST.put(id, now);
+			Last last = LAST.put(id, new Last(dim, now));
+			Vec3 prev = last != null && last.dimension.equals(dim) ? last.pos : null;
 			if (prev != null && prev.distanceToSqr(now) > 1e-8) {
 				for (RaceData.Course c : data.courses.values()) {
 					if (!c.dimension.equals(dim) || c.gates.isEmpty() || !c.vehicles.allows(vehicle)) {
@@ -237,12 +245,17 @@ public final class RaceManager {
 			starter.sendSystemMessage(Component.translatable("midway_misc.race.no_riders"));
 			return;
 		}
-		COUNTDOWNS.put(c.name, new Countdown(c.name, level.getGameTime() + 60, riders));
+		COUNTDOWNS.put(c.name, new Countdown(c.name, level.dimension().identifier().toString(), level.getGameTime() + 60, riders));
 	}
 
 	private static void tickCountdowns(ServerLevel level, long tick) {
 		RaceData data = RaceData.get(level.getServer());
+		String dim = level.dimension().identifier().toString();
 		for (Countdown cd : new ArrayList<>(COUNTDOWNS.values())) {
+			// every level ticks this, so each countdown is run (and removed) only by the level it started in
+			if (!cd.dimension.equals(dim)) {
+				continue;
+			}
 			RaceData.Course c = data.courses.get(cd.course);
 			long left = cd.goTick - tick;
 			for (UUID id : cd.riders) {
@@ -315,6 +328,12 @@ public final class RaceManager {
 			data.courses.remove(c.name);
 			data.save();
 		});
+	}
+
+	/** Drops runs and positions of players who have left the server, so they don't count as rivals or linger. */
+	private static void forgetOffline(MinecraftServer server) {
+		RUNS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+		LAST.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
 	}
 
 	public static boolean hasRun(UUID player) {

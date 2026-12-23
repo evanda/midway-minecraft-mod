@@ -58,7 +58,8 @@ public final class CrystalItems {
 			default -> 0;
 		};
 		int charge = m.charge + ligandCharge * l.count;
-		String lf = l.formula.length() > 2 || l.formula.matches(".*\\d.*") ? "(" + sub(l.formula) + ")" : l.formula;
+		// a lone element symbol like Cl needs no brackets; ligand formulas and abbreviations (H2O, en, ox, phen) do
+		String lf = l.formula.matches("[A-Z][a-z]?") ? l.formula : "(" + sub(l.formula) + ")";
 		String core = "[" + m.symbol + lf + sub(String.valueOf(l.count)) + "]";
 		if (charge == 0) {
 			return core;

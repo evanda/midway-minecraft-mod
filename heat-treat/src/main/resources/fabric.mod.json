@@ -26,5 +26,8 @@
     "polymer-virtual-entity": "*",
     "polymer-resource-pack": "*"
   },
+  "recommends": {
+    "ligand_lab": "*"
+  },
   "mixins": []
 }
