@@ -1,0 +1,93 @@
+package org.remingtons.heattreat.logic;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.remingtons.heattreat.logic.HeatTreatModel.Carbon;
+import org.remingtons.heattreat.logic.HeatTreatModel.Medium;
+import org.remingtons.heattreat.logic.HeatTreatModel.State;
+import org.remingtons.heattreat.logic.HeatTreatModel.Temper;
+
+class HeatTreatModelTest {
+	final SteelData d = SteelData.get();
+
+	@Test
+	void quenchingHardensAndTemperingTradesHardnessForToughness() {
+		var forged = HeatTreatModel.props(d, Carbon.HIGH, State.AS_FORGED, Temper.NONE);
+		var quenched = HeatTreatModel.props(d, Carbon.HIGH, State.QUENCHED, Temper.NONE);
+		assertTrue(quenched.hardness() > forged.hardness());
+		assertTrue(quenched.toughness() < forged.toughness());
+		int lastH = quenched.hardness(), lastT = quenched.toughness();
+		for (Temper t : new Temper[] {Temper.STRAW, Temper.BRONZE, Temper.PURPLE, Temper.BLUE}) {
+			var p = HeatTreatModel.props(d, Carbon.HIGH, State.TEMPERED, t);
+			assertTrue(p.hardness() < lastH, t + " should be softer");
+			assertTrue(p.toughness() > lastT, t + " should be tougher");
+			lastH = p.hardness();
+			lastT = p.toughness();
+		}
+		var annealed = HeatTreatModel.props(d, Carbon.HIGH, State.ANNEALED, Temper.NONE);
+		assertTrue(annealed.hardness() < forged.hardness() && annealed.toughness() > forged.toughness());
+	}
+
+	@Test
+	void moreCarbonHardensMore() {
+		int low = HeatTreatModel.props(d, Carbon.LOW, State.QUENCHED, Temper.NONE).hardness();
+		int med = HeatTreatModel.props(d, Carbon.MEDIUM, State.QUENCHED, Temper.NONE).hardness();
+		int high = HeatTreatModel.props(d, Carbon.HIGH, State.QUENCHED, Temper.NONE).hardness();
+		assertTrue(low < med && med < high);
+	}
+
+	@Test
+	void temperColorsFollowPeakTemperature() {
+		assertEquals(Temper.NONE, HeatTreatModel.temperFor(d, 150));
+		assertEquals(Temper.STRAW, HeatTreatModel.temperFor(d, 220));
+		assertEquals(Temper.BRONZE, HeatTreatModel.temperFor(d, 250));
+		assertEquals(Temper.PURPLE, HeatTreatModel.temperFor(d, 280));
+		assertEquals(Temper.BLUE, HeatTreatModel.temperFor(d, 320));
+	}
+
+	@Test
+	void effectsStayInTheirRanges() {
+		assertEquals(0.7, HeatTreatModel.speedMultiplier(0), 1e-9);
+		assertEquals(1.3, HeatTreatModel.speedMultiplier(100), 1e-9);
+		assertEquals(1.0, HeatTreatModel.speedMultiplier(50), 1e-9);
+		assertEquals(0.6, HeatTreatModel.durabilityMultiplier(0), 1e-9);
+		assertEquals(1.5, HeatTreatModel.durabilityMultiplier(100), 1e-9);
+		assertEquals(1.0, HeatTreatModel.attackBonus(85), 1e-9);
+		assertEquals(0.0, HeatTreatModel.attackBonus(40), 1e-9);
+	}
+
+	@Test
+	void waterCracksHighCarbonMoreThanOil() {
+		assertEquals(0.20, HeatTreatModel.crackChance(d, Carbon.HIGH, Medium.WATER), 1e-9);
+		assertEquals(0.05, HeatTreatModel.crackChance(d, Carbon.HIGH, Medium.OIL), 1e-9);
+		assertEquals(0.0, HeatTreatModel.crackChance(d, Carbon.LOW, Medium.WATER), 1e-9);
+		assertTrue(HeatTreatModel.chipChance(d, Carbon.HIGH, State.QUENCHED, Temper.NONE)
+				> HeatTreatModel.chipChance(d, Carbon.HIGH, State.TEMPERED, Temper.BLUE));
+	}
+
+	@Test
+	void coolingCurves() {
+		// about 9 seconds in air from 900 C before it's too cool to harden
+		double t = HeatTreatModel.cool(900, 170, d.airTicks);
+		assertTrue(t > d.critical && HeatTreatModel.cool(900, 190, d.airTicks) < d.critical);
+		assertEquals("cherry_red", HeatTreatModel.glow(760));
+		assertEquals("yellow", HeatTreatModel.glow(950));
+		assertTrue(HeatTreatModel.heat(20, 600, d.forgeHeatTicks, d.forgeMax) > d.hardenAbove);
+	}
+
+	@Test
+	void alloyRatios() {
+		var list = AlloyLogic.get();
+		var m = AlloyLogic.match(Map.of("copper", 6, "tin", 2), list).orElseThrow();
+		assertEquals("bronze", m.alloy().name());
+		assertEquals(8, m.ingots());
+		assertTrue(AlloyLogic.match(Map.of("copper", 5, "tin", 2), list).isEmpty());
+		assertEquals("high_carbon_steel", AlloyLogic.match(Map.of("iron", 16, "coal", 6), list).orElseThrow().alloy().name());
+		assertEquals("mild_steel", AlloyLogic.match(Map.of("iron", 8, "coal", 1), list).orElseThrow().alloy().name());
+		assertEquals("stainless_steel", AlloyLogic.match(Map.of("steel", 7, "chromium", 2, "nickel", 1), list).orElseThrow().alloy().name());
+		assertEquals("bronze", AlloyLogic.closest(Map.of("copper", 5, "tin", 2), list).orElseThrow().name());
+		assertTrue(AlloyLogic.match(Map.of(), list).isEmpty());
+	}
+}

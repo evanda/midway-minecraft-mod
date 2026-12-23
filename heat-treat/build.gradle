@@ -5,3 +5,19 @@ plugins {
 base { archivesName = 'heat-treat' }
 ext.modId = 'heat_treat'
 apply from: rootProject.file('gradle/mod.gradle')
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'heat_treat_test'
+		enableGameTests = true
+		enableClientGameTests = true
+		// Evanda accepted the Minecraft EULA for automated test runs on Dec 22, 2026.
+		eula = true
+	}
+}
+
+// The cloud build's virtual screen has no sRGB visual; see HeadlessGlMixin in the test sources.
+afterEvaluate {
+	loom.runs.matching { it.name == 'clientGameTest' }.configureEach { vmArg '-Dmidway.headless=true' }
+}

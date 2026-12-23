@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "|",
+    "|"
+  ],
+  "key": {
+    "#": "heat_treat:mild_steel_ingot",
+    "|": "minecraft:stick"
+  },
+  "result": {
+    "id": "heat_treat:steel_shovel",
+    "count": 1,
+    "components": {
+      "heat_treat:heat": {
+        "carbon": "low"
+      }
+    }
+  }
+}

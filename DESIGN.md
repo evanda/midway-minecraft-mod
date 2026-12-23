@@ -810,6 +810,11 @@ Changes made while building, kept here so the plan matches the code.
 - **Ligand Lab chemistry values** ship inside the mod as `data/ligand_lab/chemistry/chemistry.json` (metals, ligands, colors and failures in one file). A datapack with the same path overrides it.
 - **Lab Bench:** use it holding an ingot to get two salts (copper, iron, nickel, cobalt, chromium); a cobalt(II) or iron(II) salt plus one redstone makes the (III) salt; a crystal of at least small size plus four copper ingots makes a paramagnetic charm.
 - **Crystallizer:** fill it with a water bucket or bottle, then a salt and a ligand. A campfire, fire, lava or magma block below dissolves it over 30 seconds; take the heat away and it cools and grows one stage every 5 minutes (a quarter of a Minecraft day). Wool on three sides means slow cooling, which can reach flawless. Use it with an empty hand to check on it; sneak-use to harvest early.
+- **Heat Treat crucible:** use it holding an ingredient to add one (sneak to add the stack): copper, tin, zinc, iron, coal or charcoal, nickel, chromium, cobalt or any steel ingot. Once heated for 10 seconds, use it with an empty hand to pour. Sneak-use with an empty hand tips the metals back out. The ratios are in `data/heat_treat/heat_treat/alloys.json`; stainless steel is 7 steel : 2 chromium : 1 nickel. Nickel, chromium and cobalt come from Ligand Lab (through the `c:ingots/*` tags), so those three alloys need both mods.
+- **Steel comes as three ingots** (mild, medium-carbon and high-carbon); a steel tool's carbon level is set by which ingot made it. Stainless steel tools heat treat as medium-carbon steel. Cobalt-chrome tools don't heat treat but survive fire and lava. Steel armor is plain (not heat treated). Steel ingots themselves aren't heat treated, only tools.
+- **Forge:** fed with coal, charcoal or a coal block, it heats a tool to about 1100°C. Nearby players see the tool's temperature and glow color. Use it with an empty hand to take the tool out. Out of the forge a tool stays hot enough to harden for about 9 seconds.
+- **Quench oil** is a bottle (glass bottle + 4 wheat seeds) poured into an empty cauldron, up to three bottles.
+
 - **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step.
 
 ## Where to build, and open decisions

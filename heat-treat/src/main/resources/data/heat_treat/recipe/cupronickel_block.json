@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "heat_treat:cupronickel_ingot"
+  },
+  "result": {
+    "id": "heat_treat:cupronickel_block",
+    "count": 1
+  }
+}

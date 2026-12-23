@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "heat_treat:item/hot/steel_shovel_cherry_red"
+  }
+}

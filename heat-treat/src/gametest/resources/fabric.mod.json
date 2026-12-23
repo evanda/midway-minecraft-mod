@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "heat_treat_test",
+  "version": "1.0.0",
+  "name": "Heat Treat game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["org.remingtons.heattreat.test.HeatTreatGameTests"],
+    "fabric-client-gametest": ["org.remingtons.heattreat.test.HeatTreatClientGameTest"]
+  },
+  "depends": { "heat_treat": "*" },
+  "mixins": ["heat_treat_test.mixins.json"]
+}

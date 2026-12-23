@@ -1,0 +1,247 @@
+package org.remingtons.heattreat.test;
+
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.remingtons.heattreat.HTContent;
+import org.remingtons.heattreat.Quenching;
+import org.remingtons.heattreat.block.AlloyCrucibleBlockEntity;
+import org.remingtons.heattreat.block.ForgeBlockEntity;
+import org.remingtons.heattreat.block.OilCauldronBlock;
+import org.remingtons.heattreat.item.HeatState;
+import org.remingtons.heattreat.item.HeatTreating;
+import org.remingtons.heattreat.logic.HeatTreatModel.State;
+import org.remingtons.heattreat.logic.HeatTreatModel.Temper;
+import org.remingtons.heattreat.logic.SteelData;
+
+public class HeatTreatGameTests {
+	static final BlockPos AT = new BlockPos(2, 1, 2);
+	static final BlockPos TANK = new BlockPos(4, 1, 2);
+
+	@SuppressWarnings("removal")
+	static ServerPlayer player(GameTestHelper h) {
+		return h.makeMockServerPlayerInLevel();
+	}
+
+	static void hold(ServerPlayer p, ItemStack s) {
+		p.setItemInHand(InteractionHand.MAIN_HAND, s);
+	}
+
+	static int count(ServerPlayer p, Predicate<ItemStack> m) {
+		int n = 0;
+		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+			ItemStack s = p.getInventory().getItem(i);
+			if (m.test(s)) {
+				n += s.getCount();
+			}
+		}
+		return n;
+	}
+
+	static ItemStack find(ServerPlayer p, Predicate<ItemStack> m) {
+		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+			if (m.test(p.getInventory().getItem(i))) {
+				return p.getInventory().getItem(i);
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	static void floor(GameTestHelper h) {
+		for (int x = 0; x < 7; x++) {
+			for (int z = 0; z < 6; z++) {
+				h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+	}
+
+	static void add(GameTestHelper h, ServerPlayer p, ItemStack s, int times) {
+		for (int i = 0; i < times; i++) {
+			hold(p, s.copyWithCount(1));
+			h.useBlock(AT, p);
+		}
+	}
+
+	static void useOn(GameTestHelper h, ServerPlayer p, BlockPos rel) {
+		BlockPos abs = h.absolutePos(rel);
+		Quenching.onUse(p, h.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+	}
+
+	@GameTest(maxTicks = 40)
+	public void crucibleMakesBronze(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT.below(), Blocks.CAMPFIRE);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COPPER_INGOT), 6);
+		add(h, p, new ItemStack(HTContent.TIN_INGOT), 2);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		h.assertTrue(be.contents().get("copper") == 6 && be.contents().get("tin") == 2, "crucible holds 6 copper, 2 tin: " + be.describe());
+		be.testMelt();
+		hold(p, ItemStack.EMPTY);
+		h.useBlock(AT, p);
+		h.assertTrue(count(p, s -> s.is(HTContent.BRONZE_INGOT)) == 8, "6 copper + 2 tin pours 8 bronze");
+		h.assertTrue(be.contents().isEmpty(), "empty after pouring");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void crucibleRefusesAWrongRatio(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT.below(), Blocks.CAMPFIRE);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COPPER_INGOT), 5);
+		add(h, p, new ItemStack(HTContent.TIN_INGOT), 2);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		be.testMelt();
+		hold(p, ItemStack.EMPTY);
+		h.useBlock(AT, p);
+		h.assertTrue(count(p, s -> s.is(HTContent.BRONZE_INGOT)) == 0, "5 copper + 2 tin isn't bronze");
+		h.assertTrue(be.contents().get("copper") == 5, "the metal stays in");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void ironAndCoalMakeSteel(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT.below(), Blocks.MAGMA_BLOCK);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.IRON_INGOT), 8);
+		add(h, p, new ItemStack(Items.COAL), 3);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		be.testMelt();
+		hold(p, ItemStack.EMPTY);
+		h.useBlock(AT, p);
+		h.assertTrue(count(p, s -> s.is(HTContent.HIGH_CARBON_STEEL_INGOT)) == 8, "8 iron + 3 coal pours 8 high-carbon steel");
+		p.discard();
+		h.succeed();
+	}
+
+	/** Heat a medium-carbon pickaxe to cherry red, take it out and quench it in oil. */
+	@GameTest(maxTicks = 700)
+	public void forgeAndOilQuenchHarden(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		h.setBlock(TANK, HTContent.OIL_CAULDRON.defaultBlockState().setValue(OilCauldronBlock.LEVEL, 3));
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		forge.testFuel(2000);
+		ServerPlayer p = player(h);
+		ItemStack pick = new ItemStack(HTContent.TOOLS.get("steel_pickaxe"));
+		int baseMax = pick.getMaxDamage();
+		hold(p, pick);
+		h.useBlock(AT, p);
+		h.assertTrue(!forge.item().isEmpty(), "the pickaxe went in");
+		h.succeedWhen(() -> {
+			h.assertTrue(forge.temp() >= SteelData.get().hardenAbove + 20, "heating: " + forge.temp());
+			hold(p, ItemStack.EMPTY);
+			h.useBlock(AT, p);
+			ItemStack hot = find(p, s -> s.is(HTContent.TOOLS.get("steel_pickaxe")));
+			h.assertTrue(HeatTreating.get(hot).austenite(), "out of the forge it's ready to harden");
+			h.assertTrue(hot.has(DataComponents.CUSTOM_MODEL_DATA), "it glows");
+			p.getInventory().removeItem(hot);
+			hold(p, hot);
+			useOn(h, p, TANK);
+			ItemStack q = p.getMainHandItem();
+			HeatState s = HeatTreating.get(q);
+			h.assertTrue(s.stateValue() == State.QUENCHED, "oil quench hardens it: " + s);
+			h.assertTrue(q.getMaxDamage() < baseMax, "quenched medium steel is less tough: " + q.getMaxDamage() + " vs " + baseMax);
+			h.assertTrue(!q.has(DataComponents.CUSTOM_MODEL_DATA), "no glow once quenched");
+			p.discard();
+		});
+	}
+
+	/** A quenched tool reheated to about 280 C and cooled is tempered purple or blue. */
+	@GameTest(maxTicks = 300)
+	public void reheatingTempers(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		forge.testFuel(2000);
+		ServerPlayer p = player(h);
+		ItemStack pick = new ItemStack(HTContent.TOOLS.get("steel_pickaxe"));
+		long now = h.getLevel().getGameTime();
+		pick.set(HTContent.HEAT, new HeatState("high", "quenched", "none", 20F, now, false, 20F));
+		hold(p, pick);
+		h.useBlock(AT, p);
+		h.succeedWhen(() -> {
+			h.assertTrue(forge.temp() >= 275, "warming: " + forge.temp());
+			hold(p, ItemStack.EMPTY);
+			h.useBlock(AT, p);
+			ItemStack out = find(p, s -> s.is(HTContent.TOOLS.get("steel_pickaxe")));
+			HeatState s = HeatTreating.settle(HeatTreating.get(out), h.getLevel().getGameTime() + 4000);
+			h.assertTrue(s.stateValue() == State.TEMPERED && s.temperValue().ordinal() >= Temper.PURPLE.ordinal(), "tempered: " + s);
+			p.discard();
+		});
+	}
+
+	/** Let the fire go out with a hot tool inside: annealed. */
+	@GameTest(maxTicks = 400)
+	public void forgeAnneals(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		ServerPlayer p = player(h);
+		ItemStack pick = new ItemStack(HTContent.TOOLS.get("steel_pickaxe"));
+		long now = h.getLevel().getGameTime();
+		pick.set(HTContent.HEAT, new HeatState("high", "quenched", "none", 800F, now, true, 800F));
+		hold(p, pick);
+		h.useBlock(AT, p);
+		forge.testSetTemp(SteelData.get().normalizeBelow + 8);
+		h.succeedWhen(() -> {
+			HeatState s = HeatTreating.get(forge.item());
+			h.assertTrue(s.stateValue() == State.ANNEALED, "slow cooling in the forge anneals: " + s);
+			p.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 20)
+	public void airCoolingNormalizes(GameTestHelper h) {
+		HeatState hot = new HeatState("medium", "quenched", "none", 900F, 0L, true, 900F);
+		HeatState s = HeatTreating.settle(hot, 3000);
+		h.assertTrue(s.stateValue() == State.AS_FORGED && !s.austenite(), "cooled in air: as forged " + s);
+		HeatState justOut = HeatTreating.settle(hot, 60);
+		h.assertTrue(justOut.austenite(), "still hot after 3 seconds");
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void quenchOilFillsACauldron(GameTestHelper h) {
+		floor(h);
+		h.setBlock(TANK, Blocks.CAULDRON);
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(HTContent.QUENCH_OIL, 3));
+		useOn(h, p, TANK);
+		h.assertBlockPresent(HTContent.OIL_CAULDRON, TANK);
+		useOn(h, p, TANK);
+		h.assertTrue(h.getBlockState(TANK).getValue(OilCauldronBlock.LEVEL) == 2, "second bottle raises the oil");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void tooCoolToHarden(GameTestHelper h) {
+		floor(h);
+		h.setBlock(TANK, Blocks.WATER_CAULDRON);
+		ServerPlayer p = player(h);
+		ItemStack pick = new ItemStack(HTContent.TOOLS.get("steel_pickaxe"));
+		hold(p, pick);
+		useOn(h, p, TANK);
+		h.assertTrue(HeatTreating.get(p.getMainHandItem()).stateValue() == State.AS_FORGED, "a cold tool doesn't harden");
+		p.discard();
+		h.succeed();
+	}
+}

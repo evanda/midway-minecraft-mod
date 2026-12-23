@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      {
+        "threshold": 475,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/steel_shovel_dull_red"
+        }
+      },
+      {
+        "threshold": 650,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/steel_shovel_cherry_red"
+        }
+      },
+      {
+        "threshold": 780,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/steel_shovel_orange"
+        }
+      },
+      {
+        "threshold": 900,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/steel_shovel_yellow"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "heat_treat:item/steel_shovel"
+    }
+  }
+}

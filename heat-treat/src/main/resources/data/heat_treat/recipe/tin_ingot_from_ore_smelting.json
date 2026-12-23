@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "heat_treat:tin_ore",
+  "result": {
+    "id": "heat_treat:tin_ingot"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "contents=0": {
+      "model": "heat_treat:block/alloy_crucible_none"
+    },
+    "contents=1": {
+      "model": "heat_treat:block/alloy_crucible_solid"
+    },
+    "contents=2": {
+      "model": "heat_treat:block/alloy_crucible_molten"
+    }
+  }
+}

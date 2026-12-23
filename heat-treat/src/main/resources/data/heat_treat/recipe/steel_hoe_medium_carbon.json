@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "##",
+    " |",
+    " |"
+  ],
+  "key": {
+    "#": "heat_treat:medium_carbon_steel_ingot",
+    "|": "minecraft:stick"
+  },
+  "result": {
+    "id": "heat_treat:steel_hoe",
+    "count": 1,
+    "components": {
+      "heat_treat:heat": {
+        "carbon": "medium"
+      }
+    }
+  }
+}

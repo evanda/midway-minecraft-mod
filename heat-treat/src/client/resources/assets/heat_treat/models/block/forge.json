@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "heat_treat:block/forge_top",
+    "front": "heat_treat:block/forge_front",
+    "side": "heat_treat:block/forge_side"
+  }
+}

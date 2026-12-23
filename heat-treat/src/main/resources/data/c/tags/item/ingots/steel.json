@@ -1,0 +1,7 @@
+{
+  "values": [
+    "heat_treat:mild_steel_ingot",
+    "heat_treat:medium_carbon_steel_ingot",
+    "heat_treat:high_carbon_steel_ingot"
+  ]
+}

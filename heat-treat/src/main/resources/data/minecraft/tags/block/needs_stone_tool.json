@@ -1,0 +1,12 @@
+{
+  "values": [
+    "heat_treat:tin_ore",
+    "heat_treat:deepslate_tin_ore",
+    "heat_treat:zinc_ore",
+    "heat_treat:deepslate_zinc_ore",
+    "heat_treat:bronze_block",
+    "heat_treat:brass_block",
+    "heat_treat:cupronickel_block",
+    "heat_treat:steel_block"
+  ]
+}

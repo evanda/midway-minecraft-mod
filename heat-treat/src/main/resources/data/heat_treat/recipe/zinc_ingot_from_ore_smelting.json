@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "heat_treat:zinc_ore",
+  "result": {
+    "id": "heat_treat:zinc_ingot"
+  }
+}

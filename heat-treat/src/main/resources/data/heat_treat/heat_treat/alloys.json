@@ -1,0 +1,13 @@
+{
+  "_comment": "Each alloy: input ratio, the ingot it pours and how many per batch. The crucible pours when its contents are an exact multiple of one ratio.",
+  "alloys": [
+    {"name": "bronze", "ratio": {"copper": 3, "tin": 1}, "result": "heat_treat:bronze_ingot", "count": 4},
+    {"name": "brass", "ratio": {"copper": 2, "zinc": 1}, "result": "heat_treat:brass_ingot", "count": 3},
+    {"name": "cupronickel", "ratio": {"copper": 3, "nickel": 1}, "result": "heat_treat:cupronickel_ingot", "count": 4},
+    {"name": "mild_steel", "ratio": {"iron": 8, "coal": 1}, "result": "heat_treat:mild_steel_ingot", "count": 8},
+    {"name": "medium_carbon_steel", "ratio": {"iron": 8, "coal": 2}, "result": "heat_treat:medium_carbon_steel_ingot", "count": 8},
+    {"name": "high_carbon_steel", "ratio": {"iron": 8, "coal": 3}, "result": "heat_treat:high_carbon_steel_ingot", "count": 8},
+    {"name": "stainless_steel", "ratio": {"steel": 7, "chromium": 2, "nickel": 1}, "result": "heat_treat:stainless_steel_ingot", "count": 10},
+    {"name": "cobalt_chrome", "ratio": {"cobalt": 2, "chromium": 1}, "result": "heat_treat:cobalt_chrome_ingot", "count": 3}
+  ]
+}

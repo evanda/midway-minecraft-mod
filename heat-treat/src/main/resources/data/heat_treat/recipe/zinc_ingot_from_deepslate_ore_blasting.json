@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": "heat_treat:deepslate_zinc_ore",
+  "result": {
+    "id": "heat_treat:zinc_ingot"
+  }
+}

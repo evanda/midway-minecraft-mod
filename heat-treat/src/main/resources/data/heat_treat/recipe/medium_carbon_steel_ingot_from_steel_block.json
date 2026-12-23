@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "heat_treat:steel_block"
+  ],
+  "result": {
+    "id": "heat_treat:medium_carbon_steel_ingot",
+    "count": 9
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "#",
+    "|"
+  ],
+  "key": {
+    "#": "heat_treat:bronze_ingot",
+    "|": "minecraft:stick"
+  },
+  "result": {
+    "id": "heat_treat:bronze_sword",
+    "count": 1
+  }
+}

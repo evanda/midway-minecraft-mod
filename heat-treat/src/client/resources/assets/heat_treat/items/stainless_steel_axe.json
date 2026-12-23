@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      {
+        "threshold": 475,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/stainless_steel_axe_dull_red"
+        }
+      },
+      {
+        "threshold": 650,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/stainless_steel_axe_cherry_red"
+        }
+      },
+      {
+        "threshold": 780,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/stainless_steel_axe_orange"
+        }
+      },
+      {
+        "threshold": 900,
+        "model": {
+          "type": "minecraft:model",
+          "model": "heat_treat:item/hot/stainless_steel_axe_yellow"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "heat_treat:item/stainless_steel_axe"
+    }
+  }
+}
