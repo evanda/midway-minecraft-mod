@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Detects two carts passing each other (head-on or crossing), for the headlight greeting. Stateful per world: it
+ * Detects two carts passing each other (head-on, crossing, or one driving past a parked one), for the headlight greeting. Stateful per world: it
  * remembers each nearby pair's closing state and the cooldowns.
  */
 public final class PassDetector {
@@ -49,11 +49,15 @@ public final class PassDetector {
 		double rx = b.x() - a.x();
 		double rz = b.z() - a.z();
 		double dist = Math.hypot(rx, rz);
-		if (sa < minSpeed || sb < minSpeed || dist > params.radius() || Math.abs(b.y() - a.y()) > params.maxDy()) {
+		boolean aMoving = sa >= minSpeed;
+		boolean bMoving = sb >= minSpeed;
+		if (!(aMoving || bMoving) || dist > params.radius() || Math.abs(b.y() - a.y()) > params.maxDy()) {
 			pairs.remove(k);
 			return false;
 		}
-		double dot = (a.vx() * b.vx() + a.vz() * b.vz()) / (sa * sb);
+		// a car driving past a parked one counts too, so one rider can trigger the greeting
+		boolean bothMoving = aMoving && bMoving;
+		double dot = bothMoving ? (a.vx() * b.vx() + a.vz() * b.vz()) / (sa * sb) : -1.0;
 		boolean opposite = dot <= -0.5;
 		boolean crossing = Math.abs(dot) < 0.5;
 		// relative velocity of b seen from a, dotted with relative position: negative while closing

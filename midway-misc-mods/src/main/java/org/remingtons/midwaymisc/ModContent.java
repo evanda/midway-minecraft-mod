@@ -37,7 +37,7 @@ public final class ModContent {
 	public static final ResourceKey<EntityType<?>> DIRT_BIKE_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("dirt_bike"));
 	public static final EntityType<DirtBikeEntity> DIRT_BIKE = Registry.register(BuiltInRegistries.ENTITY_TYPE, DIRT_BIKE_KEY,
 			EntityType.Builder.<DirtBikeEntity>of(DirtBikeEntity::new, MobCategory.MISC)
-					.sized(0.9F, 1.1F)
+					.sized(0.69F, 0.79F) // a hair under the scaled horse plain games ride, so the server never finds a collision the rider's game didn't
 					.clientTrackingRange(10)
 					.build(DIRT_BIKE_KEY));
 

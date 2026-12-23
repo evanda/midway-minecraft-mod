@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.2 (December 23, 2026)
+
+**Roadster**
+- Press Space while driving to flash the headlights.
+- Driving past a parked roadster now flashes both cars' headlights too, not only two moving cars.
+
+**Dirt bike**
+- A fully charged hop (hold Space for half a second) clears more than two blocks. Settings files from older versions are raised to the new height, and their second seats are turned off, since a plain game draws both riders in one spot.
+- The bike slides along a wall when it hits it at an angle, instead of stopping.
+- Jump ramps throw a ridden bike up into the air.
+
+**Guide and recipes**
+- The guide draws the crafting grid for the dirt bike, lab bench, crystallizer, alloy crucible and forge.
+- Every recipe in the three mods joins the recipe book as soon as you hold one of its ingredients, so searching finds it.
+
 ## 2.0.1 (December 23, 2026)
 
 **Fixed**

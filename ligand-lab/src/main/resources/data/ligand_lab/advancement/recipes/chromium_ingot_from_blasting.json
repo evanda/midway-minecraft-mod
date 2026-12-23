@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "ligand_lab:chromium_ingot_from_blasting"
+      }
+    },
+    "has_raw_chromium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ligand_lab:raw_chromium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_chromium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ligand_lab:chromium_ingot_from_blasting"
+    ]
+  }
+}

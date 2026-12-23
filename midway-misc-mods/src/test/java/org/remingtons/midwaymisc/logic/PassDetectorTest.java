@@ -52,6 +52,12 @@ class PassDetectorTest {
 	}
 
 	@Test
+	void drivingPastAParkedCartFires() {
+		PassDetector d = new PassDetector(PassDetector.Params.defaults());
+		assertEquals(1, run(d, -20, 0, 1, 0, 0, 2, 0, 0, 40, 0));
+	}
+
+	@Test
 	void pairCooldownBlocksAnImmediateSecondPass() {
 		PassDetector d = new PassDetector(PassDetector.Params.defaults());
 		assertEquals(1, run(d, -20, 0, 1, 0, 20, 2, -1, 0, 40, 0));

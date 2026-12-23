@@ -21,7 +21,8 @@
         "heat_treat:bronze_ingot",
         "heat_treat:brass_ingot",
         "heat_treat:stainless_steel_ingot"
-      ]
+      ],
+      "recipe": "heat_treat:alloy_crucible"
     },
     {
       "heading": "Steel",
@@ -39,7 +40,8 @@
         "heat_treat:forge",
         "minecraft:coal",
         "heat_treat:steel_pickaxe"
-      ]
+      ],
+      "recipe": "heat_treat:forge"
     },
     {
       "heading": "Quenching",

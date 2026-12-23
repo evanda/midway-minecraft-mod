@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "midway_misc:dirt_bike_dyed"
+      }
+    },
+    "has_dirt_bike": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "midway_misc:dirt_bike"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dirt_bike"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "midway_misc:dirt_bike_dyed"
+    ]
+  }
+}

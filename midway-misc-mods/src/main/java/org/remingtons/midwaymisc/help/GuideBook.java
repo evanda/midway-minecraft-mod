@@ -38,7 +38,7 @@ public final class GuideBook {
 	static final int PAGE_WIDTH = 114;
 	static final int PAGE_LINES = 14;
 
-	record Page(String heading, String text, List<String> items, String image) {
+	record Page(String heading, String text, List<String> items, String image, String recipe) {
 	}
 
 	record Chapter(String title, int order, List<Page> pages) {
@@ -95,6 +95,9 @@ public final class GuideBook {
 				for (String l : wrap(p.text())) {
 					lines.add(Component.literal(l));
 				}
+				if (p.recipe() != null) {
+					lines.addAll(recipeGrid(p.recipe()));
+				}
 				if (!p.items().isEmpty()) {
 					MutableComponent uses = Component.literal("Items: ").withStyle(ChatFormatting.DARK_GRAY);
 					List<String> names = new ArrayList<>();
@@ -116,12 +119,84 @@ public final class GuideBook {
 		return new WrittenBookContent(Filterable.passThrough("Midway Misc Guide"), "Midway Misc", 0, pages, true);
 	}
 
+	/**
+	 * A shaped recipe drawn as the crafting grid, kept on one page: a row of [n] cells per pattern row (digits and dashes
+	 * are all the same width in the book's font, so the columns line up), then which item each number is. Read from
+	 * {@code data/<ns>/recipe/<path>.json} in the installed mods; nothing is drawn if it can't be read.
+	 */
+	static List<Component> recipeGrid(String recipeId) {
+		List<Component> lines = new ArrayList<>();
+		JsonObject recipe = readData(Identifier.parse(recipeId));
+		if (recipe == null || !recipe.has("pattern") || !recipe.has("key")) {
+			return lines;
+		}
+		JsonObject key = recipe.getAsJsonObject("key");
+		Map<Character, Integer> number = new HashMap<>();
+		for (String letter : key.keySet()) {
+			number.put(letter.charAt(0), number.size() + 1);
+		}
+		List<String> rows = new ArrayList<>();
+		int width = 0;
+		for (JsonElement r : recipe.getAsJsonArray("pattern")) {
+			rows.add(r.getAsString());
+			width = Math.max(width, r.getAsString().length());
+		}
+		MutableComponent block = Component.empty();
+		String resultId = recipe.has("result") ? recipe.getAsJsonObject("result").get("id").getAsString() : null;
+		MutableComponent title = Component.literal("Crafting grid");
+		if (resultId != null) {
+			BuiltInRegistries.ITEM.getOptional(Identifier.parse(resultId))
+					.ifPresent(it -> title.append(", ").append(Component.translatable(it.getDescriptionId())));
+		}
+		block.append(title.append(":").withStyle(ChatFormatting.DARK_GRAY));
+		for (String row : rows) {
+			block.append("\n");
+			for (int i = 0; i < width; i++) {
+				char c = i < row.length() ? row.charAt(i) : ' ';
+				Integer n = number.get(c);
+				block.append(Component.literal("[").withStyle(ChatFormatting.GRAY));
+				block.append(Component.literal(n == null ? "-" : String.valueOf(n)).withStyle(n == null ? ChatFormatting.GRAY : ChatFormatting.DARK_GREEN));
+				block.append(Component.literal("]").withStyle(ChatFormatting.GRAY));
+			}
+		}
+		for (String letter : key.keySet()) {
+			JsonElement v = key.get(letter);
+			String id = v.isJsonPrimitive() ? v.getAsString() : v.isJsonArray() ? v.getAsJsonArray().get(0).getAsString() : "";
+			Component name = id.startsWith("#") ? Component.literal(id.substring(1))
+					: BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).<Component>map(it -> Component.translatable(it.getDescriptionId()))
+							.orElse(Component.literal(id));
+			block.append("\n");
+			block.append(Component.literal(number.get(letter.charAt(0)) + " ").withStyle(ChatFormatting.DARK_GREEN));
+			block.append(name.copy());
+		}
+		lines.add(Component.empty());
+		lines.add(block);
+		return lines;
+	}
+
+	private static JsonObject readData(Identifier id) {
+		for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+			for (Path root : mod.getRootPaths()) {
+				Path f = root.resolve("data").resolve(id.getNamespace()).resolve("recipe").resolve(id.getPath() + ".json");
+				if (Files.isRegularFile(f)) {
+					try (Reader r = Files.newBufferedReader(f)) {
+						return JsonParser.parseReader(r).getAsJsonObject();
+					} catch (IOException | RuntimeException e) {
+						MidwayMisc.LOG.warn("Couldn't read recipe {} for the guide: {}", id, e.toString());
+					}
+				}
+			}
+		}
+		return null;
+	}
+
 	/** Splits lines into pages of {@link #PAGE_LINES}. The item list may run long; it wraps inside the book, so count it as three lines. */
 	static void paginate(List<Component> lines, List<Filterable<Component>> pages) {
 		MutableComponent page = Component.empty();
 		int used = 0;
 		for (Component line : lines) {
-			int cost = line.getString().startsWith("Items: ") ? 3 : 1;
+			String text = line.getString();
+			int cost = text.startsWith("Items: ") ? 3 : (int) text.chars().filter(ch -> ch == '\n').count() + 1;
 			if (used + cost > PAGE_LINES && used > 0) {
 				pages.add(Filterable.passThrough(page));
 				page = Component.empty();
@@ -207,7 +282,7 @@ public final class GuideBook {
 					items.add(i.getAsString());
 				}
 			}
-			pages.add(new Page(str(p, "heading"), str(p, "text"), items, str(p, "image")));
+			pages.add(new Page(str(p, "heading"), str(p, "text"), items, str(p, "image"), str(p, "recipe")));
 		}
 		return new Chapter(o.get("title").getAsString(), o.has("order") ? o.get("order").getAsInt() : 100, pages);
 	}

@@ -25,7 +25,7 @@ public final class ConfigCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set");
 		for (Field f : RoadsterConfig.class.getFields()) {
-			if (Modifier.isStatic(f.getModifiers())) {
+			if (Modifier.isStatic(f.getModifiers()) || f.getName().equals("configVersion")) {
 				continue;
 			}
 			Class<?> t = f.getType();
@@ -56,7 +56,7 @@ public final class ConfigCommand {
 		ctx.getSource().sendSuccess(() -> Component.literal("Midway Misc settings (change with /midwaymisc set <name> <value>):")
 				.withStyle(ChatFormatting.GOLD), false);
 		for (Field f : RoadsterConfig.class.getFields()) {
-			if (Modifier.isStatic(f.getModifiers())) {
+			if (Modifier.isStatic(f.getModifiers()) || f.getName().equals("configVersion")) {
 				continue;
 			}
 			try {

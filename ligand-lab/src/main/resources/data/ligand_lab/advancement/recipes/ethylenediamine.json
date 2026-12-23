@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "ligand_lab:ethylenediamine"
+      }
+    },
+    "has_ammonia_flask": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ligand_lab:ammonia_flask"
+          }
+        ]
+      }
+    },
+    "has_dried_kelp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:dried_kelp"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ammonia_flask",
+      "has_dried_kelp"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ligand_lab:ethylenediamine"
+    ]
+  }
+}

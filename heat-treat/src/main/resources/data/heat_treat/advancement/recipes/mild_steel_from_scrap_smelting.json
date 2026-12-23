@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "heat_treat:mild_steel_from_scrap_smelting"
+      }
+    },
+    "has_steel_scrap": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "heat_treat:steel_scrap"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_steel_scrap"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "heat_treat:mild_steel_from_scrap_smelting"
+    ]
+  }
+}

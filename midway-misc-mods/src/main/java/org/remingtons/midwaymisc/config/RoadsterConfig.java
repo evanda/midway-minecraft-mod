@@ -12,6 +12,11 @@ import java.nio.file.Path;
 /** config/midway_misc.json. Unknown or broken files fall back to defaults; out-of-range values are clamped. */
 public final class RoadsterConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	/** Bumped when a default changes in a way that older files should pick up; see {@link #migrate(int)}. */
+	public static final int CURRENT_VERSION = 2;
+
+	/** Which version of these settings the file was written by. Not a setting. */
+	public int configVersion = CURRENT_VERSION;
 
 	// server
 	public double speedMultiplier = 3.0;
@@ -28,7 +33,7 @@ public final class RoadsterConfig {
 	public boolean greetRequiresRider = false;
 	public double bikeTopSpeed = 16.0;
 	public boolean bikePassenger = false;
-	public double bikeHopHeight = 1.5;
+	public double bikeHopHeight = 2.25;
 	public int raceIdleTimeoutMinutes = 10;
 	// client
 	public boolean roadsterModel = true;
@@ -44,7 +49,7 @@ public final class RoadsterConfig {
 		greetRadius = clamp(greetRadius, 1.5, 6.0);
 		greetCooldownSeconds = (int) clamp(greetCooldownSeconds, 2, 60);
 		bikeTopSpeed = clamp(bikeTopSpeed, 6.0, 24.0);
-		bikeHopHeight = clamp(bikeHopHeight, 0.0, 2.0);
+		bikeHopHeight = clamp(bikeHopHeight, 0.0, 3.0);
 		raceIdleTimeoutMinutes = (int) clamp(raceIdleTimeoutMinutes, 2, 60);
 		return !GSON.toJson(before).equals(GSON.toJson(this));
 	}
@@ -84,8 +89,10 @@ public final class RoadsterConfig {
 		boolean rewrite = true;
 		if (Files.exists(file)) {
 			try (Reader r = Files.newBufferedReader(file)) {
-				cfg = GSON.fromJson(r, RoadsterConfig.class);
-				rewrite = false;
+				com.google.gson.JsonObject json = com.google.gson.JsonParser.parseReader(r).getAsJsonObject();
+				cfg = GSON.fromJson(json, RoadsterConfig.class);
+				int version = json.has("configVersion") ? json.get("configVersion").getAsInt() : 1;
+				rewrite = cfg.migrate(version);
 			} catch (IOException | JsonParseException | IllegalStateException e) {
 				cfg = null;
 			}
@@ -101,6 +108,21 @@ public final class RoadsterConfig {
 			cfg.save(file);
 		}
 		return cfg;
+	}
+
+	/** Brings settings written by an older version up to date. Returns true if anything changed. */
+	boolean migrate(int fromVersion) {
+		if (fromVersion >= CURRENT_VERSION) {
+			return false;
+		}
+		if (fromVersion < 2) {
+			// 2.0.2: bikes hop at least two blocks, and second seats are off on servers for plain games (riders overlap)
+			bikeHopHeight = Math.max(bikeHopHeight, 2.25);
+			twoSeats = false;
+			bikePassenger = false;
+		}
+		configVersion = CURRENT_VERSION;
+		return true;
 	}
 
 	public void save(Path file) {

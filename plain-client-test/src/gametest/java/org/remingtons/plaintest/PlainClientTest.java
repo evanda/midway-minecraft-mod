@@ -67,6 +67,15 @@ public class PlainClientTest implements FabricClientGameTest {
 		if (wants(scenes, "kit")) {
 			kitAndTrack();
 		}
+		if (wants(scenes, "handling")) {
+			handling();
+		}
+		if (wants(scenes, "greet")) {
+			greet();
+		}
+		if (wants(scenes, "recipes")) {
+			recipes();
+		}
 		if (wants(scenes, "ride")) {
 			ride();
 		}
@@ -329,6 +338,212 @@ public class PlainClientTest implements FabricClientGameTest {
 			throw new AssertionError("the bike should have moved forward under the rider, moved " + (endX - startX));
 		}
 		console("ride Tester dismount");
+	}
+
+	// ---- bike handling, headlights and recipes (2.0.2 fixes) ----
+
+	private int serverResets() {
+		try {
+			java.nio.file.Path log = java.nio.file.Path.of(System.getProperty("plaintest.console")).resolveSibling("srv.log");
+			return (int) java.nio.file.Files.readAllLines(log).stream().filter(l -> l.contains("moved wrongly")).count();
+		} catch (IOException e) {
+			return -1;
+		}
+	}
+
+	private void mountNewBike(double x, double z, float yaw) {
+		console("ride Tester dismount", "kill @e[type=midway_misc:dirt_bike]",
+				String.format("tp Tester %.1f %d %.1f %.1f 0", x, Y, z, yaw),
+				String.format("summon midway_misc:dirt_bike %.1f %d %.1f {Rotation:[%.1ff,0f]}", x, Y, z, yaw));
+		ctx.waitTicks(20);
+		console("ride Tester mount @e[type=midway_misc:dirt_bike,limit=1]");
+		ctx.waitTicks(15);
+		ctx.runOnClient(mc -> {
+			mc.player.setYRot(yaw);
+			mc.player.setXRot(10);
+		});
+		ctx.waitTicks(2);
+	}
+
+	private void handling() {
+		console("fill 0 " + Y + " 22 70 " + (Y + 6) + " 40 minecraft:air",
+				"fill 0 " + (Y - 1) + " 22 70 " + (Y - 1) + " 40 minecraft:smooth_stone",
+				"fill 0 " + Y + " 38 70 " + (Y + 2) + " 38 minecraft:stone_bricks",
+				"setblock 40 " + Y + " 25 midway_misc:jump_ramp[facing=east]",
+				"setblock 40 " + Y + " 26 midway_misc:jump_ramp[facing=east]",
+				"setblock 40 " + Y + " 27 midway_misc:jump_ramp[facing=east]");
+		ctx.waitTicks(10);
+
+		// 1. ride at an angle into a wall: the bike should slide along it, and the server shouldn't push it back
+		int resetsBefore = serverResets();
+		mountNewBike(5.5, 31.5, -45);
+		double startX = ctx.computeOnClient(mc -> mc.player.getVehicle().getX());
+		ctx.getInput().holdKey(options -> options.keyUp);
+		for (int i = 0; i < 60; i++) {
+			ctx.waitTick();
+		}
+		ctx.getInput().releaseKey(options -> options.keyUp);
+		double endX = ctx.computeOnClient(mc -> mc.player.getVehicle().getX());
+		double endZ = ctx.computeOnClient(mc -> mc.player.getVehicle().getZ());
+		int resets = serverResets() - resetsBefore;
+		System.out.printf("[plaintest] wall slide: x %.1f -> %.1f, z ends %.1f, server push-backs %d%n", startX, endX, endZ, resets);
+		if (endX - startX < 20 || endZ < 36) {
+			throw new AssertionError("the bike should slide along the wall, moved x " + (endX - startX) + " and ended at z " + endZ);
+		}
+		if (resets > 0) {
+			throw new AssertionError("the server pushed the bike back " + resets + " times while it slid along the wall");
+		}
+
+		// 2. a fully charged hop should clear two blocks
+		mountNewBike(5.5, 28.5, -90);
+		double hopPeak = ctx.computeOnClient(mc -> mc.player.getVehicle().getY());
+		ctx.getInput().holdKeyFor(options -> options.keyJump, 10);
+		for (int i = 0; i < 25; i++) {
+			ctx.waitTick();
+			hopPeak = Math.max(hopPeak, ctx.computeOnClient(mc -> mc.player.getVehicle().getY()));
+		}
+		System.out.printf("[plaintest] full hop peak: %.2f blocks%n", hopPeak - Y);
+		if (hopPeak - Y < 2.0) {
+			throw new AssertionError("a fully charged hop should rise at least 2 blocks, rose " + (hopPeak - Y));
+		}
+
+		// 3. riding over a jump ramp at speed should throw the bike upward, well above the ramp's one block
+		mountNewBike(16.5, 26.5, -90);
+		double rampPeak = -1e9;
+		ctx.getInput().holdKey(options -> options.keyUp);
+		for (int i = 0; i < 50; i++) {
+			ctx.waitTick();
+			rampPeak = Math.max(rampPeak, ctx.computeOnClient(mc -> mc.player.getVehicle().getY()));
+		}
+		ctx.getInput().releaseKey(options -> options.keyUp);
+		System.out.printf("[plaintest] off the ramp, peak: %.2f blocks%n", rampPeak - Y);
+		if (rampPeak - Y < 1.6) {
+			throw new AssertionError("the ramp should throw the bike up past 1.6 blocks, peaked at " + (rampPeak - Y));
+		}
+		console("ride Tester dismount", "kill @e[type=midway_misc:dirt_bike]");
+	}
+
+	/** A cart driving past a parked one: both should flash their headlights in a plain game. */
+	private void greet() {
+		console("ride Tester dismount", "fill 0 " + Y + " 22 70 " + (Y + 6) + " 40 minecraft:air",
+				"fill 0 " + (Y - 1) + " 22 70 " + (Y - 1) + " 40 minecraft:smooth_stone",
+				"fill 0 " + Y + " 24 70 " + Y + " 24 minecraft:rail[shape=east_west]",
+				"fill 0 " + Y + " 26 70 " + Y + " 26 minecraft:rail[shape=east_west]",
+				"kill @e[type=minecraft:minecart]",
+				"summon minecraft:minecart 35.5 " + Y + " 26.5", "tp Tester 35.5 " + (Y + 3) + " 31.5 180 25");
+		ctx.waitTicks(30);
+		console("summon minecraft:minecart 10.5 " + Y + " 24.5 {Motion:[1.2d,0d,0d]}");
+		java.util.Set<String> seen = new java.util.TreeSet<>();
+		boolean shot = false;
+		for (int i = 0; i < 100; i++) {
+			ctx.waitTick();
+			java.util.Set<String> now = ctx.computeOnClient(mc -> {
+				java.util.Set<String> out = new java.util.TreeSet<>();
+				for (Entity e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.Display.ItemDisplay d && d.getVehicle() != null) {
+						var data = d.getItemStack().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+						if (data != null && !data.strings().isEmpty()) {
+							out.add(data.strings().get(0));
+						}
+					}
+				}
+				return out;
+			});
+			seen.addAll(now);
+			if (!shot && (now.contains("open") || now.contains("lit"))) {
+				ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+				ctx.takeScreenshot("greet_flash");
+				ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+				shot = true;
+			}
+		}
+		System.out.println("[plaintest] headlight states seen: " + seen);
+		if (!seen.contains("lit")) {
+			throw new AssertionError("a cart passing a parked one should flash its headlights, saw " + seen);
+		}
+
+		// the driver can flash too, with Space
+		console("kill @e[type=minecraft:minecart]", "summon minecraft:minecart 35.5 " + Y + " 26.5");
+		ctx.waitTicks(80);
+		console("ride Tester mount @e[type=minecraft:minecart,limit=1]");
+		ctx.waitTicks(20);
+		ctx.getInput().holdKeyFor(options -> options.keyJump, 3);
+		java.util.Set<String> flashed = new java.util.TreeSet<>();
+		for (int i = 0; i < 40; i++) {
+			ctx.waitTick();
+			flashed.addAll(headlightStates());
+		}
+		console("ride Tester dismount");
+		System.out.println("[plaintest] after the driver pressed Space: " + flashed);
+		if (!flashed.contains("lit")) {
+			throw new AssertionError("pressing Space in a roadster should flash its headlights, saw " + flashed);
+		}
+	}
+
+	private java.util.Set<String> headlightStates() {
+		return ctx.computeOnClient(mc -> {
+			java.util.Set<String> out = new java.util.TreeSet<>();
+			for (Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.Display.ItemDisplay d && d.getVehicle() != null) {
+					var data = d.getItemStack().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+					if (data != null && !data.strings().isEmpty()) {
+						out.add(data.strings().get(0));
+					}
+				}
+			}
+			return out;
+		});
+	}
+
+	/** Holding an iron ingot should put the dirt bike in the recipe book, where its name can be searched. */
+	private void recipes() {
+		console("clear Tester", "recipe take Tester *", "give Tester minecraft:iron_ingot");
+		ctx.waitTicks(20);
+		String found = ctx.computeOnClient(mc -> {
+			var ctxMap = net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(mc.level);
+			StringBuilder names = new StringBuilder();
+			for (var collection : mc.player.getRecipeBook().getCollections()) {
+				for (var entry : collection.getRecipes()) {
+					ItemStack result = entry.display().result().resolveForFirstStack(ctxMap);
+					names.append(result.getHoverName().getString()).append(';');
+				}
+			}
+			return names.toString();
+		});
+		System.out.println("[plaintest] recipe book after picking up iron: " + found);
+		if (!found.contains("Dirt Bike")) {
+			throw new AssertionError("picking up iron should put the dirt bike in the recipe book, which has: " + found);
+		}
+		console("clear Tester", "give Tester midway_misc:guide");
+		ctx.waitTicks(10);
+		console("tp Tester 0 " + (Y + 30) + " -30 0 -90");
+		ctx.waitTicks(10);
+		ctx.getInput().pressKey(options -> options.keyUse);
+		ctx.waitTicks(10);
+		int page = ctx.computeOnClient(mc -> {
+			var book = mc.player.getMainHandItem().get(DataComponents.WRITTEN_BOOK_CONTENT);
+			if (book == null) {
+				return -1;
+			}
+			for (int i = 0; i < book.pages().size(); i++) {
+				if (book.pages().get(i).raw().getString().contains("Crafting grid, Dirt Bike")) {
+					return i;
+				}
+			}
+			return -1;
+		});
+		if (page < 0) {
+			throw new AssertionError("the guide should have a page on making a bike");
+		}
+		ctx.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen b) {
+				b.setPage(page);
+			}
+		});
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("guide_bike_recipe");
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		ctx.waitTicks(5);
 	}
 
 	private void shot(String name, double x, double y, double z, float yaw, float pitch) {

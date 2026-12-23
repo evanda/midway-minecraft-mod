@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "heat_treat:tin_ingot_from_raw_smelting"
+      }
+    },
+    "has_raw_tin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "heat_treat:raw_tin"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_tin"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "heat_treat:tin_ingot_from_raw_smelting"
+    ]
+  }
+}

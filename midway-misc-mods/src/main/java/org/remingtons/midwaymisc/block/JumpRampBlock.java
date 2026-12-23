@@ -73,7 +73,8 @@ public class JumpRampBlock extends HorizontalDirectionalBlock implements Polymer
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPES[state.getValue(FACING).get2DDataValue()];
+		// the same steps a plain game sees (a stair), so a rider's game and the server agree where the bike can go
+		return CLIENT_STATES.get(state.getValue(FACING)).getShape(level, pos, context);
 	}
 
 	/** Upward speed (blocks/tick) to add for a bike leaving the ramp at {@code bps} blocks/second. */
@@ -83,13 +84,17 @@ public class JumpRampBlock extends HorizontalDirectionalBlock implements Polymer
 
 	@Override
 	public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-		if (entity instanceof DirtBikeEntity bike) {
+		if (entity instanceof DirtBikeEntity bike && bike.canRampKick()) {
 			Direction f = state.getValue(FACING);
-			Vec3 v = bike.getDeltaMovement();
+			Vec3 v = bike.motionThisTick();
 			double along = v.x * f.getStepX() + v.z * f.getStepZ();
 			double bps = along * 20.0;
-			if (bps > 6.0 && v.y <= 0.05) {
-				bike.setDeltaMovement(v.x, kick(bps), v.z);
+			// a ridden bike climbs the ramp's steps, so it is already rising: kick it once it reaches the top step, or the
+			// rider's game spends the kick bumping into that step
+			boolean ridden = bike.getControllingPassenger() != null;
+			boolean onTop = bike.getY() - pos.getY() > 0.9;
+			if (bps > 6.0 && (ridden ? onTop : v.y <= 0.05)) {
+				bike.rampKick(v, kick(bps));
 			}
 		}
 		super.stepOn(level, pos, state, entity);

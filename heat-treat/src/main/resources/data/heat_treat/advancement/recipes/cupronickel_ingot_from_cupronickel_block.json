@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "heat_treat:cupronickel_ingot_from_cupronickel_block"
+      }
+    },
+    "has_cupronickel_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "heat_treat:cupronickel_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cupronickel_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "heat_treat:cupronickel_ingot_from_cupronickel_block"
+    ]
+  }
+}

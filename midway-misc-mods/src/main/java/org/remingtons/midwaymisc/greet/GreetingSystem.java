@@ -37,8 +37,36 @@ public final class GreetingSystem {
 				d.cartCooldownTicks());
 	}
 
+	/** Riders holding Space last tick, and when each may flash again. */
+	private static final Set<java.util.UUID> JUMP_HELD = new java.util.HashSet<>();
+	private static final Map<java.util.UUID, Long> FLASH_READY = new HashMap<>();
+	private static final long FLASH_COOLDOWN_TICKS = 30;
+
+	/**
+	 * A roadster's driver flashes the headlights by pressing Space (jump), which a plain game still sends to the server
+	 * while riding a minecart, where it otherwise does nothing.
+	 */
+	static void flashOnSpace(ServerLevel level) {
+		long tick = level.getGameTime();
+		for (ServerPlayer p : level.players()) {
+			java.util.UUID id = p.getUUID();
+			boolean jump = p.getLastClientInput().jump();
+			boolean pressed = jump && !JUMP_HELD.contains(id);
+			if (jump) {
+				JUMP_HELD.add(id);
+			} else {
+				JUMP_HELD.remove(id);
+			}
+			if (pressed && p.getVehicle() instanceof Minecart cart && FLASH_READY.getOrDefault(id, Long.MIN_VALUE) <= tick) {
+				FLASH_READY.put(id, tick + FLASH_COOLDOWN_TICKS);
+				CartLook.greet(cart);
+			}
+		}
+	}
+
 	public static void tick(ServerLevel level) {
 		RoadsterConfig cfg = Configs.get();
+		flashOnSpace(level);
 		if (!cfg.headlightGreeting) {
 			return;
 		}

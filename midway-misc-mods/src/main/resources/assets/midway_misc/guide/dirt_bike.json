@@ -5,17 +5,12 @@
   "pages": [
     {
       "heading": "Making a bike",
-      "text": "Craft a dirt bike from three iron ingots, a furnace for the engine and two black wool for the tires. It needs no fuel.",
-      "items": [
-        "minecraft:iron_ingot",
-        "minecraft:furnace",
-        "minecraft:black_wool",
-        "midway_misc:dirt_bike"
-      ]
+      "text": "Craft a dirt bike on a crafting table from three iron ingots, a furnace for the engine and two black wool for the tires, placed as the crafting grid shows. It needs no fuel.",
+      "recipe": "midway_misc:dirt_bike"
     },
     {
       "heading": "Riding",
-      "text": "Place it on the ground and right-click to get on. It goes where you look: W goes, S backs up slowly, and A and D slide sideways. Hold Space and let go to hop; the longer you hold, the higher. It climbs one-block steps by itself and tops out at 16 blocks a second. Sneak to get off."
+      "text": "Place it on the ground and right-click to get on. It goes where you look: W goes, S backs up slowly, and A and D slide sideways. Hold Space for half a second and let go to hop over two blocks; a shorter press hops lower. It climbs one-block steps by itself and tops out at 16 blocks a second. Sneak to get off."
     },
     {
       "heading": "Your color",

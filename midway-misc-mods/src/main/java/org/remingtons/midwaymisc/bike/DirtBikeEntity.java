@@ -70,6 +70,9 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	/** Signed speed along the heading, blocks/tick. Only meaningful where the bike is simulated (the driver's game). */
 	private double speed;
 	private int hopCooldown;
+	/** Where the bike stood at the end of the last tick, to tell how fast a rider's game is driving it. */
+	private Vec3 lastTickPos = Vec3.ZERO;
+	private int rampCooldown;
 	/** Degrees turned last tick, for the model's lean. */
 	public float lastTurn;
 
@@ -138,6 +141,10 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	public void tick() {
 		super.tick();
 		if (level() instanceof ServerLevel server) {
+			lastTickPos = position();
+			if (rampCooldown > 0) {
+				rampCooldown--;
+			}
 			engineSound(server);
 			// what plain games see wears a saddle they don't draw, which lets them steer it; loading a bike from a save
 			// or a command can clear the slot, so put it back
@@ -349,6 +356,30 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	}
 
 	// ---- movement ----
+
+	/**
+	 * How the bike moved this tick, in blocks. A rider's own game drives the bike and the server only hears where it
+	 * went, so its velocity on the server says nothing; this does.
+	 */
+	public Vec3 motionThisTick() {
+		return getControllingPassenger() != null ? position().subtract(lastTickPos) : getDeltaMovement();
+	}
+
+	public boolean canRampKick() {
+		return rampCooldown == 0;
+	}
+
+	/** Throws the bike upward off a ramp, keeping its forward speed, and tells the rider's game, which drives it. */
+	public void rampKick(Vec3 horizontal, double up) {
+		rampCooldown = 10;
+		Vec3 v = new Vec3(horizontal.x, up, horizontal.z);
+		setDeltaMovement(v);
+		if (getControllingPassenger() instanceof ServerPlayer rider) {
+			rider.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(getId(), v));
+		} else {
+			needsSync = true;
+		}
+	}
 
 	@Override
 	protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {

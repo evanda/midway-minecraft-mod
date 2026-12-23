@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "heat_treat:zinc_ingot_from_ore_blasting"
+      }
+    },
+    "has_zinc_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "heat_treat:zinc_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_zinc_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "heat_treat:zinc_ingot_from_ore_blasting"
+    ]
+  }
+}

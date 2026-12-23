@@ -25,7 +25,7 @@
     },
     {
       "heading": "Headlights",
-      "text": "When two roadsters pass each other, both pop up their headlights and flash them, the way real drivers of these little cars wave at each other.\nServer operators can change the speed, gap jumping, seats and headlights with /midwaymisc. /midwaymisc kit hands an operator a test kit, and /midwaymisc track builds a test loop."
+      "text": "When two roadsters pass each other, or one drives past a parked one, both pop up their headlights and flash them, the way real drivers of these little cars wave at each other. Press Space while driving to flash yours any time.\nServer operators can change the speed, gap jumping, seats and headlights with /midwaymisc. /midwaymisc kit hands an operator a test kit, and /midwaymisc track builds a test loop."
     }
   ]
 }

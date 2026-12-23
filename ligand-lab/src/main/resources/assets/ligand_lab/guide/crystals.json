@@ -21,7 +21,8 @@
         "ligand_lab:nickel_ii_salt",
         "ligand_lab:cobalt_ii_salt",
         "ligand_lab:iron_iii_salt"
-      ]
+      ],
+      "recipe": "ligand_lab:lab_bench"
     },
     {
       "heading": "Ligands, weak to strong",
@@ -38,7 +39,8 @@
         "minecraft:water_bucket",
         "minecraft:campfire",
         "minecraft:white_wool"
-      ]
+      ],
+      "recipe": "ligand_lab:crystallizer"
     },
     {
       "heading": "What crystals do",

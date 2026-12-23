@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "ligand_lab:nickel_ingot_from_smelting"
+      }
+    },
+    "has_raw_nickel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ligand_lab:raw_nickel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_nickel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ligand_lab:nickel_ingot_from_smelting"
+    ]
+  }
+}

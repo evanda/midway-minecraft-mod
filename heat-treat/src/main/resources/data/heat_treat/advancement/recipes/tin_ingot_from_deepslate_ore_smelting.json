@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "heat_treat:tin_ingot_from_deepslate_ore_smelting"
+      }
+    },
+    "has_deepslate_tin_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "heat_treat:deepslate_tin_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_deepslate_tin_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "heat_treat:tin_ingot_from_deepslate_ore_smelting"
+    ]
+  }
+}
