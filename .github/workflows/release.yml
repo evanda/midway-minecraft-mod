@@ -22,6 +22,17 @@ jobs:
         run: |
           python3 tools/make_packs.py --tag "$GITHUB_REF_NAME" --pack-version "${GITHUB_REF_NAME#v}"
           python3 tools/make_mrpack.py --version "${GITHUB_REF_NAME#v}" --out build/mrpack
+      - name: Publish the pack files the server reads (branch "packs")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tmp="$(mktemp -d)"
+          cp -r packs "$tmp/"
+          cd "$tmp"
+          git init -q -b packs
+          git -c user.name=midway-release -c user.email=noreply@github.com add packs
+          git -c user.name=midway-release -c user.email=noreply@github.com commit -qm "Packs for $GITHUB_REF_NAME"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" packs
       - name: GitHub release with the jars and packs
         env:
           GH_TOKEN: ${{ github.token }}

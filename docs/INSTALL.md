@@ -8,19 +8,19 @@ There are two packs:
 
 Use the one your server uses.
 
-## Easiest way: the Modrinth App
+## Get the pack
 
-1. Download the free Modrinth App from [modrinth.com/app](https://modrinth.com/app) and install it.
-2. Open it and sign in with your Microsoft account (the same one you use for Minecraft).
-3. Open the pack's page: <Midway Misc Pack link> or <Midway Workshop Pack link>. Click **Install**. The app sets up the right Minecraft version, Fabric and Java for you.
-4. Click **Play** on the new instance.
+Download the pack file from the [latest release](https://github.com/evanda/midway-minecraft-mod/releases/latest): `Midway-Misc-Pack-<version>.mrpack` or `Midway-Workshop-Pack-<version>.mrpack`.
 
-## Other way: Prism Launcher
+## Install with Prism Launcher
 
-1. Download the pack file, `Midway-Misc-Pack-<version>.mrpack` or `Midway-Workshop-Pack-<version>.mrpack`, from <release link>.
-2. Install Prism Launcher from [prismlauncher.org](https://prismlauncher.org) and sign in with your Microsoft account.
-3. Click **Add Instance**, then **Import**, choose the `.mrpack` file and click **OK**.
-4. Select the new instance and click **Launch**.
+1. Install Prism Launcher from [prismlauncher.org](https://prismlauncher.org) and sign in with your Microsoft account (the same one you use for Minecraft).
+2. Click **Add Instance**, then **Import**, choose the `.mrpack` file and click **OK**. Prism sets up the right Minecraft version and Fabric.
+3. Select the new instance and click **Launch**.
+
+## Or with the Modrinth App
+
+Install the free Modrinth App from [modrinth.com/app](https://modrinth.com/app), sign in with your Microsoft account, and import the `.mrpack` file as a new instance from a file. Then click **Play**.
 
 ## Play together
 
@@ -39,4 +39,4 @@ Use the one your server uses.
 
 - **"Install or update Midway Misc Pack" when joining:** install the pack, or update it to the server's version.
 - **The game won't start:** in the app, check the instance uses the pack's Minecraft version and try **Repair**.
-- **Updates:** when a new pack version is out, the Modrinth App shows an update button on the instance. In Prism, import the new `.mrpack`.
+- **Updates:** when a new version is out, download the new `.mrpack` from the latest release and import it the same way.
