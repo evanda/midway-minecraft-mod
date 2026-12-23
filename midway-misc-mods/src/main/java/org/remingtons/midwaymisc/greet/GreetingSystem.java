@@ -1,0 +1,110 @@
+package org.remingtons.midwaymisc.greet;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.Vec3;
+import org.remingtons.midwaymisc.config.Configs;
+import org.remingtons.midwaymisc.config.RoadsterConfig;
+import org.remingtons.midwaymisc.logic.PassDetector;
+import org.remingtons.midwaymisc.net.GreetPayload;
+
+/** Server side of the headlight greeting: spots rideable carts passing each other and tells nearby players. */
+public final class GreetingSystem {
+	/** Called on every greeting, after the packets go out. For tests. */
+	public interface Listener {
+		void greeted(ServerLevel level, Minecart a, Minecart b);
+	}
+
+	public static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
+	private static final Map<ServerLevel, PassDetector> DETECTORS = new WeakHashMap<>();
+
+	private GreetingSystem() {
+	}
+
+	static PassDetector.Params paramsFrom(RoadsterConfig cfg) {
+		PassDetector.Params d = PassDetector.Params.defaults();
+		return new PassDetector.Params(cfg.greetRadius, d.maxDy(), d.minSpeedBps(), cfg.greetCooldownSeconds * 20L,
+				d.cartCooldownTicks());
+	}
+
+	public static void tick(ServerLevel level) {
+		RoadsterConfig cfg = Configs.get();
+		if (!cfg.headlightGreeting) {
+			return;
+		}
+		PassDetector.Params params = paramsFrom(cfg);
+		PassDetector detector = DETECTORS.get(level);
+		if (detector == null || !detector.params().equals(params)) {
+			detector = new PassDetector(params);
+			DETECTORS.put(level, detector);
+		}
+		long tick = level.getGameTime();
+		List<? extends Minecart> carts = level.getEntities(EntityTypeTest.forClass(Minecart.class),
+				c -> c.isAlive() && (!cfg.greetRequiresRider || !c.getPassengers().isEmpty()));
+		if (carts.size() >= 2) {
+			// bucket by cell so a busy server doesn't compare every pair
+			double cell = Math.max(1.0, params.radius());
+			Map<Long, List<Minecart>> grid = new HashMap<>();
+			for (Minecart c : carts) {
+				grid.computeIfAbsent(cellKey((int) Math.floor(c.getX() / cell), (int) Math.floor(c.getZ() / cell)),
+						k -> new ArrayList<>()).add(c);
+			}
+			for (Minecart a : carts) {
+				int cx = (int) Math.floor(a.getX() / cell);
+				int cz = (int) Math.floor(a.getZ() / cell);
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						List<Minecart> near = grid.get(cellKey(cx + dx, cz + dz));
+						if (near == null) {
+							continue;
+						}
+						for (Minecart b : near) {
+							if (b.getId() <= a.getId()) {
+								continue;
+							}
+							if (detector.observe(sample(a), sample(b), tick)) {
+								greet(level, a, b);
+							}
+						}
+					}
+				}
+			}
+		}
+		detector.prune(tick);
+	}
+
+	private static long cellKey(int x, int z) {
+		return ((long) x << 32) | (z & 0xffffffffL);
+	}
+
+	private static PassDetector.Sample sample(Minecart c) {
+		Vec3 v = c.getDeltaMovement();
+		return new PassDetector.Sample(c.getId(), c.getX(), c.getY(), c.getZ(), v.x, v.z);
+	}
+
+	private static void greet(ServerLevel level, Minecart a, Minecart b) {
+		GreetPayload payload = new GreetPayload(a.getId(), b.getId());
+		Set<ServerPlayer> players = new LinkedHashSet<>(PlayerLookup.tracking(a));
+		players.addAll(PlayerLookup.tracking(b));
+		for (ServerPlayer p : players) {
+			if (ServerPlayNetworking.canSend(p, GreetPayload.TYPE)) {
+				ServerPlayNetworking.send(p, payload);
+			}
+		}
+		for (Listener l : LISTENERS) {
+			l.greeted(level, a, b);
+		}
+	}
+}

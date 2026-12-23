@@ -8,7 +8,8 @@
     "fabric-gametest": [
       "org.remingtons.midwaymisc.test.CartGameTests",
       "org.remingtons.midwaymisc.test.GapGameTests",
-      "org.remingtons.midwaymisc.test.SeatGameTests"
+      "org.remingtons.midwaymisc.test.SeatGameTests",
+      "org.remingtons.midwaymisc.test.GreetGameTests"
     ],
     "fabric-client-gametest": [
       "org.remingtons.midwaymisc.test.RoadsterClientGameTest"

@@ -7,6 +7,8 @@ import org.remingtons.midwaymisc.logic.HeadlightAnimation;
 
 /** Client side: which carts are flashing their headlights, by entity id, and since when (game time). */
 public final class HeadlightClientState {
+	/** Starts older than this many ticks are forgotten (the whole flash takes under 30). */
+	private static final long FORGET_AFTER = 200;
 	private static final Int2LongMap STARTS = new Int2LongOpenHashMap();
 	private static final HeadlightAnimation.Frame CLOSED = HeadlightAnimation.at(-1);
 
@@ -15,6 +17,7 @@ public final class HeadlightClientState {
 
 	public static void start(int entityId, long gameTime) {
 		synchronized (STARTS) {
+			STARTS.int2LongEntrySet().removeIf(e -> e.getLongValue() < gameTime - FORGET_AFTER);
 			STARTS.put(entityId, gameTime);
 		}
 	}
@@ -25,21 +28,19 @@ public final class HeadlightClientState {
 		}
 	}
 
-	public static HeadlightAnimation.Frame frame(Entity entity, float partialTicks) {
-		long start;
+	/** Game time of this cart's latest flash, or -1 if none recently. */
+	public static long lastStart(int entityId) {
 		synchronized (STARTS) {
-			if (!STARTS.containsKey(entity.getId())) {
-				return CLOSED;
-			}
-			start = STARTS.get(entity.getId());
+			return STARTS.getOrDefault(entityId, -1L);
 		}
-		double t = entity.level().getGameTime() - start + partialTicks;
-		HeadlightAnimation.Frame f = HeadlightAnimation.at(t);
-		if (f.done()) {
-			synchronized (STARTS) {
-				STARTS.remove(entity.getId());
-			}
+	}
+
+	public static HeadlightAnimation.Frame frame(Entity entity, float partialTicks) {
+		long start = lastStart(entity.getId());
+		if (start < 0) {
+			return CLOSED;
 		}
-		return f;
+		HeadlightAnimation.Frame f = HeadlightAnimation.at(entity.level().getGameTime() - start + partialTicks);
+		return f.done() ? CLOSED : f;
 	}
 }
