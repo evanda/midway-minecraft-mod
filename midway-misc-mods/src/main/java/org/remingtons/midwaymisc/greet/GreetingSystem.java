@@ -44,9 +44,10 @@ public final class GreetingSystem {
 
 	/**
 	 * A roadster's driver flashes the headlights by pressing Space (jump), which a plain game still sends to the server
-	 * while riding a minecart, where it otherwise does nothing.
+	 * while riding a minecart, where it otherwise does nothing. Passengers can't, and nobody can while the greeting is
+	 * switched off.
 	 */
-	static void flashOnSpace(ServerLevel level) {
+	static void flashOnSpace(ServerLevel level, boolean enabled) {
 		long tick = level.getGameTime();
 		for (ServerPlayer p : level.players()) {
 			java.util.UUID id = p.getUUID();
@@ -57,16 +58,23 @@ public final class GreetingSystem {
 			} else {
 				JUMP_HELD.remove(id);
 			}
-			if (pressed && p.getVehicle() instanceof Minecart cart && FLASH_READY.getOrDefault(id, Long.MIN_VALUE) <= tick) {
+			if (enabled && pressed && p.getVehicle() instanceof Minecart cart && cart.getFirstPassenger() == p
+					&& FLASH_READY.getOrDefault(id, Long.MIN_VALUE) <= tick) {
 				FLASH_READY.put(id, tick + FLASH_COOLDOWN_TICKS);
 				CartLook.greet(cart);
 			}
+		}
+		if (tick % 20 == 0) {
+			// players who left (or whose cooldown is over) need no entry
+			var players = level.getServer().getPlayerList();
+			JUMP_HELD.removeIf(id -> players.getPlayer(id) == null);
+			FLASH_READY.entrySet().removeIf(e -> e.getValue() <= tick || players.getPlayer(e.getKey()) == null);
 		}
 	}
 
 	public static void tick(ServerLevel level) {
 		RoadsterConfig cfg = Configs.get();
-		flashOnSpace(level);
+		flashOnSpace(level, cfg.headlightGreeting);
 		if (!cfg.headlightGreeting) {
 			return;
 		}
@@ -78,7 +86,7 @@ public final class GreetingSystem {
 		}
 		long tick = level.getGameTime();
 		List<? extends Minecart> carts = level.getEntities(EntityTypeTest.forClass(Minecart.class),
-				c -> c.isAlive() && (!cfg.greetRequiresRider || !c.getPassengers().isEmpty()));
+				c -> c.isAlive() && CartLook.isRoadster(c) && (!cfg.greetRequiresRider || !c.getPassengers().isEmpty()));
 		if (carts.size() >= 2) {
 			// bucket by cell so a busy server doesn't compare every pair
 			double cell = Math.max(1.0, params.radius());

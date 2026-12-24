@@ -5,6 +5,9 @@ import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import eu.pb4.polymer.virtualentity.api.attachment.HolderAttachment;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -25,6 +28,8 @@ public class CartLook extends ElementHolder {
 	private static final int SMOOTHING_TICKS = 2;
 	/** Game time each cart's latest headlight greeting started, by entity id. */
 	private static final Int2LongMap GREETINGS = new Int2LongOpenHashMap();
+	/** Entity ids of loaded carts drawn as roadsters, the only carts that greet. Guarded by GREETINGS. */
+	private static final IntSet ROADSTERS = new IntOpenHashSet();
 
 	private final AbstractMinecart cart;
 	private final boolean roadster;
@@ -36,6 +41,11 @@ public class CartLook extends ElementHolder {
 	CartLook(AbstractMinecart cart) {
 		this.cart = cart;
 		this.roadster = cart instanceof Minecart && Configs.get().roadsterModel;
+		if (roadster) {
+			synchronized (GREETINGS) {
+				ROADSTERS.add(cart.getId());
+			}
+		}
 		body.setItemDisplayContext(ItemDisplayContext.NONE);
 		body.setInterpolationDuration(SMOOTHING_TICKS);
 		body.setShadowRadius(roadster ? 0.6F : 0.5F);
@@ -57,11 +67,43 @@ public class CartLook extends ElementHolder {
 		}
 	}
 
-	/** Starts the pop-up headlight greeting on this cart. */
+	/** Starts the pop-up headlight greeting on this cart, if it is drawn as a roadster; other carts have no headlights. */
 	public static void greet(AbstractMinecart cart) {
 		synchronized (GREETINGS) {
-			GREETINGS.put(cart.getId(), cart.level().getGameTime());
+			if (ROADSTERS.contains(cart.getId())) {
+				GREETINGS.put(cart.getId(), cart.level().getGameTime());
+			}
 		}
+	}
+
+	/** True if this cart is drawn as a roadster, so it can greet. */
+	public static boolean isRoadster(Entity cart) {
+		synchronized (GREETINGS) {
+			return ROADSTERS.contains(cart.getId());
+		}
+	}
+
+	/** True while this cart's headlight greeting is playing. For tests. */
+	public static boolean isGreeting(Entity cart) {
+		synchronized (GREETINGS) {
+			return GREETINGS.containsKey(cart.getId());
+		}
+	}
+
+	/** Forgets a cart that was removed or unloaded, along with its display: its greeting and its roadster mark. */
+	public static void forget(Entity entity) {
+		if (entity instanceof AbstractMinecart) {
+			synchronized (GREETINGS) {
+				GREETINGS.remove(entity.getId());
+				ROADSTERS.remove(entity.getId());
+			}
+		}
+	}
+
+	@Override
+	protected void onAttachmentRemoved(HolderAttachment oldAttachment) {
+		super.onAttachmentRemoved(oldAttachment);
+		forget(cart);
 	}
 
 	/** Ticks until the cart's riders are sent again; see {@link #resendRiders()}. */
