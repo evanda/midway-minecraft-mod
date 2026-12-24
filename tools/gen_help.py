@@ -125,7 +125,7 @@ chapter("midway_misc", "dirt_bike", "Dirt Bike", 20, "midway_misc:dirt_bike", [
     {"heading": "Riding",
      "text": "Place it on the ground and right-click to get on. It goes where you look: W goes, S backs up slowly, and A and D steer left and right. Hold Space for half a second and let go to hop over two blocks; a shorter press hops lower. It climbs one-block steps by itself and tops out at 16 blocks a second. Sneak to get off."},
     {"heading": "Your color",
-     "text": "Craft the bike with any dye to paint it. Craft again with another dye to repaint it. Each bike keeps its own color.",
+     "text": "Craft the bike with any dye to paint it, or use a dye on a parked bike. Paint it again with another dye to change it. Each bike keeps its own color.",
      "items": ["minecraft:red_dye", "minecraft:blue_dye", "minecraft:lime_dye", "minecraft:yellow_dye", "midway_misc:dirt_bike"]},
 ])
 chapter("midway_misc", "races", "Races", 30, "midway_misc:race_controller", [
@@ -220,11 +220,12 @@ L.update(adv(M, "get_flashed", "ride_roadster", "minecraft:glowstone_dust", "The
              event(M, "get_flashed"), frame="goal"))
 L.update(adv(M, "craft_bike", "root", "midway_misc:dirt_bike", "Two Wheels", "Craft a dirt bike: iron, a furnace and black wool",
              has("midway_misc:dirt_bike")))
-L.update(adv(M, "paint_bike", "craft_bike", "minecraft:red_dye", "Fresh Paint", "Craft your bike with a dye to paint it",
-             {"paint": {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": "midway_misc:dirt_bike_dyed"}}}))
+L.update(adv(M, "paint_bike", "craft_bike", "minecraft:red_dye", "Fresh Paint", "Paint your bike: craft it with a dye, or use a dye on it",
+             {"paint": {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": "midway_misc:dirt_bike_dyed"}},
+              **event(M, "paint_bike")}))
 L.update(adv(M, "clear_fence", "craft_bike", "minecraft:oak_fence", "Over the Top", "Hop your bike clean over a fence or wall",
              event(M, "clear_fence")))
-L.update(adv(M, "finish_race", "craft_bike", "midway_misc:start_finish_gate", "Checkered Flag",
+L.update(adv(M, "finish_race", "root", "midway_misc:start_finish_gate", "Checkered Flag",
              "Finish a race through every checkpoint. Build one with gates and a Course Wand", event(M, "finish_race")))
 L.update(adv(M, "beat_best", "finish_race", "midway_misc:leaderboard", "Personal Best", "Beat your own best time on a course",
              event(M, "beat_best"), frame="challenge"))

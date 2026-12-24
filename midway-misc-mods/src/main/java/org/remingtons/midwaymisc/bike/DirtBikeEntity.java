@@ -295,6 +295,9 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 				if (level() instanceof ServerLevel) {
 					setColor(rgb);
 					held.consume(1, player);
+					if (player instanceof ServerPlayer sp) {
+						org.remingtons.midwaymisc.help.EventTrigger.fire(sp, "paint_bike");
+					}
 					level().playSound(null, getX(), getY(), getZ(), SoundEvents.DYE_USE, SoundSource.NEUTRAL, 1.0F, 1.0F);
 				}
 				return InteractionResult.SUCCESS;

@@ -5,6 +5,12 @@
       "conditions": {
         "recipes": "midway_misc:dirt_bike_dyed"
       }
+    },
+    "paint_bike": {
+      "trigger": "midway_misc:event",
+      "conditions": {
+        "event": "paint_bike"
+      }
     }
   },
   "display": {
@@ -24,7 +30,8 @@
   },
   "requirements": [
     [
-      "paint"
+      "paint",
+      "paint_bike"
     ]
   ],
   "parent": "midway_misc:craft_bike"
