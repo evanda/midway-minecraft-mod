@@ -10,6 +10,7 @@ import org.joml.Vector3f;
 import org.remingtons.midwaymisc.bike.DirtBikeEntity;
 import org.remingtons.midwaymisc.config.Configs;
 import org.remingtons.midwaymisc.logic.BikeMath;
+import org.remingtons.midwaymisc.poly.Poly;
 
 /**
  * Draws the dirt bike for plain games: a display entity riding the bike's stand-in horse, showing the bike model in
@@ -81,7 +82,7 @@ public class BikeLook extends ElementHolder {
 	private void update() {
 		if (bike.getColor() != color) {
 			color = bike.getColor();
-			body.setItem(DisplayItems.dyed("dirt_bike", color));
+			body.setItem(Poly.displayModel("dirt_bike", null, color));
 		}
 		float yaw = bike.getYRot();
 		// a plain game slides a horse sideways on A and D; point the bike the way it is really going, so a slide reads

@@ -2,6 +2,28 @@
 version = "${project.mod_version}+mc${project.minecraft_version}"
 group = project.maven_group
 
+// Helpers every mod needs (help/EventTrigger, poly/AutoHostDefaults, poly/Models, poly/Poly) are written once under
+// common/src and copied into each mod's own package with its namespace filled in. Each jar gets its own classes,
+// so the mods never depend on each other and never ship the same class name twice (they share one classpath when
+// installed together).
+def modPackage = "org.remingtons.${project.ext.modId.replace('_', '')}".toString()
+def commonSources = { String set, String taskName ->
+	def task = tasks.register(taskName, Sync) {
+		inputs.property 'modPackage', modPackage
+		from(rootProject.file("common/src/${set}/java/org/remingtons/midwaycommon")) {
+			into modPackage.replace('.', '/')
+		}
+		into layout.buildDirectory.dir("generated/sources/common/${set}")
+		includeEmptyDirs = false
+		filteringCharset = 'UTF-8'
+		filter(org.apache.tools.ant.filters.ReplaceString, from: 'org.remingtons.midwaycommon', to: modPackage)
+		filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [MOD_ID: project.ext.modId.toString()])
+	}
+	sourceSets.getByName(set).java.srcDir(task)
+}
+commonSources('main', 'generateCommonMainSources')
+commonSources('test', 'generateCommonTestSources')
+
 loom {
 	mods {
 		register(project.ext.modId) {

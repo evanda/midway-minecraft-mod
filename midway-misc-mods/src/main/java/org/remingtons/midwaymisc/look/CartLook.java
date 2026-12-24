@@ -18,6 +18,7 @@ import org.joml.Quaternionf;
 import org.remingtons.midwaymisc.config.Configs;
 import org.remingtons.midwaymisc.logic.HeadlightAnimation;
 import org.remingtons.midwaymisc.physics.Seats;
+import org.remingtons.midwaymisc.poly.Poly;
 
 /**
  * Draws a minecart for plain games. The server's resource pack makes vanilla's minecart body see-through; a display
@@ -55,7 +56,7 @@ public class CartLook extends ElementHolder {
 		body.setRightRotation(new Quaternionf().rotateY((float) Math.PI));
 		// carts load with their chunk; read the rails under them from the first tick on, not here
 		variant = roadster ? "roadster_closed" : "cart_body";
-		body.setItem(DisplayItems.model(roadster ? "roadster" : "cart_body", roadster ? "closed" : null));
+		body.setItem(Poly.displayModel(roadster ? "roadster" : "cart_body", roadster ? "closed" : null, -1));
 		body.setYaw(cart.getYRot());
 		addPassengerElement(body);
 	}
@@ -139,7 +140,7 @@ public class CartLook extends ElementHolder {
 		String v = roadster ? "roadster_" + headlights() : "cart_body";
 		if (!v.equals(variant)) {
 			variant = v;
-			body.setItem(DisplayItems.model(roadster ? "roadster" : "cart_body", roadster ? headlights() : null));
+			body.setItem(Poly.displayModel(roadster ? "roadster" : "cart_body", roadster ? headlights() : null, -1));
 		}
 		float yaw;
 		float pitch = 0;

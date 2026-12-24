@@ -1,4 +1,4 @@
-package org.remingtons.heattreat.poly;
+package org.remingtons.midwaycommon.poly;
 
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
@@ -14,8 +14,14 @@ import net.minecraft.world.item.Items;
 /**
  * How plain, unmodded games see this mod. Polymer swaps each of our items for a vanilla stand-in that
  * carries our model, and the server sends the models and textures as a resource pack when a player joins.
+ *
+ * <p>Shared source: the template lives in {@code common/src/main/java} and {@code gradle/mod.gradle} copies it into
+ * each mod under that mod's own package and namespace. Edit the template, not the copy in {@code build/}.
  */
 public final class Poly {
+	/** This mod's namespace; the build fills it in for each mod. */
+	public static final String NAMESPACE = "@MOD_ID@";
+
 	private Poly() {
 	}
 
@@ -37,12 +43,12 @@ public final class Poly {
 
 	/**
 	 * A plain item wearing one of our display models (items/display/&lt;name&gt;.json in the pack), for display entities.
-	 * {@code variant} picks a case of the model's select on custom model data (strings, index 0); {@code rgb}, if not
-	 * negative, tints the parts the model marks for dye.
+	 * {@code variant}, if not null, picks a case of the model's select on custom model data (strings, index 0);
+	 * {@code rgb}, if not negative, tints the parts the model marks for dye (only its low 24 bits count).
 	 */
 	public static ItemStack displayModel(String name, String variant, int rgb) {
 		ItemStack stack = new ItemStack(Items.PAPER);
-		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("heat_treat", "display/" + name));
+		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(NAMESPACE, "display/" + name));
 		if (variant != null) {
 			stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(variant), List.of()));
 		}
