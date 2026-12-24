@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -239,6 +241,32 @@ public class HeatTreatGameTests {
 		h.assertTrue(count(p, is(HTContent.HIGH_CARBON_STEEL_INGOT)) == 5, "high-carbon steel comes back as high-carbon steel");
 		h.assertTrue(count(p, is(HTContent.MEDIUM_CARBON_STEEL_INGOT)) == 2, "medium-carbon steel comes back as medium-carbon steel");
 		h.assertTrue(count(p, is(HTContent.MILD_STEEL_INGOT)) == 0, "nothing turns into mild steel");
+		p.discard();
+		h.succeed();
+	}
+
+	/**
+	 * Heat Treat's game tests run without Ligand Lab, and the test mod tags gold ingots as {@code c:ingots/nickel} to
+	 * stand in for another mod's nickel ingot. It must come back out as itself.
+	 */
+	@GameTest(maxTicks = 40)
+	public void otherModsNickelTipsOutIntact(GameTestHelper h) {
+		h.assertTrue(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ligand_lab", "nickel_ingot")) == Items.AIR,
+				"these tests run without Ligand Lab");
+		floor(h);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COPPER_INGOT), 3);
+		add(h, p, new ItemStack(Items.GOLD_INGOT), 1);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		h.assertTrue(be.contents().get("nickel") == 1, "a c:ingots/nickel item counts as nickel: " + be.contents());
+		tipOut(h, p);
+		h.assertTrue(count(p, is(Items.GOLD_INGOT)) == 1, "the tagged nickel ingot comes back intact");
+		h.assertTrue(count(p, is(Items.COPPER_INGOT)) == 3, "the copper comes back");
+		// a crucible saved by an older version stored only the metal's name: hand back the first tagged ingot
+		be.testAdd("nickel", 1);
+		tipOut(h, p);
+		h.assertTrue(count(p, is(Items.GOLD_INGOT)) == 2, "an old crucible's nickel comes back as the first c:ingots/nickel item");
 		p.discard();
 		h.succeed();
 	}

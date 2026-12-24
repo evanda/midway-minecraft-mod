@@ -133,8 +133,28 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 			case "iron" -> Items.IRON_INGOT;
 			case "coal" -> Items.COAL;
 			case "steel" -> HTContent.MILD_STEEL_INGOT;
-			default -> BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ligand_lab", key + "_ingot"));
+			default -> {
+				Item lab = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ligand_lab", key + "_ingot"));
+				// without Ligand Lab, hand back another mod's ingot of that metal rather than nothing
+				yield lab != Items.AIR ? lab : firstTagged(key);
+			}
 		};
+	}
+
+	/** The first item in the {@code c:ingots/<metal>} tag for nickel, chromium or cobalt, or air. */
+	static Item firstTagged(String metal) {
+		TagKey<Item> tag = switch (metal) {
+			case "nickel" -> NICKEL;
+			case "chromium" -> CHROMIUM;
+			case "cobalt" -> COBALT;
+			default -> null;
+		};
+		if (tag != null) {
+			for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+				return holder.value();
+			}
+		}
+		return Items.AIR;
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, AlloyCrucibleBlockEntity be) {

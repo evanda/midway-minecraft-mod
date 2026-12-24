@@ -169,7 +169,7 @@ chapter("heat_treat", "alloys", "Alloys and Heat Treating", 50, "heat_treat:stee
      "text": "Tin and zinc ores turn up in stone and deepslate. Smelt the raw metal into ingots.",
      "items": ["heat_treat:tin_ore", "heat_treat:zinc_ore", "heat_treat:tin_ingot", "heat_treat:zinc_ingot"]},
     {"heading": "The Alloy Crucible", "recipe": "heat_treat:alloy_crucible",
-     "text": "Put fire under it and add metals in the right ratio (sneak to add a stack), let them melt, then use it with an empty hand to pour.\nBronze 3 copper : 1 tin. Brass 2 copper : 1 zinc. Cupronickel 3 copper : 1 nickel. Cobalt-chrome 2 cobalt : 1 chromium. Stainless 7 steel : 2 chromium : 1 nickel.",
+     "text": "Put fire under it and add metals in the right ratio (sneak to add a stack), let them melt, then use it with an empty hand to pour. Sneak-use it with an empty hand to tip the metals back out.\nBronze 3 copper : 1 tin. Brass 2 copper : 1 zinc. Cupronickel 3 copper : 1 nickel. Cobalt-chrome 2 cobalt : 1 chromium. Stainless 7 steel : 2 chromium : 1 nickel. Nickel, chromium and cobalt come from Ligand Lab.",
      "items": ["heat_treat:alloy_crucible", "heat_treat:bronze_ingot", "heat_treat:brass_ingot", "heat_treat:stainless_steel_ingot"]},
     {"heading": "Steel",
      "text": "8 iron with 1 coal makes mild steel, with 2 coal medium-carbon steel, with 3 coal high-carbon steel. More carbon hardens more, but is more brittle. Your tool's carbon comes from the ingots you craft it from.",
