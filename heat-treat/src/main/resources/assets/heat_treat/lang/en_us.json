@@ -130,7 +130,7 @@
   "tag.item.heat_treat.stainless_tool_materials": "Stainless Tool Materials",
   "tag.item.heat_treat.cobalt_chrome_tool_materials": "Cobalt-Chrome Tool Materials",
   "advancements.heat_treat.root.title": "Heat Treat",
-  "advancements.heat_treat.root.description": "Make bronze in an Alloy Crucible: 3 copper to 1 tin",
+  "advancements.heat_treat.root.description": "Pour your first alloy from an Alloy Crucible: bronze, brass or steel",
   "advancements.heat_treat.make_steel.title": "Man of Steel",
   "advancements.heat_treat.make_steel.description": "Melt 8 iron with coal to make steel",
   "advancements.heat_treat.quench.title": "Hiss",

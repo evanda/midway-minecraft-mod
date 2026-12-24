@@ -20,7 +20,8 @@ public class SaltItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		Chemistry.Metal m = Chemistry.get().metals.get(metal);
+		Chemistry chem = Chemistry.get();
+		Chemistry.Metal m = chem.metals.get(chem.metalKey(metal));
 		builder.accept(Component.translatable("ligand_lab.tooltip.salt", m.name, "d" + m.d).withStyle(ChatFormatting.GRAY));
 	}
 }

@@ -135,6 +135,17 @@ class ChemistryTest {
 	}
 
 	@Test
+	void unknownNamesFallBackToDefaults() {
+		assertEquals(Chemistry.DEFAULT_METAL, chem.metalKey("unobtainium"));
+		assertEquals(Chemistry.DEFAULT_METAL, chem.metalKey(null));
+		assertEquals(Chemistry.DEFAULT_LIGAND, chem.ligandKey("custard"));
+		assertEquals("ni_ii", chem.metalKey("ni_ii"));
+		assertEquals(ComplexColor.of(chem, "cu_ii", "water"), ComplexColor.of(chem, "unobtainium", "custard"));
+		assertEquals(Formula.of(chem, "cu_ii", "water"), Formula.of(chem, "unobtainium", "custard"));
+		assertEquals(CrystalField.of(chem, "cu_ii", "phen"), CrystalField.of(chem, "unobtainium", "phen"));
+	}
+
+	@Test
 	void ironIiiAmmoniaFails() {
 		assertTrue(chem.fails.containsKey(Chemistry.key("fe_iii", "ammonia")));
 	}

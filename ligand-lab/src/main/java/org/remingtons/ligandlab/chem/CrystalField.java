@@ -28,6 +28,8 @@ public final class CrystalField {
 	}
 
 	public static Result of(Chemistry chem, String metal, String ligand) {
+		metal = chem.metalKey(metal);
+		ligand = chem.ligandKey(ligand);
 		Chemistry.Metal m = chem.metals.get(metal);
 		Chemistry.Ligand l = chem.ligands.get(ligand);
 		boolean tet = ligand.equals("chloride") && chem.tetrahedral_chlorides.contains(metal);

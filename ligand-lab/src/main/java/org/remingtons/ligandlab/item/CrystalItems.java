@@ -33,12 +33,14 @@ public final class CrystalItems {
 		return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 	}
 
+	/** The crystal's metal; an unknown name (from /give or an edited chemistry.json) reads as the default. */
 	public static String metal(ItemStack s) {
-		return data(s).getStringOr("metal", "cu_ii");
+		return Chemistry.get().metalKey(data(s).getStringOr("metal", Chemistry.DEFAULT_METAL));
 	}
 
+	/** The crystal's ligand; an unknown name reads as the default. */
 	public static String ligand(ItemStack s) {
-		return data(s).getStringOr("ligand", "water");
+		return Chemistry.get().ligandKey(data(s).getStringOr("ligand", Chemistry.DEFAULT_LIGAND));
 	}
 
 	public static int stage(ItemStack s) {
@@ -52,8 +54,8 @@ public final class CrystalItems {
 
 	public static Component describe(String metal, String ligand) {
 		CrystalField.Result r = CrystalField.of(Chemistry.get(), metal, ligand);
-		String geometry = r.geometry() == CrystalField.Geometry.TETRAHEDRAL ? "tetrahedral" : "octahedral";
-		String spin = r.lowSpin() ? "low spin" : "high spin";
+		Component geometry = Component.translatable("ligand_lab.geometry." + (r.geometry() == CrystalField.Geometry.TETRAHEDRAL ? "tetrahedral" : "octahedral"));
+		Component spin = Component.translatable(r.lowSpin() ? "ligand_lab.spin.low" : "ligand_lab.spin.high");
 		return Component.translatable("ligand_lab.tooltip.crystal", geometry, spin, r.unpaired(), Math.round(r.splitting()));
 	}
 

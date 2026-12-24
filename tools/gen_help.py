@@ -253,8 +253,11 @@ L2.update(adv(G, "place_iron_detector", "grow_crystal", "minecraft:raw_iron", "I
 
 H = "heat_treat"
 L3 = {}
-L3.update(adv(H, "root", None, "heat_treat:bronze_ingot", "Heat Treat", "Make bronze in an Alloy Crucible: 3 copper to 1 tin",
-              has("heat_treat:bronze_ingot"), background="minecraft:gui/advancements/backgrounds/nether", toast=False))
+L3.update(adv(H, "root", None, "heat_treat:bronze_ingot", "Heat Treat", "Pour your first alloy from an Alloy Crucible: bronze, brass or steel",
+              has("heat_treat:bronze_ingot", "heat_treat:brass_ingot", "heat_treat:cupronickel_ingot", "heat_treat:mild_steel_ingot",
+                  "heat_treat:medium_carbon_steel_ingot", "heat_treat:high_carbon_steel_ingot", "heat_treat:stainless_steel_ingot",
+                  "heat_treat:cobalt_chrome_ingot"),
+              background="minecraft:gui/advancements/backgrounds/nether", toast=False))
 L3.update(adv(H, "make_steel", "root", "heat_treat:medium_carbon_steel_ingot", "Man of Steel", "Melt 8 iron with coal to make steel",
               has("heat_treat:mild_steel_ingot", "heat_treat:medium_carbon_steel_ingot", "heat_treat:high_carbon_steel_ingot")))
 L3.update(adv(H, "quench", "make_steel", "minecraft:water_bucket", "Hiss", "Quench a cherry-red steel tool in water or oil", event(H, "quench")))

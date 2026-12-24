@@ -20,7 +20,8 @@ public class LigandItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		Chemistry.Ligand l = Chemistry.get().ligands.get(ligand);
+		Chemistry chem = Chemistry.get();
+		Chemistry.Ligand l = chem.ligands.get(chem.ligandKey(ligand));
 		builder.accept(Component.translatable("ligand_lab.tooltip.ligand", l.formula, String.format("%.2f", l.f)).withStyle(ChatFormatting.GRAY));
 	}
 }

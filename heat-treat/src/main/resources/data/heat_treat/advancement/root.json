@@ -5,7 +5,16 @@
       "conditions": {
         "items": [
           {
-            "items": "heat_treat:bronze_ingot"
+            "items": [
+              "heat_treat:bronze_ingot",
+              "heat_treat:brass_ingot",
+              "heat_treat:cupronickel_ingot",
+              "heat_treat:mild_steel_ingot",
+              "heat_treat:medium_carbon_steel_ingot",
+              "heat_treat:high_carbon_steel_ingot",
+              "heat_treat:stainless_steel_ingot",
+              "heat_treat:cobalt_chrome_ingot"
+            ]
           }
         ]
       }

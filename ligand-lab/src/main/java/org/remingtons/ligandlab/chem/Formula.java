@@ -10,6 +10,8 @@ public final class Formula {
 
 	/** The ligand count comes from the geometry: [CoCl4]2- is tetrahedral, [CrCl6]3- octahedral, [Cr(ox)3]3- has three bidentate oxalates. */
 	public static String of(Chemistry chem, String metal, String ligand) {
+		metal = chem.metalKey(metal);
+		ligand = chem.ligandKey(ligand);
 		Chemistry.Metal m = chem.metals.get(metal);
 		Chemistry.Ligand l = chem.ligands.get(ligand);
 		int count = CrystalField.ligandCount(CrystalField.of(chem, metal, ligand).geometry(), l);

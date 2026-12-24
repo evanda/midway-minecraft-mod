@@ -84,10 +84,37 @@ public class CrystalBlockEntity extends BlockEntity {
 		return false;
 	}
 
+	/**
+	 * Iron ore within {@code r} blocks (a cube). Checks which chunks are loaded once, then scans outward in shells and
+	 * stops at the first ore, so ore close by is found after a handful of blocks.
+	 */
 	static boolean ironOreNear(Level level, BlockPos pos, int r) {
-		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
-			if (level.isLoaded(p) && level.getBlockState(p).is(BlockTags.IRON_ORES)) {
-				return true;
+		int cx0 = (pos.getX() - r) >> 4, cz0 = (pos.getZ() - r) >> 4;
+		int cx1 = (pos.getX() + r) >> 4, cz1 = (pos.getZ() + r) >> 4;
+		boolean[][] loaded = new boolean[cx1 - cx0 + 1][cz1 - cz0 + 1];
+		boolean any = false;
+		for (int cx = cx0; cx <= cx1; cx++) {
+			for (int cz = cz0; cz <= cz1; cz++) {
+				loaded[cx - cx0][cz - cz0] = level.hasChunk(cx, cz);
+				any |= loaded[cx - cx0][cz - cz0];
+			}
+		}
+		if (!any) {
+			return false;
+		}
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int d = 1; d <= r; d++) {
+			for (int dx = -d; dx <= d; dx++) {
+				for (int dy = -d; dy <= d; dy++) {
+					// on the shell's x or y faces every z counts; inside them only the two z faces do
+					int step = Math.abs(dx) == d || Math.abs(dy) == d ? 1 : 2 * d;
+					for (int dz = -d; dz <= d; dz += step) {
+						p.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+						if (loaded[(p.getX() >> 4) - cx0][(p.getZ() >> 4) - cz0] && level.getBlockState(p).is(BlockTags.IRON_ORES)) {
+							return true;
+						}
+					}
+				}
 			}
 		}
 		return false;

@@ -35,7 +35,9 @@ import org.remingtons.ligandlab.item.SaltItem;
 
 public class CrystallizerBlockEntity extends BlockEntity {
 	/** Ticks of cooling per growth stage. 6000 (5 minutes) puts a flawless crystal about one Minecraft day away. */
-	public static int ticksPerStage = 6000;
+	/** Five minutes of cooling per growth stage. */
+	public static final int TICKS_PER_STAGE = 6000;
+	private static int ticksPerStage = TICKS_PER_STAGE;
 
 	private boolean solvent;
 	private String metal = "";
@@ -305,6 +307,11 @@ public class CrystallizerBlockEntity extends BlockEntity {
 	/** For tests: skip straight to cooling. */
 	public void testSetDissolved() {
 		dissolved = CrystalGrowth.DISSOLVE_TICKS;
+	}
+
+	/** For game tests only: speed up growth, and put it back with {@link #TICKS_PER_STAGE}. */
+	public static void testTicksPerStage(int ticks) {
+		ticksPerStage = Math.max(1, ticks);
 	}
 
 	@Override
