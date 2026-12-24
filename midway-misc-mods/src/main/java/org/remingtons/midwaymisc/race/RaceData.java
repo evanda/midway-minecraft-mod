@@ -51,8 +51,20 @@ public final class RaceData {
 		public List<Gate> gates = new ArrayList<>();
 		public int laps = 1;
 		public Vehicles vehicles = Vehicles.BOTH;
+		/**
+		 * UUID of the player who placed the controller. Courses saved before owners were kept have none: only operators
+		 * may change those.
+		 */
+		public String owner;
+		/** The owner's name when they placed it, for messages. */
+		public String ownerName;
 		/** Leaderboard boards showing this course (facing unused). */
 		public List<Gate> boards = new ArrayList<>();
+
+		/** True if the player with this UUID placed the course's controller. */
+		public boolean ownedBy(String uuid) {
+			return owner != null && owner.equals(uuid);
+		}
 	}
 
 	public static final class Time {

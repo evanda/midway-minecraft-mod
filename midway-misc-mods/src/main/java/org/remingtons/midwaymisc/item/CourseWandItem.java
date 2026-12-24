@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -20,7 +21,8 @@ import org.remingtons.midwaymisc.race.RaceManager;
 
 /**
  * Links a course: click a Race Controller (this clears its old gates), then the Start/Finish Gate, then each
- * Checkpoint Gate in order. Click a Leaderboard Board to make it show the selected course.
+ * Checkpoint Gate in order. Only the player who placed the controller, or an operator, may link or wipe its gates.
+ * Click a Leaderboard Board to make it show the selected course.
  */
 public class CourseWandItem extends Item {
 	public CourseWandItem(Properties properties) {
@@ -44,6 +46,9 @@ public class CourseWandItem extends Item {
 			if (course.isEmpty()) {
 				return say(player, Component.translatable("midway_misc.race.no_course"));
 			}
+			if (!mayChange(player, course.get())) {
+				return say(player, RaceManager.notOwner(course.get()));
+			}
 			course.get().gates.clear();
 			data.save();
 			CompoundTag tag = new CompoundTag();
@@ -58,6 +63,9 @@ public class CourseWandItem extends Item {
 			return say(player, Component.translatable("midway_misc.race.wand_pick_controller"));
 		}
 		if (state.getBlock() instanceof GateBlock gate) {
+			if (!mayChange(player, c)) {
+				return say(player, RaceManager.notOwner(c));
+			}
 			if (c.gates.isEmpty() && !gate.startFinish) {
 				return say(player, Component.translatable("midway_misc.race.wand_start_first"));
 			}
@@ -79,6 +87,10 @@ public class CourseWandItem extends Item {
 			return say(player, Component.translatable("midway_misc.race.wand_board", c.name));
 		}
 		return InteractionResult.PASS;
+	}
+
+	private static boolean mayChange(Player player, RaceData.Course c) {
+		return player instanceof ServerPlayer sp && RaceManager.mayChange(c, sp);
 	}
 
 	private static InteractionResult say(Player player, Component message) {

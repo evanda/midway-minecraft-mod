@@ -67,6 +67,8 @@
   "midway_misc.race.removed": "Removed %s times for %s on %s.",
   "midway_misc.board.empty": "Link with a Course Wand",
   "midway_misc.race.placed": "Built course %s here, with its gates linked and a leaderboard.",
+  "midway_misc.race.not_owner": "Only the course owner, %s, or an operator can change this course.",
+  "midway_misc.race.not_owner_ops": "Only an operator can change this course.",
   "advancements.midway_misc.root.title": "Midway Misc",
   "advancements.midway_misc.root.description": "Read the guide: right-click it any time",
   "advancements.midway_misc.ride_roadster.title": "Top Down",
