@@ -27,8 +27,10 @@ public final class Chemistry {
 		public String formula;
 		/** Jorgensen f (field strength) */
 		public double f;
-		/** ligands per metal in the complex */
-		public int count;
+		/** charge of one ligand (chloride -1, oxalate -2, neutral 0) */
+		public int charge;
+		/** bonds one ligand makes to the metal: 1 for chloride, water and ammonia; 2 for oxalate, en and phen */
+		public int denticity = 1;
 	}
 
 	public Map<String, Metal> metals;
