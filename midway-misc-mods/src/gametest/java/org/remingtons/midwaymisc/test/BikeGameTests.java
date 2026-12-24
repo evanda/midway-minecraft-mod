@@ -93,6 +93,21 @@ public class BikeGameTests {
 		});
 	}
 
+	@SuppressWarnings("removal")
+	@GameTest(maxTicks = 40, structure = "midway_misc_test:track_area", padding = 8, skyAccess = true)
+	public void dyeingAPlacedBikeEarnsFreshPaint(GameTestHelper h) {
+		DirtBikeEntity bike = bike(h);
+		net.minecraft.server.level.ServerPlayer p = h.makeMockServerPlayerInLevel();
+		var paint = h.getLevel().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("midway_misc", "paint_bike"));
+		h.assertTrue(paint != null, "the paint_bike advancement loaded");
+		h.assertFalse(p.getAdvancements().getOrStartProgress(paint).isDone(), "not earned yet");
+		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.pick(DyeColor.LIME), 1));
+		bike.interact(p, InteractionHand.MAIN_HAND, bike.position());
+		h.assertTrue(p.getAdvancements().getOrStartProgress(paint).isDone(), "dyeing a placed bike earns Fresh Paint");
+		h.getLevel().getServer().getPlayerList().remove(p);
+		h.succeed();
+	}
+
 	@GameTest(maxTicks = 20, structure = "midway_misc_test:track_area", padding = 8, skyAccess = true)
 	public void recipesAreLoaded(GameTestHelper h) {
 		var recipes = h.getLevel().getServer().getRecipeManager();

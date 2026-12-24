@@ -14,7 +14,7 @@
     },
     {
       "heading": "Your color",
-      "text": "Craft the bike with any dye to paint it. Craft again with another dye to repaint it. Each bike keeps its own color.",
+      "text": "Craft the bike with any dye to paint it, or use a dye on a parked bike. Paint it again with another dye to change it. Each bike keeps its own color.",
       "items": [
         "minecraft:red_dye",
         "minecraft:blue_dye",

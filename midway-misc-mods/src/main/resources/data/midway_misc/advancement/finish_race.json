@@ -27,5 +27,5 @@
       "finish_race"
     ]
   ],
-  "parent": "midway_misc:craft_bike"
+  "parent": "midway_misc:root"
 }
