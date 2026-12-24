@@ -353,4 +353,14 @@ public class LabGameTests {
 		h.assertTrue(CrystalItems.describe("unobtainium", "custard") != null, "and a tooltip line");
 		h.succeed();
 	}
+
+	/** chemistry.json loads through the server's data packs (the jar's copy, unless a pack overrides it). */
+	@GameTest(maxTicks = 20)
+	public void chemistryLoadsFromDataPacks(GameTestHelper h) {
+		Chemistry loaded = org.remingtons.ligandlab.LLData.load(h.getLevel().getServer().getResourceManager());
+		h.assertTrue(loaded != null, "chemistry.json found in the data packs");
+		h.assertTrue(loaded.metals.keySet().equals(Chemistry.get().metals.keySet()) && loaded.colors.equals(Chemistry.get().colors),
+				"the loaded table is the one in use");
+		h.succeed();
+	}
 }

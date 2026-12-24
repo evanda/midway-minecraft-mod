@@ -366,6 +366,17 @@ public class HeatTreatGameTests {
 		h.succeed();
 	}
 
+	/** steel.json and alloys.json load through the server's data packs (the jar's copy, unless a pack overrides them). */
+	@GameTest(maxTicks = 20)
+	public void dataFilesLoadFromDataPacks(GameTestHelper h) {
+		org.remingtons.heattreat.HTData.Loaded loaded = org.remingtons.heattreat.HTData.load(h.getLevel().getServer().getResourceManager());
+		h.assertTrue(loaded.steel() != null, "steel.json found in the data packs");
+		h.assertTrue(loaded.alloys() != null && !loaded.alloys().isEmpty(), "alloys.json found in the data packs");
+		h.assertTrue(loaded.steel().temperMax == SteelData.get().temperMax && loaded.steel().temperHeatTicks == SteelData.get().temperHeatTicks,
+				"the loaded numbers are the ones in use");
+		h.succeed();
+	}
+
 	/** Let the fire go out with a hot tool inside: annealed. */
 	@GameTest(maxTicks = 400)
 	public void forgeAnneals(GameTestHelper h) {

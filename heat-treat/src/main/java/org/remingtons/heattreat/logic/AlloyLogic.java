@@ -27,15 +27,26 @@ public final class AlloyLogic {
 	private AlloyLogic() {
 	}
 
+	/** The alloys in use: a data pack's alloys.json once the server has loaded it, otherwise the jar's copy. */
 	public static synchronized List<Alloy> get() {
 		if (alloys == null) {
-			try (InputStream in = AlloyLogic.class.getResourceAsStream("/data/heat_treat/heat_treat/alloys.json")) {
-				alloys = parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
-			} catch (Exception e) {
-				throw new IllegalStateException("Couldn't read heat_treat alloys.json", e);
-			}
+			alloys = fromJar();
 		}
 		return alloys;
+	}
+
+	/** Puts loaded alloys in use (from a data pack reload); null goes back to the jar's copy. */
+	public static synchronized void use(List<Alloy> list) {
+		alloys = list != null ? List.copyOf(list) : fromJar();
+	}
+
+	/** The alloys.json shipped in the jar. */
+	public static List<Alloy> fromJar() {
+		try (InputStream in = AlloyLogic.class.getResourceAsStream("/data/heat_treat/heat_treat/alloys.json")) {
+			return parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+		} catch (Exception e) {
+			throw new IllegalStateException("Couldn't read heat_treat alloys.json", e);
+		}
 	}
 
 	public static List<Alloy> parse(JsonObject root) {

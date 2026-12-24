@@ -15,6 +15,7 @@ public final class HeatTreat implements ModInitializer {
 		SteelData.get();
 		AlloyLogic.get();
 		HTContent.init();
+		HTData.register();
 		org.remingtons.heattreat.poly.Poly.initPack(HTContent.MOD_ID);
 		org.remingtons.heattreat.help.EventTrigger.init();
 		Quenching.register();

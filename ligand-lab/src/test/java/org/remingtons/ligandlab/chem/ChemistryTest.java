@@ -146,6 +146,31 @@ class ChemistryTest {
 	}
 
 	@Test
+	void parseFillsMissingSectionsAndRejectsAnEmptyTable() {
+		Chemistry c = Chemistry.parse(new java.io.StringReader(
+				"{\"metals\": {\"cu_ii\": {\"symbol\": \"Cu\", \"charge\": 2, \"d\": 9, \"g\": 12500}},"
+						+ " \"ligands\": {\"water\": {\"formula\": \"H2O\", \"f\": 1.0}}}"));
+		assertTrue(c.colors.isEmpty() && c.fails.isEmpty() && c.tetrahedral_chlorides.isEmpty());
+		assertEquals(1, c.ligands.get("water").denticity, "denticity defaults to 1");
+		assertEquals("[Cu(H\u2082O)\u2086]\u00b2\u207a", Formula.of(c, "cu_ii", "water"));
+		org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> Chemistry.parse(new java.io.StringReader("{}")));
+	}
+
+	@Test
+	void aLoadedTableIsUsedUntilReset() {
+		Chemistry tuned = Chemistry.fromJar();
+		tuned.colors = new HashMap<>(tuned.colors);
+		tuned.colors.put("cu_ii+water", "123456");
+		try {
+			Chemistry.use(tuned);
+			assertEquals(0x123456, ComplexColor.of(Chemistry.get(), "cu_ii", "water"));
+		} finally {
+			Chemistry.use(null);
+		}
+		assertEquals(0x7EC8E3, ComplexColor.of(Chemistry.get(), "cu_ii", "water"));
+	}
+
+	@Test
 	void ironIiiAmmoniaFails() {
 		assertTrue(chem.fails.containsKey(Chemistry.key("fe_iii", "ammonia")));
 	}

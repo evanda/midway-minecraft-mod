@@ -20,6 +20,7 @@ public final class LigandLab implements ModInitializer {
 	public void onInitialize() {
 		Chemistry.get();
 		LLContent.init();
+		LLData.register();
 		org.remingtons.ligandlab.poly.Poly.initPack(MOD_ID);
 		org.remingtons.ligandlab.help.EventTrigger.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

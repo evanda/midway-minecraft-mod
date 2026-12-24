@@ -89,6 +89,24 @@ class HeatTreatModelTest {
 	}
 
 	@Test
+	void loadedDataReplacesTheJarCopyUntilReset() {
+		SteelData tuned = SteelData.fromJar();
+		tuned.temperMax = 555;
+		var oneAlloy = java.util.List.of(new AlloyLogic.Alloy("bronze", Map.of("copper", 1, "tin", 1), "heat_treat:bronze_ingot", 2));
+		try {
+			SteelData.use(tuned);
+			AlloyLogic.use(oneAlloy);
+			assertEquals(555, SteelData.get().temperMax);
+			assertEquals(1, AlloyLogic.get().size());
+		} finally {
+			SteelData.use(null);
+			AlloyLogic.use(null);
+		}
+		assertEquals(SteelData.fromJar().temperMax, SteelData.get().temperMax);
+		assertEquals(AlloyLogic.fromJar().size(), AlloyLogic.get().size());
+	}
+
+	@Test
 	void effectsStayInTheirRanges() {
 		assertEquals(0.7, HeatTreatModel.speedMultiplier(0), 1e-9);
 		assertEquals(1.3, HeatTreatModel.speedMultiplier(100), 1e-9);
