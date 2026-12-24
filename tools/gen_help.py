@@ -103,11 +103,11 @@ diagram("heat_treat", "temper_colors", 252, 36, tempers)
 # ---------- guide chapters ----------
 
 
-def chapter(ns, file, title, order, icon, pages):
-    write(assets(ns) / f"guide/{file}.json", {"title": title, "order": order, "icon": icon, "pages": pages})
+def chapter(ns, file, title, order, pages):
+    write(assets(ns) / f"guide/{file}.json", {"title": title, "order": order, "pages": pages})
 
 
-chapter("midway_misc", "roadster", "Roadster", 10, "minecraft:minecart", [
+chapter("midway_misc", "roadster", "Roadster", 10, [
     {"heading": "Your minecart is a roadster",
      "text": "Every minecart is now a little black two-seat roadster. Place it on rails like a normal minecart and push off or use powered rails. It runs about three times faster on straight track and slows a little in curves.",
      "items": ["minecraft:minecart", "minecraft:rail", "minecraft:powered_rail"]},
@@ -118,7 +118,7 @@ chapter("midway_misc", "roadster", "Roadster", 10, "minecraft:minecart", [
     {"heading": "Headlights",
      "text": "When two roadsters pass each other, or one drives past a parked one, both pop up their headlights and flash them, the way real drivers of these little cars wave at each other. Press Space while driving to flash yours any time.\nServer operators can change the speed, gap jumping, seats and headlights with /midwaymisc. /midwaymisc kit hands an operator a test kit, and /midwaymisc track builds a test loop."},
 ])
-chapter("midway_misc", "dirt_bike", "Dirt Bike", 20, "midway_misc:dirt_bike", [
+chapter("midway_misc", "dirt_bike", "Dirt Bike", 20, [
     {"heading": "Making a bike",
      "text": "Craft a dirt bike on a crafting table from three iron ingots, a furnace for the engine and two black wool for the tires, placed as the crafting grid shows. It needs no fuel.",
      "recipe": "midway_misc:dirt_bike"},
@@ -128,7 +128,7 @@ chapter("midway_misc", "dirt_bike", "Dirt Bike", 20, "midway_misc:dirt_bike", [
      "text": "Craft the bike with any dye to paint it, or use a dye on a parked bike. Paint it again with another dye to change it. Each bike keeps its own color.",
      "items": ["minecraft:red_dye", "minecraft:blue_dye", "minecraft:lime_dye", "minecraft:yellow_dye", "midway_misc:dirt_bike"]},
 ])
-chapter("midway_misc", "races", "Races", 30, "midway_misc:race_controller", [
+chapter("midway_misc", "races", "Races", 30, [
     {"heading": "Building a course",
      "text": "Place a Race Controller, a Start/Finish Gate and as many Checkpoint Gates as you like. Then use a Course Wand: click the controller, then the start gate, then each checkpoint in order. The course is yours: only you and server operators can relink or change it. Breaking the controller removes the course and its best times.",
      "items": ["midway_misc:race_controller", "midway_misc:start_finish_gate", "midway_misc:checkpoint_gate", "midway_misc:course_wand"]},
@@ -148,20 +148,20 @@ chapter("midway_misc", "races", "Races", 30, "midway_misc:race_controller", [
     {"heading": "Ready-made courses",
      "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over an old course replaces it, times and all."},
 ])
-chapter("midway_misc", "evanda", "Evanda", 35, "minecraft:book", [
+chapter("midway_misc", "evanda", "Evanda", 35, [
     {"heading": "Meet Evanda",
      "text": "Evanda wears a red shirt and jeans and carries a purple book. Right-click him and he'll share a proverb, a line of Tennyson or Poe, or an insult from Shakespeare. Once a day he hands you something to eat."},
     {"heading": "Don't hit Evanda",
      "text": "He can't be hurt. Hit him anyway and he's not mad, just disappointed: up you go, and when you land, a flock of chickens pecks you for a few seconds before it disappears. An operator can place him with /midwaymisc evanda."},
 ])
-chapter("ligand_lab", "crystals", "Crystals", 40, "ligand_lab:crystal_cluster", [
+chapter("ligand_lab", "crystals", "Crystals", 40, [
     {"heading": "Growing crystals",
      "text": "Metals plus ligands make colored crystals, like real chemistry. Mine nickel, cobalt and chromium deep down in deepslate, and use copper and iron too.",
      "items": ["ligand_lab:deepslate_nickel_ore", "ligand_lab:deepslate_cobalt_ore", "ligand_lab:deepslate_chromium_ore"]},
     {"heading": "Salts at the Lab Bench", "recipe": "ligand_lab:lab_bench",
      "text": "Use a Lab Bench while holding an ingot to get two metal salts. A cobalt(II) or iron(II) salt plus one redstone makes the (III) salt.",
      "items": ["ligand_lab:lab_bench", "ligand_lab:copper_ii_salt", "ligand_lab:nickel_ii_salt", "ligand_lab:cobalt_ii_salt", "ligand_lab:iron_iii_salt"]},
-    {"heading": "Ligands, weak to strong", "image": "ligand_lab:textures/guide/spectrochemical.png", "image_width": 252, "image_height": 40,
+    {"heading": "Ligands, weak to strong", "image": "ligand_lab:textures/guide/spectrochemical.png",
      "text": "Chloride (sea salt, from smelting a water bottle), oxalate (sugar and redstone), water, ammonia (bone meal, bottle, coal), en (ammonia and dried kelp) and phen (ammonia, glow ink sac, coal)."},
     {"heading": "The Crystallizer", "recipe": "ligand_lab:crystallizer",
      "text": "Fill it with water, add a salt and a ligand, and put a campfire under it. When it's dissolved, take the fire away and let it cool. Wool on three sides cools it slowly, the only way to grow a flawless crystal. Use it with an empty hand to check; sneak-use to harvest early.",
@@ -172,7 +172,7 @@ chapter("ligand_lab", "crystals", "Crystals", 40, "ligand_lab:crystal_cluster", 
     {"heading": "Why the colors?",
      "text": "Ligands push on the metal's outer electrons and split them into two energy levels. Stronger ligands split them more. The crystal soaks up light of that energy and you see the color left over. Unpaired electrons make it magnetic, so a charm's pull depends on how many it has."},
 ])
-chapter("heat_treat", "alloys", "Alloys and Heat Treating", 50, "heat_treat:steel_pickaxe", [
+chapter("heat_treat", "alloys", "Alloys and Heat Treating", 50, [
     {"heading": "New ores",
      "text": "Tin and zinc ores turn up in stone and deepslate. Smelt the raw metal into ingots.",
      "items": ["heat_treat:tin_ore", "heat_treat:zinc_ore", "heat_treat:tin_ingot", "heat_treat:zinc_ingot"]},
@@ -188,7 +188,7 @@ chapter("heat_treat", "alloys", "Alloys and Heat Treating", 50, "heat_treat:stee
     {"heading": "Quenching",
      "text": "Dunk a cherry-red or hotter tool in a cauldron of water or quench oil. It becomes very hard but brittle. Water is harsher: high-carbon steel can crack. Pour quench oil (a bottle and four seeds) into an empty cauldron.",
      "items": ["minecraft:water_bucket", "heat_treat:quench_oil", "minecraft:cauldron"]},
-    {"heading": "Tempering", "image": "heat_treat:textures/guide/temper_colors.png", "image_width": 252, "image_height": 36,
+    {"heading": "Tempering", "image": "heat_treat:textures/guide/temper_colors.png",
      "text": "Put a quenched tool back in a lit forge. Hardened steel warms slowly, and the forge reads out its colour: straw, then bronze, purple and blue, each a bit softer and much tougher. Take it out when it shows the one you want. Past 600°C it's over-tempered and cools soft."},
     {"heading": "Annealing and effects",
      "text": "Leave a hot tool in the forge and let the fire go out: it anneals, soft and very tough. Hardness speeds up mining and adds damage. Toughness adds durability. A hard tool that was never tempered can chip on stone."},

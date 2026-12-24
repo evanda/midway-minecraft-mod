@@ -1,7 +1,6 @@
 {
   "title": "Dirt Bike",
   "order": 20,
-  "icon": "midway_misc:dirt_bike",
   "pages": [
     {
       "heading": "Making a bike",

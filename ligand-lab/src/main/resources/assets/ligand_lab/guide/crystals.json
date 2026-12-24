@@ -1,7 +1,6 @@
 {
   "title": "Crystals",
   "order": 40,
-  "icon": "ligand_lab:crystal_cluster",
   "pages": [
     {
       "heading": "Growing crystals",
@@ -27,8 +26,6 @@
     {
       "heading": "Ligands, weak to strong",
       "image": "ligand_lab:textures/guide/spectrochemical.png",
-      "image_width": 252,
-      "image_height": 40,
       "text": "Chloride (sea salt, from smelting a water bottle), oxalate (sugar and redstone), water, ammonia (bone meal, bottle, coal), en (ammonia and dried kelp) and phen (ammonia, glow ink sac, coal)."
     },
     {

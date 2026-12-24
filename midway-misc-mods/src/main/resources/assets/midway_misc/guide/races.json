@@ -1,7 +1,6 @@
 {
   "title": "Races",
   "order": 30,
-  "icon": "midway_misc:race_controller",
   "pages": [
     {
       "heading": "Building a course",
