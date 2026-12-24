@@ -275,11 +275,7 @@ write(A, "blockstates/forge.json", {"variants": {f"facing={f},lit={str(l).lower(
                                                  for f, r in ROT.items() for l in (False, True)}})
 write(A, "items/forge.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/forge"}})
 
-for lvl, tmpl in ((1, "template_cauldron_level1"), (2, "template_cauldron_level2"), (3, "template_cauldron_full")):
-    write(A, f"models/block/oil_cauldron_level{lvl}.json", {"parent": f"minecraft:block/{tmpl}", "textures": {
-        "bottom": "minecraft:block/cauldron_bottom", "content": f"{NS}:block/oil_still", "inside": "minecraft:block/cauldron_inner",
-        "particle": "minecraft:block/cauldron_side", "side": "minecraft:block/cauldron_side", "top": "minecraft:block/cauldron_top"}})
-write(A, "blockstates/oil_cauldron.json", {"variants": {f"level={l}": {"model": f"{NS}:block/oil_cauldron_level{l}"} for l in (1, 2, 3)}})
+# the oil cauldron is a vanilla cauldron for players; its oil is the hand-made models/display/oil_surface_* (no block model)
 
 FLAT = ["raw_tin", "raw_zinc", "steel_scrap", "quench_oil"] + [f"{n}_ingot" for n in ("tin", "zinc", "bronze", "brass", "cupronickel", "mild_steel",
                                                                                       "medium_carbon_steel", "high_carbon_steel", "stainless_steel", "cobalt_chrome")]

@@ -2,11 +2,8 @@ package org.remingtons.ligandlab.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -270,7 +267,6 @@ public class CrystallizerBlockEntity extends BlockEntity {
 	private void changed() {
 		setChanged();
 		if (level != null) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
 			updateFill(level, worldPosition, getBlockState());
 		}
 	}
@@ -338,15 +334,5 @@ public class CrystallizerBlockEntity extends BlockEntity {
 		cooling = input.getBooleanOr("Cooling", false);
 		slowCooling = input.getBooleanOr("Slow", false);
 		coolTicks = input.getLongOr("CoolTicks", 0L);
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return saveCustomOnly(registries);
 	}
 }

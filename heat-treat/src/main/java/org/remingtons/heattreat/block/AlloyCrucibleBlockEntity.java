@@ -8,12 +8,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -196,7 +194,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 		melt = Math.min(melt, MELT_TICKS / 2);
 		level.playSound(null, worldPosition, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.6F, 1.4F);
 		player.sendOverlayMessage(Component.literal(describe()));
-		sync();
+		setChanged();
 		return true;
 	}
 
@@ -293,25 +291,18 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	private void clear() {
 		items.clear();
 		melt = 0;
-		sync();
+		setChanged();
 	}
 
 	/** For screenshots: put metal in without a player ({@code key} is an item id). */
 	public void testAdd(String key, int n) {
 		items.merge(key, n, Integer::sum);
-		sync();
+		setChanged();
 	}
 
 	/** For tests: melt it at once. */
 	public void testMelt() {
 		melt = MELT_TICKS;
-	}
-
-	private void sync() {
-		setChanged();
-		if (level != null) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
-		}
 	}
 
 	@Override
@@ -329,15 +320,5 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 		items.clear();
 		input.read("Contents", CompoundTag.CODEC).ifPresent(c -> c.keySet().forEach(k -> items.put(k, c.getIntOr(k, 0))));
 		melt = input.getIntOr("Melt", 0);
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return saveCustomOnly(registries);
 	}
 }
