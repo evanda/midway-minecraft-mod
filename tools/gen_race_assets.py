@@ -89,3 +89,27 @@ write("items/jump_ramp.json", {"model": {"type": "minecraft:model", "model": f"{
 write("models/item/course_wand.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/course_wand"}})
 write("items/course_wand.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/course_wand"}})
 print("race assets written")
+
+# ---------- survival recipes: iron is the main cost ----------
+DATA = ROOT / "midway-misc-mods/src/main/resources/data/midway_misc"
+
+
+def shaped(name, pattern, key, count=1):
+    p = DATA / "recipe" / f"{name}.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    result = {"id": f"{NS}:{name}"}
+    if count > 1:
+        result["count"] = count
+    p.write_text(json.dumps({"type": "minecraft:crafting_shaped", "category": "misc", "key": key, "pattern": pattern,
+                             "result": result}, indent=2) + "\n")
+
+
+IRON = "minecraft:iron_ingot"
+shaped("race_controller", ["IRI", "RCR", "III"], {"I": IRON, "R": "minecraft:redstone", "C": "minecraft:clock"})
+shaped("start_finish_gate", ["WBW", "IFI", "I I"],
+       {"W": "minecraft:white_wool", "B": "minecraft:black_wool", "I": IRON, "F": "#minecraft:wooden_fences"})
+shaped("checkpoint_gate", ["OWO", "IFI", "I I"],
+       {"O": "minecraft:orange_wool", "W": "minecraft:white_wool", "I": IRON, "F": "#minecraft:wooden_fences"})
+shaped("leaderboard", ["ISI", "ISI"], {"I": IRON, "S": "#minecraft:signs"})
+shaped("jump_ramp", ["  I", " IS", "ISS"], {"I": IRON, "S": "#minecraft:wooden_slabs"}, count=2)
+shaped("course_wand", ["T", "I", "S"], {"T": "minecraft:redstone_torch", "I": IRON, "S": "minecraft:stick"})
