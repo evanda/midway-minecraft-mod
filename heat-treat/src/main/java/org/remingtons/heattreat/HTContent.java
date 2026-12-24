@@ -7,7 +7,6 @@ import eu.pb4.polymer.core.api.other.PolymerComponent;
 import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import org.remingtons.heattreat.block.ForgeBlock;
 import org.remingtons.heattreat.poly.Models;
 import org.remingtons.heattreat.poly.Poly;
 import java.util.ArrayList;
@@ -148,7 +147,7 @@ public final class HTContent {
 	}
 
 	private static void tools(String metal, ToolMaterial m, boolean treatable, boolean fireproof) {
-		String carbon = metal.equals("steel") ? "medium" : "medium";
+		String carbon = "medium";
 		for (String kind : TOOL_KINDS) {
 			String name = metal + "_" + kind;
 			TOOLS.put(name, item(name, p -> {

@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -86,7 +87,14 @@ public final class RaceData {
 				try {
 					d = GSON.fromJson(Files.readString(f), RaceData.class);
 				} catch (IOException | RuntimeException e) {
-					MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
+					// keep the unreadable file, so the next save can't overwrite every course and time in it
+					Path bad = f.resolveSibling(f.getFileName() + ".bad-" + System.currentTimeMillis());
+					try {
+						Files.move(f, bad);
+						MidwayMisc.LOG.error("Could not read {}; moved it to {} and starting with no courses", f, bad, e);
+					} catch (IOException moveFailed) {
+						MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
+					}
 				}
 			}
 			if (d == null) {
@@ -116,7 +124,14 @@ public final class RaceData {
 		}
 		try {
 			Files.createDirectories(file.getParent());
-			Files.writeString(file, GSON.toJson(this));
+			// write a temporary file first, so a crash mid-save never leaves a half-written file behind
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			Files.writeString(tmp, GSON.toJson(this));
+			try {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+			}
 		} catch (IOException e) {
 			MidwayMisc.LOG.error("Could not save {}", file, e);
 		}
