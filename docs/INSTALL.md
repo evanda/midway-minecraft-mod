@@ -16,7 +16,7 @@ To skip the question next time, select the server in the list, click **Edit**, a
 - Place a minecart on rails and it shows up as a black roadster. It can jump one missing rail, but not two.
 - When two cars pass each other, or you drive past a parked one, they flash their headlights. Press Space while driving to flash yours.
 - Craft a dirt bike from iron, a furnace and black wool. Craft it with a dye to paint it. It goes where you look: W to go, A and D to steer, and hold Space for half a second and let go to hop.
-- Line up at a race's start gate and use its Race Controller to start a timed run.
+- Line up at a race's start gate and, still riding, use its Race Controller to start the countdown. (Used on foot, the controller changes the course's settings instead.)
 
 ## Problems?
 
