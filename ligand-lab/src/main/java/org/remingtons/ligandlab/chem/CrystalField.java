@@ -34,6 +34,12 @@ public final class CrystalField {
 		return of(m.d, m.g, m.pairing, l.f, tet);
 	}
 
+	/** Ligands per metal: 4 bonds when tetrahedral, 6 when octahedral, divided by the bonds each ligand makes. */
+	public static int ligandCount(Geometry geometry, Chemistry.Ligand ligand) {
+		int bonds = geometry == Geometry.TETRAHEDRAL ? 4 : 6;
+		return bonds / Math.max(1, ligand.denticity);
+	}
+
 	static int highSpinUnpaired(int d) {
 		return d <= 5 ? d : 10 - d;
 	}

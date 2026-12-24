@@ -1,5 +1,5 @@
 {
-  "_comment": "Ligand Lab chemistry. Textbook approximations for a chemist to check and tune. g and pairing are in cm-1. Pairing energies are effective values in complexes (lower than free-ion values), chosen so the familiar spin states come out right.",
+  "_comment": "Ligand Lab chemistry. Textbook approximations for a chemist to check and tune. g and pairing are in cm-1. Pairing energies are effective values in complexes (lower than free-ion values), chosen so the familiar spin states come out right. Denticity is how many bonds one ligand makes: a complex has 4 bonds when tetrahedral and 6 when octahedral. colors lists the colour of the real compound (or its closest real relative) for every pair whose crystal-field estimate falls outside visible light or lands on the same colour as another pair.",
   "metals": {
     "cu_ii":  {"name": "copper(II)",   "symbol": "Cu", "charge": 2, "d": 9, "g": 12500, "pairing": 0},
     "ni_ii":  {"name": "nickel(II)",   "symbol": "Ni", "charge": 2, "d": 8, "g": 8700,  "pairing": 0},
@@ -10,12 +10,12 @@
     "cr_iii": {"name": "chromium(III)","symbol": "Cr", "charge": 3, "d": 3, "g": 17400, "pairing": 0}
   },
   "ligands": {
-    "chloride": {"name": "chloride", "formula": "Cl", "f": 0.80, "count": 4},
-    "oxalate":  {"name": "oxalate", "formula": "ox", "f": 0.99, "count": 3},
-    "water":    {"name": "water", "formula": "H2O", "f": 1.00, "count": 6},
-    "ammonia":  {"name": "ammonia", "formula": "NH3", "f": 1.25, "count": 6},
-    "en":       {"name": "ethylenediamine", "formula": "en", "f": 1.28, "count": 3},
-    "phen":     {"name": "phenanthroline", "formula": "phen", "f": 1.40, "count": 3}
+    "chloride": {"name": "chloride", "formula": "Cl", "charge": -1, "f": 0.80, "denticity": 1},
+    "oxalate":  {"name": "oxalate", "formula": "ox", "charge": -2, "f": 0.99, "denticity": 2},
+    "water":    {"name": "water", "formula": "H2O", "f": 1.00, "denticity": 1},
+    "ammonia":  {"name": "ammonia", "formula": "NH3", "f": 1.25, "denticity": 1},
+    "en":       {"name": "ethylenediamine", "formula": "en", "f": 1.28, "denticity": 2},
+    "phen":     {"name": "phenanthroline", "formula": "phen", "f": 1.40, "denticity": 2}
   },
   "tetrahedral_chlorides": ["co_ii", "cu_ii", "ni_ii", "fe_iii"],
   "colors": {
@@ -32,7 +32,24 @@
     "co_iii+en":      "F0A020",
     "fe_ii+phen":     "C8202A",
     "fe_iii+oxalate": "A8D838",
-    "cr_iii+water":   "8E5CB0"
+    "cr_iii+water":   "8E5CB0",
+    "cu_ii+oxalate":   "6AA0E0",
+    "ni_ii+chloride":  "4A7AD8",
+    "ni_ii+oxalate":   "98C890",
+    "ni_ii+phen":      "E0A0C8",
+    "co_ii+oxalate":   "F0B8C8",
+    "co_ii+ammonia":   "D87878",
+    "co_ii+en":        "E8A080",
+    "co_ii+phen":      "D08850",
+    "co_iii+chloride": "5A9A48",
+    "fe_ii+chloride":  "A8D0B8",
+    "fe_ii+oxalate":   "E0D030",
+    "fe_ii+water":     "B8DCA8",
+    "fe_ii+ammonia":   "C8D0B8",
+    "fe_ii+en":        "E0DCA0",
+    "fe_iii+chloride": "F0C838",
+    "fe_iii+water":    "D8C8E8",
+    "cr_iii+chloride": "3E7D52"
   },
   "fails": {
     "fe_iii+ammonia": "rust-colored iron hydroxide sludge instead of a crystal"
