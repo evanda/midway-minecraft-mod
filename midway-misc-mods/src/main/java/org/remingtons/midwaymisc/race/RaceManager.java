@@ -322,12 +322,47 @@ public final class RaceManager {
 		}
 	}
 
+	/** Removes the course whose controller was at this spot, if any. Called however the controller goes. */
 	public static void removeCourseAt(ServerLevel level, BlockPos pos) {
 		RaceData data = RaceData.get(level.getServer());
-		data.courseAt(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ()).ifPresent(c -> {
-			data.courses.remove(c.name);
-			data.save();
-		});
+		data.courseAt(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ())
+				.ifPresent(c -> removeCourse(level.getServer(), c));
+	}
+
+	/** Removes every course whose controller is inside the box (corners included), e.g. before /race place builds over it. */
+	public static void removeCoursesIn(ServerLevel level, BlockPos a, BlockPos b) {
+		RaceData data = RaceData.get(level.getServer());
+		String dim = level.dimension().identifier().toString();
+		for (RaceData.Course c : new ArrayList<>(data.courses.values())) {
+			if (c.dimension.equals(dim)
+					&& c.cx >= Math.min(a.getX(), b.getX()) && c.cx <= Math.max(a.getX(), b.getX())
+					&& c.cy >= Math.min(a.getY(), b.getY()) && c.cy <= Math.max(a.getY(), b.getY())
+					&& c.cz >= Math.min(a.getZ(), b.getZ()) && c.cz <= Math.max(a.getZ(), b.getZ())) {
+				removeCourse(level.getServer(), c);
+			}
+		}
+	}
+
+	/**
+	 * Forgets a course: its times, its countdown and its links to boards, which go blank. A new course that reuses the
+	 * name, including one /race place builds in the same spot, starts with an empty leaderboard.
+	 */
+	public static void removeCourse(MinecraftServer server, RaceData.Course c) {
+		RaceData data = RaceData.get(server);
+		data.removeCourse(c.name);
+		COUNTDOWNS.remove(c.name);
+		for (ServerLevel level : server.getAllLevels()) {
+			String dim = level.dimension().identifier().toString();
+			for (RaceData.Gate b : c.boards) {
+				BlockPos pos = new BlockPos(b.x, b.y, b.z);
+				if (dim.equals(b.facing) && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LeaderboardBlockEntity board
+						&& board.course().equals(c.name)) {
+					board.set("", List.of());
+				}
+			}
+		}
+		c.boards.clear();
+		data.save();
 	}
 
 	/** Drops runs and positions of players who have left the server, so they don't count as rivals or linger. */
@@ -396,6 +431,9 @@ public final class RaceManager {
 	private static int place(CommandContext<CommandSourceStack> ctx, boolean bikePark) {
 		ServerLevel level = ctx.getSource().getLevel();
 		BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+		// a course built over an old one replaces it: drop the old course first, so its name is free again
+		BlockPos[] area = CourseBuilders.area(origin, bikePark);
+		removeCoursesIn(level, area[0], area[1]);
 		RaceData data = RaceData.get(ctx.getSource().getServer());
 		String base = bikePark ? "bike_park" : "rail_circuit";
 		String name = base;

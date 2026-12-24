@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import java.util.Set;
 import java.util.function.Function;
 import org.remingtons.midwaymisc.block.GateBlock;
@@ -59,7 +60,8 @@ public final class ModContent {
 	public static final Block CHECKPOINT_GATE = block("checkpoint_gate",
 			p -> new GateBlock(false, p), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.0F).noCollision().noOcclusion());
 	public static final Block RACE_CONTROLLER = block("race_controller",
-			RaceControllerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F));
+			RaceControllerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F)
+					.pushReaction(PushReaction.IMMOVEABLE)); // a piston would carry it away from its course
 	public static final Block LEADERBOARD = block("leaderboard",
 			LeaderboardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).noOcclusion());
 	public static final Block JUMP_RAMP = block("jump_ramp",

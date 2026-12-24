@@ -32,6 +32,16 @@ public final class CourseBuilders {
 	private CourseBuilders() {
 	}
 
+	/**
+	 * The two corners of the box a ready-made course clears and builds in. Courses whose controllers are inside it are
+	 * removed before building, since clearing the box doesn't run the controller's removal hook.
+	 */
+	public static BlockPos[] area(BlockPos origin, boolean bikePark) {
+		return bikePark
+				? new BlockPos[] {origin.offset(0, -1, 0), origin.offset(PARK_LENGTH - 1, 5, PARK_WIDTH - 1)}
+				: new BlockPos[] {origin.offset(-2, -1, -2), origin.offset(CIRCUIT_LENGTH + 2, 4, CIRCUIT_WIDTH + 2)};
+	}
+
 	// ---- rail circuit ----
 
 	/**
@@ -41,6 +51,8 @@ public final class CourseBuilders {
 	public static RaceData.Course railCircuit(ServerLevel level, BlockPos origin, String name) {
 		int len = CIRCUIT_LENGTH;
 		int w = CIRCUIT_WIDTH;
+		BlockPos[] area = area(origin, false);
+		RaceManager.removeCoursesIn(level, area[0], area[1]);
 		fill(level, origin.offset(-2, 0, -2), origin.offset(len + 2, 4, w + 2), Blocks.AIR.defaultBlockState());
 		fill(level, origin.offset(-2, -1, -2), origin.offset(len + 2, -1, w + 2), Blocks.STONE.defaultBlockState());
 		for (int x = 1; x < len; x++) {
@@ -83,6 +95,8 @@ public final class CourseBuilders {
 	public static RaceData.Course bikePark(ServerLevel level, BlockPos origin, String name) {
 		int len = PARK_LENGTH - 1;
 		int w = PARK_WIDTH - 1;
+		BlockPos[] area = area(origin, true);
+		RaceManager.removeCoursesIn(level, area[0], area[1]);
 		fill(level, origin, origin.offset(len, 5, w), Blocks.AIR.defaultBlockState());
 		fill(level, origin.offset(0, -1, 0), origin.offset(len, -1, w), Blocks.GRASS_BLOCK.defaultBlockState());
 		BlockState trail = Blocks.DIRT_PATH.defaultBlockState();
