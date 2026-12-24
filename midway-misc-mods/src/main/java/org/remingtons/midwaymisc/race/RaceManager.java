@@ -282,6 +282,27 @@ public final class RaceManager {
 
 	// ---- course info, boards, removal ----
 
+	/** True if this player may change the course: an operator, or the player who placed its controller. */
+	public static boolean mayChange(RaceData.Course c, ServerPlayer p) {
+		return CommandPermissionLevels.LEVEL_GAMEMASTERS.check(p.permissions()) || c.ownedBy(p.getUUID().toString());
+	}
+
+	/** The same for a command: an operator or the console, or the course's owner running it as a player. */
+	private static boolean mayChange(CommandSourceStack source, RaceData.Course c) {
+		if (CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions())) {
+			return true;
+		}
+		ServerPlayer p = source.getPlayer();
+		return p != null && c.ownedBy(p.getUUID().toString());
+	}
+
+	/** Says who may change the course: its owner by name and operators, or only operators for a course with no owner. */
+	public static Component notOwner(RaceData.Course c) {
+		return c.owner == null
+				? Component.translatable("midway_misc.race.not_owner_ops")
+				: Component.translatable("midway_misc.race.not_owner", c.ownerName == null ? "?" : c.ownerName);
+	}
+
 	public static void describe(RaceData.Course c, ServerPlayer p) {
 		p.sendSystemMessage(Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
 				Component.translatable("midway_misc.race.vehicles." + c.vehicles.name().toLowerCase())));
@@ -395,16 +416,17 @@ public final class RaceManager {
 					startCountdown(p.level(), StringArgument.getString(ctx, "course"), p);
 					return 1;
 				})))
-				.then(Commands.literal("laps").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				// the course owner may change these too; edit() and rename() check
+				.then(Commands.literal("laps")
 						.then(Commands.argument("course", StringArgument.word())
 								.then(Commands.argument("laps", IntegerArgument.integer(1, 10)).executes(ctx -> edit(ctx, c ->
 										c.laps = IntegerArgument.getInteger(ctx, "laps"))))))
-				.then(Commands.literal("vehicles").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("vehicles")
 						.then(Commands.argument("course", StringArgument.word())
 								.then(Commands.literal("roadster").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.ROADSTER)))
 								.then(Commands.literal("bike").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.BIKE)))
 								.then(Commands.literal("both").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.BOTH)))))
-				.then(Commands.literal("rename").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("rename")
 						.then(Commands.argument("course", StringArgument.word())
 								.then(Commands.argument("name", StringArgument.word()).executes(RaceManager::rename))))
 				.then(Commands.literal("reset").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
@@ -441,6 +463,13 @@ public final class RaceManager {
 			name = base + i;
 		}
 		RaceData.Course c = bikePark ? CourseBuilders.bikePark(level, origin, name) : CourseBuilders.railCircuit(level, origin, name);
+		ServerPlayer placer = ctx.getSource().getPlayer();
+		if (placer != null) {
+			// the operator who built it owns it, as if they had placed the controller
+			c.owner = placer.getUUID().toString();
+			c.ownerName = placer.getGameProfile().name();
+			data.save();
+		}
 		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.placed", c.name), true);
 		return 1;
 	}
@@ -477,6 +506,10 @@ public final class RaceManager {
 			ctx.getSource().sendFailure(Component.translatable("midway_misc.race.unknown", StringArgument.getString(ctx, "course")));
 			return 0;
 		}
+		if (!mayChange(ctx.getSource(), c)) {
+			ctx.getSource().sendFailure(notOwner(c));
+			return 0;
+		}
 		change.accept(c);
 		data.save();
 		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
@@ -489,6 +522,10 @@ public final class RaceManager {
 		String from = StringArgument.getString(ctx, "course");
 		String to = StringArgument.getString(ctx, "name").toLowerCase();
 		RaceData.Course c = data.courses.get(from);
+		if (c != null && !mayChange(ctx.getSource(), c)) {
+			ctx.getSource().sendFailure(notOwner(c));
+			return 0;
+		}
 		if (c == null || data.courses.containsKey(to)) {
 			ctx.getSource().sendFailure(Component.translatable("midway_misc.race.rename_failed", from, to));
 			return 0;

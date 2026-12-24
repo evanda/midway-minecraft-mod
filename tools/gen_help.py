@@ -130,10 +130,10 @@ chapter("midway_misc", "dirt_bike", "Dirt Bike", 20, "midway_misc:dirt_bike", [
 ])
 chapter("midway_misc", "races", "Races", 30, "midway_misc:race_controller", [
     {"heading": "Building a course",
-     "text": "Place a Race Controller, a Start/Finish Gate and as many Checkpoint Gates as you like. Then use a Course Wand: click the controller, then the start gate, then each checkpoint in order. Breaking the controller removes the course and its best times.",
+     "text": "Place a Race Controller, a Start/Finish Gate and as many Checkpoint Gates as you like. Then use a Course Wand: click the controller, then the start gate, then each checkpoint in order. The course is yours: only you and server operators can relink or change it. Breaking the controller removes the course and its best times.",
      "items": ["midway_misc:race_controller", "midway_misc:start_finish_gate", "midway_misc:checkpoint_gate", "midway_misc:course_wand"]},
     {"heading": "Racing",
-     "text": "Line up at the start gate in a roadster or on a bike and, while still riding, use the controller to start the countdown. Used on foot, the controller changes the course's vehicles instead, or its laps if you sneak. Pass every checkpoint in order. Your time shows as you go, and a missed checkpoint means the run won't count."},
+     "text": "Line up at the start gate in a roadster or on a bike and, while still riding, use the controller to start the countdown. Anyone can race. On foot, the controller shows the course; for its owner or an operator it also changes the vehicles, or the laps if you sneak. Pass every checkpoint in order. Your time shows as you go, and a missed checkpoint means the run won't count."},
     {"heading": "Leaderboards and ramps",
      "text": "Click a Leaderboard with the Course Wand to show a course's best times. Jump Ramps launch bikes into the air: faster means higher.",
      "items": ["midway_misc:leaderboard", "midway_misc:jump_ramp"]},
