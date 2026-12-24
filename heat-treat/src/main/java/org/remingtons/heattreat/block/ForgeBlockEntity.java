@@ -1,10 +1,7 @@
 package org.remingtons.heattreat.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -81,7 +78,6 @@ public class ForgeBlockEntity extends BlockEntity {
 		}
 		if (now % 10 == 0) {
 			HeatTreating.updateGlow(be.item, be.temp);
-			be.sync();
 		}
 		// while a hardened tool is in the temper bands, report every few ticks so players can catch the colour
 		boolean watch = HeatTreatModel.temperWatch(d, next.stateValue(), next.austenite(), be.temp);
@@ -123,7 +119,7 @@ public class ForgeBlockEntity extends BlockEntity {
 			fuel += add;
 			stack.consume(1, player);
 			level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.2F);
-			sync();
+			setChanged();
 			return true;
 		}
 		if (HeatTreating.treatable(stack)) {
@@ -137,7 +133,7 @@ public class ForgeBlockEntity extends BlockEntity {
 			in.set(HTContent.HEAT, s);
 			item = in;
 			level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 0.8F);
-			sync();
+			setChanged();
 			return true;
 		}
 		return false;
@@ -164,7 +160,7 @@ public class ForgeBlockEntity extends BlockEntity {
 		}
 		temp = 20F;
 		level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1, 0.8F);
-		sync();
+		setChanged();
 	}
 
 	/**
@@ -198,7 +194,7 @@ public class ForgeBlockEntity extends BlockEntity {
 	public void testInsert(ItemStack stack, float t) {
 		item = stack;
 		temp = t;
-		sync();
+		setChanged();
 	}
 
 	/** For tests: set the temperature of whatever is inside. */
@@ -209,13 +205,6 @@ public class ForgeBlockEntity extends BlockEntity {
 	/** For tests: start with fuel. */
 	public void testFuel(int ticks) {
 		fuel = ticks;
-	}
-
-	private void sync() {
-		setChanged();
-		if (level != null) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
-		}
 	}
 
 	@Override
@@ -232,15 +221,5 @@ public class ForgeBlockEntity extends BlockEntity {
 		item = input.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 		fuel = input.getIntOr("Fuel", 0);
 		temp = input.getFloatOr("Temp", 20F);
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return saveCustomOnly(registries);
 	}
 }

@@ -2,9 +2,6 @@ package org.remingtons.ligandlab.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
@@ -39,9 +36,6 @@ public class CrystalBlockEntity extends BlockEntity {
 		this.metal = metal;
 		this.ligand = ligand;
 		setChanged();
-		if (level != null) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
-		}
 	}
 
 	public boolean isHumiditySensor() {
@@ -132,15 +126,5 @@ public class CrystalBlockEntity extends BlockEntity {
 		super.loadAdditional(input);
 		metal = input.getStringOr("Metal", "cu_ii");
 		ligand = input.getStringOr("Ligand", "water");
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return saveCustomOnly(registries);
 	}
 }

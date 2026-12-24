@@ -14,8 +14,6 @@ import java.util.Map;
 import org.remingtons.heattreat.poly.Models;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -89,17 +87,6 @@ public class ForgeBlock extends Block implements EntityBlock, PolymerTexturedBlo
 			be.useEmptyHand(player);
 		}
 		return InteractionResult.SUCCESS;
-	}
-
-	@Override
-	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-		if (state.getValue(LIT)) {
-			double x = pos.getX() + 0.5, y = pos.getY() + 1.0, z = pos.getZ() + 0.5;
-			level.addParticle(ParticleTypes.SMOKE, x + random.nextGaussian() * 0.15, y, z + random.nextGaussian() * 0.15, 0, 0.03, 0);
-			if (random.nextInt(3) == 0) {
-				level.addParticle(ParticleTypes.FLAME, x + random.nextGaussian() * 0.15, y - 0.1, z + random.nextGaussian() * 0.15, 0, 0.01, 0);
-			}
-		}
 	}
 
 	@Override
