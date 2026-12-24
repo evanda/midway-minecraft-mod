@@ -39,7 +39,7 @@ These apply to code, assets, lang strings, guide pages, commit messages, PRs, is
 
 `.github/workflows/release.yml` runs on every push to `main` that touches `gradle.properties`. If no GitHub release exists for `mod_version`, it builds, runs every test and publishes a release with the three jars and `server-mods.txt`, which `server/update-mods.sh` and `update-mods.ps1` read on every server start.
 
-- **Only change `mod_version` when you mean to release**, and add a matching `## <version> (<date>)` section to `CHANGELOG.md` in the same commit; its text becomes the release notes.
+- **Only change `mod_version` when you mean to release**, and add a matching `## <version> (<date>)` section to `CHANGELOG.md` in the same commit (rename `## Unreleased` if it has the notes); its text becomes the release notes, and the release fails if that section is empty.
 - Changing Fabric, Polymer or Minecraft versions in `gradle.properties` without a new `mod_version` does not release.
 - Never push to `main` from an audit or side task; open a PR from a branch. Releases don't need Evanda's approval each time, but merges of other people's PRs do.
 - Modrinth upload (`tools/modrinth_publish.py`) runs only if the `MODRINTH_TOKEN` secret and `MODRINTH_PROJECTS` variable are set.
@@ -55,14 +55,16 @@ These apply to code, assets, lang strings, guide pages, commit messages, PRs, is
 
 ## Generated files
 
-- Most models, textures, recipes, advancements, lang strings and guide pages come from `tools/gen_*.py` (Python 3 with Pillow). Change the generator and rerun it rather than editing the output; rerunning should leave the tree unchanged.
+- Most models, textures, recipes, advancements, lang strings and guide pages come from `tools/gen_*.py` (Python 3 with Pillow; `python3 -I tools/<script>.py` from the repo root). Change the generator and rerun it rather than editing the output; rerunning should leave the tree unchanged.
 - After adding or changing a recipe, run `python3 tools/gen_recipe_unlocks.py` so the recipe book can find it.
 - Hand-made exceptions: `items/display/*` in Ligand Lab and Heat Treat, and Heat Treat's `models/display/oil_surface_*`.
 
 ## Code conventions
 
 - Tabs for Java, Mojang mappings, Java 25.
-- Shared helpers (`help/EventTrigger`, `poly/AutoHostDefaults`, `poly/Models`, `poly/Poly`) are copied into each mod; if you change one, change all three the same way.
+- Shared helpers (`EventTrigger`, `AutoHostDefaults`, `Models`, `Poly`) live once in `common/src/main/java/org/remingtons/midwaycommon/` (shared test in `common/src/test/java`). `gradle/mod.gradle` copies them into each mod's own package at build time, replacing `@MOD_ID@`. Edit them there, and never add a class of the same name to a mod's own `help/` or `poly/` package.
+- Per-entity state (greeting timers, display bookkeeping) must be cleared on Fabric's entity-unload event: Polymer doesn't destroy an entity's display holder for you.
+- In 26.x, `PushReaction.BLOCK` is named `PushReaction.IMMOVEABLE`.
 - Server settings live in `config/midway_misc.json` (`RoadsterConfig`). Adding a setting means a default, a clamp range, a `/midwaymisc` entry, a row in the README settings table and one in the `DESIGN.md` Config table. Bump `CURRENT_VERSION` and add a `migrate` step only when old files must change.
 - Persisted data (race courses, block entities) must survive a crash: write via a temp file, and never overwrite a file you couldn't read.
 
