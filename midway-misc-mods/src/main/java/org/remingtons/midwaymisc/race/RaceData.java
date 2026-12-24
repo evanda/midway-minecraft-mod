@@ -81,36 +81,43 @@ public final class RaceData {
 
 	public static synchronized RaceData get(MinecraftServer server) {
 		if (current == null || currentServer != server) {
-			Path f = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("midway_misc_races.json");
-			RaceData d = null;
-			if (Files.isRegularFile(f)) {
-				try {
-					d = GSON.fromJson(Files.readString(f), RaceData.class);
-				} catch (IOException | RuntimeException e) {
-					// keep the unreadable file, so the next save can't overwrite every course and time in it
-					Path bad = f.resolveSibling(f.getFileName() + ".bad-" + System.currentTimeMillis());
-					try {
-						Files.move(f, bad);
-						MidwayMisc.LOG.error("Could not read {}; moved it to {} and starting with no courses", f, bad, e);
-					} catch (IOException moveFailed) {
-						MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
-					}
-				}
-			}
-			if (d == null) {
-				d = new RaceData();
-			}
-			if (d.courses == null) {
-				d.courses = new LinkedHashMap<>();
-			}
-			if (d.times == null) {
-				d.times = new LinkedHashMap<>();
-			}
-			d.file = f;
-			current = d;
+			current = load(server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("midway_misc_races.json"));
 			currentServer = server;
 		}
 		return current;
+	}
+
+	/**
+	 * Reads courses and times from a file, or starts empty when it is missing. An unreadable file is moved aside to
+	 * {@code <name>.bad-<time>} rather than left for the next save to overwrite.
+	 */
+	static RaceData load(Path f) {
+		RaceData d = null;
+		if (Files.isRegularFile(f)) {
+			try {
+				d = GSON.fromJson(Files.readString(f), RaceData.class);
+			} catch (IOException | RuntimeException e) {
+				// keep the unreadable file, so the next save can't overwrite every course and time in it
+				Path bad = f.resolveSibling(f.getFileName() + ".bad-" + System.currentTimeMillis());
+				try {
+					Files.move(f, bad);
+					MidwayMisc.LOG.error("Could not read {}; moved it to {} and starting with no courses", f, bad, e);
+				} catch (IOException moveFailed) {
+					MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
+				}
+			}
+		}
+		if (d == null) {
+			d = new RaceData();
+		}
+		if (d.courses == null) {
+			d.courses = new LinkedHashMap<>();
+		}
+		if (d.times == null) {
+			d.times = new LinkedHashMap<>();
+		}
+		d.file = f;
+		return d;
 	}
 
 	public static synchronized void forget() {
