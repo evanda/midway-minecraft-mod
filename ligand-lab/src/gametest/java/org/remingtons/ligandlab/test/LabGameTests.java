@@ -8,7 +8,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.remingtons.ligandlab.LLContent;
@@ -112,6 +115,27 @@ public class LabGameTests {
 		h.assertTrue(dropped(h, AT, s -> s.is(LLContent.LIGANDS.get("ammonia"))) == 1, "the ammonia flask drops");
 		p.discard();
 		h.succeed();
+	}
+
+	/** A furnace boils a water bottle down to sea salt, but not a brewed potion. */
+	@GameTest(maxTicks = 300)
+	public void onlyWaterBottlesSmeltToSalt(GameTestHelper h) {
+		floor(h);
+		BlockPos water = new BlockPos(1, 1, 1);
+		BlockPos swift = new BlockPos(3, 1, 1);
+		h.setBlock(water, Blocks.FURNACE);
+		h.setBlock(swift, Blocks.FURNACE);
+		FurnaceBlockEntity a = (FurnaceBlockEntity) h.getBlockEntity(water, FurnaceBlockEntity.class);
+		FurnaceBlockEntity b = (FurnaceBlockEntity) h.getBlockEntity(swift, FurnaceBlockEntity.class);
+		a.setItem(0, PotionContents.createItemStack(Items.POTION, Potions.WATER));
+		a.setItem(1, new ItemStack(Items.COAL));
+		b.setItem(0, PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS));
+		b.setItem(1, new ItemStack(Items.COAL));
+		h.succeedWhen(() -> {
+			h.assertTrue(a.getItem(2).is(LLContent.LIGANDS.get("chloride")), "a water bottle smelts to sea salt");
+			h.assertTrue(b.getItem(2).isEmpty(), "a potion of swiftness gives no salt");
+			h.assertTrue(b.getItem(0).is(Items.POTION), "the potion stays in the furnace");
+		});
 	}
 
 	/** Iron(III) with ammonia can't form a complex; it fails and empties. */
