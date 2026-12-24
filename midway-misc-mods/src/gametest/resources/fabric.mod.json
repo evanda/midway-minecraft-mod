@@ -17,6 +17,7 @@
       "org.remingtons.midwaymisc.test.RaceCountdownGameTests",
       "org.remingtons.midwaymisc.test.RaceOwnerGameTests",
       "org.remingtons.midwaymisc.test.RaceRecipeGameTests",
+      "org.remingtons.midwaymisc.test.RaceToolsGameTests",
       "org.remingtons.midwaymisc.test.HelpGameTests",
       "org.remingtons.midwaymisc.test.KitGameTests",
       "org.remingtons.midwaymisc.test.EvandaGameTests"
