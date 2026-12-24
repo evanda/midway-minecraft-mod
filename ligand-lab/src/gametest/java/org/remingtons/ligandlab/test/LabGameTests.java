@@ -9,6 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.remingtons.ligandlab.LLContent;
 import org.remingtons.ligandlab.LigandLab;
@@ -81,6 +82,36 @@ public class LabGameTests {
 			h.assertFalse(be.hasSolution(), "the vessel should be empty after harvest");
 			p.discard();
 		});
+	}
+
+	/** Items lying on the ground around a test position that match. */
+	static int dropped(GameTestHelper h, BlockPos rel, java.util.function.Predicate<ItemStack> match) {
+		int n = 0;
+		for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(rel)).inflate(2))) {
+			if (match.test(e.getItem())) {
+				n += e.getItem().getCount();
+			}
+		}
+		return n;
+	}
+
+	@GameTest(maxTicks = 40)
+	public void brokenCrystallizerGivesBackSaltAndLigand(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("cu_ii")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		h.useBlock(AT, p);
+		h.getLevel().destroyBlock(h.absolutePos(AT), false);
+		h.assertBlockPresent(Blocks.AIR, AT);
+		h.assertTrue(dropped(h, AT, s -> s.is(LLContent.SALTS.get("cu_ii"))) == 1, "the copper salt drops");
+		h.assertTrue(dropped(h, AT, s -> s.is(LLContent.LIGANDS.get("ammonia"))) == 1, "the ammonia flask drops");
+		p.discard();
+		h.succeed();
 	}
 
 	/** Iron(III) with ammonia can't form a complex; it fails and empties. */

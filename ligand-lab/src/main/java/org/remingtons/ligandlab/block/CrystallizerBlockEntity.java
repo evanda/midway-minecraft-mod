@@ -10,9 +10,11 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
@@ -266,6 +268,22 @@ public class CrystallizerBlockEntity extends BlockEntity {
 	private static boolean say(Player player, String key) {
 		player.sendOverlayMessage(Component.translatable(key));
 		return true;
+	}
+
+	/** Breaking the vessel gives back the salt and the ligand that went in; the water spills. */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (!(level instanceof net.minecraft.server.level.ServerLevel server)) {
+			return;
+		}
+		for (Item back : new Item[] {LLContent.SALTS.get(metal), LLContent.LIGANDS.get(ligand)}) {
+			if (back != null) {
+				Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(back));
+			}
+		}
+		metal = "";
+		ligand = "water";
 	}
 
 	/** For tests and screenshots: fill the vessel without a player. */

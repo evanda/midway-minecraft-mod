@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -151,6 +152,33 @@ public class ForgeBlockEntity extends BlockEntity {
 		temp = 20F;
 		level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1, 0.8F);
 		sync();
+	}
+
+	/**
+	 * Breaking the forge drops the tool on the coals, at its current heat, and the unburnt fuel as charcoal (whole
+	 * pieces only, so the forge never turns charcoal into coal).
+	 */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (!(level instanceof ServerLevel server)) {
+			return;
+		}
+		if (!item.isEmpty()) {
+			ItemStack out = item;
+			item = ItemStack.EMPTY;
+			HeatState s = HeatTreating.get(out);
+			out.set(HTContent.HEAT, s.at(temp, server.getGameTime(), s.austenite(), s.peak()));
+			HeatTreating.updateGlow(out, temp);
+			Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), out);
+		}
+		int pieces = fuel / COAL_TICKS;
+		fuel = 0;
+		while (pieces > 0) {
+			int n = Math.min(64, pieces);
+			Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Items.CHARCOAL, n));
+			pieces -= n;
+		}
 	}
 
 	/** For tests and screenshots: put an item in without a player. */
