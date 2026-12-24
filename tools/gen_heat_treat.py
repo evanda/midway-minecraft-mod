@@ -474,5 +474,9 @@ L[f"tag.item.{NS}.steel_ingots"] = "Steel Ingots"
 L[f"tag.item.{NS}.bronze_tool_materials"] = "Bronze Tool Materials"
 L[f"tag.item.{NS}.stainless_tool_materials"] = "Stainless Tool Materials"
 L[f"tag.item.{NS}.cobalt_chrome_tool_materials"] = "Cobalt-Chrome Tool Materials"
+# gen_help.py merges the advancement strings into this file; keep them so either script can run first
+_lang = A / "lang/en_us.json"
+if _lang.exists():
+    L.update({k: v for k, v in json.loads(_lang.read_text()).items() if k.startswith(f"advancements.{NS}.") and k not in L})
 write(A, "lang/en_us.json", L)
 print("heat treat assets written:", len(L), "strings")
