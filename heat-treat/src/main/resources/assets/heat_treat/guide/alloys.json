@@ -1,7 +1,6 @@
 {
   "title": "Alloys and Heat Treating",
   "order": 50,
-  "icon": "heat_treat:steel_pickaxe",
   "pages": [
     {
       "heading": "New ores",
@@ -55,8 +54,6 @@
     {
       "heading": "Tempering",
       "image": "heat_treat:textures/guide/temper_colors.png",
-      "image_width": 252,
-      "image_height": 36,
       "text": "Put a quenched tool back in a lit forge. Hardened steel warms slowly, and the forge reads out its colour: straw, then bronze, purple and blue, each a bit softer and much tougher. Take it out when it shows the one you want. Past 600°C it's over-tempered and cools soft."
     },
     {

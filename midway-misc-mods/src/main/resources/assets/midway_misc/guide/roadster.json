@@ -1,7 +1,6 @@
 {
   "title": "Roadster",
   "order": 10,
-  "icon": "minecraft:minecart",
   "pages": [
     {
       "heading": "Your minecart is a roadster",
