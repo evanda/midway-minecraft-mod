@@ -21,6 +21,8 @@ public final class MidwayMisc implements ModInitializer {
 		org.remingtons.midwaymisc.poly.Poly.initPack(MOD_ID);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(org.remingtons.midwaymisc.look.Looks::onLoad);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> org.remingtons.midwaymisc.npc.Revenge.onLoad(entity));
+		// a removed or unloaded cart's display goes with it; drop what the greeting kept about it too
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> org.remingtons.midwaymisc.look.CartLook.forget(entity));
 		ServerTickEvents.END_SERVER_TICK.register(org.remingtons.midwaymisc.npc.Revenge::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			org.remingtons.midwaymisc.config.ConfigCommand.register(dispatcher);
