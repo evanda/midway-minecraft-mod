@@ -19,7 +19,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Version
         id: v
         run: |
@@ -31,10 +31,10 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.v.outputs.skip != 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '25' }
       - if: steps.v.outputs.skip != 'true'
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
       # builds the three mods and runs every server game test; a failing test stops the release
       - if: steps.v.outputs.skip != 'true'
         run: ./gradlew build --stacktrace
@@ -43,8 +43,16 @@ jobs:
         run: |
           awk -v v="${{ steps.v.outputs.version }}" '
             /^## / { on = (index($0, "## " v " ") == 1 || $0 == "## " v) ; next }
-            on { print }' CHANGELOG.md > notes.md
-          cat docs/release-footer.md >> notes.md
+            on { print }' CHANGELOG.md > section.md
+          cat section.md docs/release-footer.md > notes.md
+      # without a CHANGELOG section the notes would be the footer alone; stop before anything is published
+      - name: Check the release notes
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          if ! grep -q '[^[:space:]]' section.md; then
+            echo "::error file=CHANGELOG.md::No text under '## ${{ steps.v.outputs.version }}' in CHANGELOG.md. Add the section (in the same commit as mod_version) and run this workflow again."
+            exit 1
+          fi
       - name: GitHub release with the server mods
         if: steps.v.outputs.skip != 'true'
         run: |
