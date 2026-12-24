@@ -19,7 +19,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -29,7 +28,6 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -66,14 +64,9 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	public static final double PASSENGER_BACK = 0.45;
 	private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(DirtBikeEntity.class, EntityDataSerializers.INT);
 
-	/** Signed speed along the heading, blocks/tick. Only meaningful where the bike is simulated (the driver's game). */
-	private double speed;
-	private int hopCooldown;
 	/** Where the bike stood at the end of the last tick, to tell how fast a rider's game is driving it. */
 	private Vec3 lastTickPos = Vec3.ZERO;
 	private int rampCooldown;
-	/** Degrees turned last tick, for the model's lean. */
-	public float lastTurn;
 
 	public DirtBikeEntity(EntityType<? extends DirtBikeEntity> type, Level level) {
 		super(type, level);
@@ -172,10 +165,6 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 
 	public void setColor(int rgb) {
 		entityData.set(COLOR, rgb & 0xFFFFFF);
-	}
-
-	public double speed() {
-		return speed;
 	}
 
 	@Override
@@ -373,78 +362,12 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 		}
 	}
 
-	@Override
-	protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
-		// keys are on or off: the player's own input values are scaled down while riding, so use their sign
-		return new Vec3(Math.signum(controller.xxa), 0.0, Math.signum(controller.zza));
-	}
-
-	@Override
-	protected void tickRidden(Player controller, Vec3 riddenInput) {
-		super.tickRidden(controller, riddenInput);
-		if (hopCooldown > 0) {
-			hopCooldown--;
-		}
-	}
-
+	/**
+	 * Moves the bike only while nobody rides it: a rider's own game drives a ridden bike, like a horse, and the server
+	 * just hears where it went (vanilla never calls travel() on the server for an entity a player controls).
+	 */
 	@Override
 	public void travel(Vec3 input) {
-		if (!(getControllingPassenger() instanceof Player driver)) {
-			speed = 0;
-			lastTurn = 0;
-			super.travel(Vec3.ZERO);
-			return;
-		}
-		RoadsterConfig cfg = Configs.get();
-		double top = cfg.bikeTopSpeed;
-		boolean deepWater = isInWater() && getFluidHeight(FluidTags.WATER) > 0.9;
-		boolean grounded = onGround();
-
-		// heading
-		float oldYaw = getYRot();
-		float newYaw = (float) BikeMath.steer(oldYaw, driver.getYRot(), input.x, speed, top, grounded || deepWater);
-		setYRot(newYaw);
-		yRotO = oldYaw;
-		setYBodyRot(newYaw);
-		setYHeadRot(newYaw);
-		lastTurn = newYaw - oldYaw;
-
-		// speed: no throttle or brakes in the air, momentum carries
-		if (grounded || deepWater) {
-			speed = BikeMath.nextSpeed(speed, input.z, top, deepWater);
-		}
-		double factor = getBlockSpeedFactor();
-		double rad = newYaw * Mth.DEG_TO_RAD;
-		double dx = -Math.sin(rad) * speed * factor;
-		double dz = Math.cos(rad) * speed * factor;
-
-		double vy = getDeltaMovement().y;
-		if (grounded && driver.isJumping() && hopCooldown == 0) {
-			vy = BikeMath.hopVelocity(cfg.bikeHopHeight);
-			hopCooldown = 10;
-			level().playSound(null, getX(), getY(), getZ(), SoundEvents.HORSE_JUMP, SoundSource.NEUTRAL, 0.4F, 1.4F);
-		}
-		setDeltaMovement(dx, vy, dz);
-		move(MoverType.SELF, getDeltaMovement());
-
-		if (horizontalCollision) {
-			// ran into something it couldn't climb
-			speed *= 0.3;
-		}
-		if (onGround() && vy <= 0) {
-			// keep pressing down a little, as vanilla gravity does, so the bike stays on the ground next tick
-			vy = -BikeMath.GRAVITY * BikeMath.VERTICAL_DRAG;
-		} else if (deepWater) {
-			vy = Math.max(vy - 0.02, -0.1); // sinks slowly, doesn't float
-		} else {
-			vy = (vy - BikeMath.GRAVITY) * BikeMath.VERTICAL_DRAG;
-		}
-		setDeltaMovement(dx, vy, dz);
-		calculateEntityAnimation(false);
-	}
-
-	@Override
-	protected float getRiddenSpeed(Player controller) {
-		return 0F;
+		super.travel(Vec3.ZERO);
 	}
 }
