@@ -1,4 +1,7 @@
 // Shared setup applied by each mod subproject. The subproject sets ext.modId before applying this.
+import org.apache.tools.ant.filters.ReplaceString
+import org.apache.tools.ant.filters.ReplaceTokens
+
 version = "${project.mod_version}+mc${project.minecraft_version}"
 group = project.maven_group
 
@@ -16,8 +19,8 @@ def commonSources = { String set, String taskName ->
 		into layout.buildDirectory.dir("generated/sources/common/${set}")
 		includeEmptyDirs = false
 		filteringCharset = 'UTF-8'
-		filter(org.apache.tools.ant.filters.ReplaceString, from: 'org.remingtons.midwaycommon', to: modPackage)
-		filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [MOD_ID: project.ext.modId.toString()])
+		filter(ReplaceString, from: 'org.remingtons.midwaycommon', to: modPackage)
+		filter(ReplaceTokens, tokens: [MOD_ID: project.ext.modId.toString()])
 	}
 	sourceSets.getByName(set).java.srcDir(task)
 }
