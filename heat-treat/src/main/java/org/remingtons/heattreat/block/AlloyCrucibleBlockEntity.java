@@ -1,6 +1,8 @@
 package org.remingtons.heattreat.block;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -16,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -158,12 +161,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 			return;
 		}
 		if (player.isSecondaryUseActive()) {
-			contents.forEach((k, v) -> {
-				Item back = returned(k);
-				if (back != null && back != Items.AIR) {
-					give(player, new ItemStack(back, v));
-				}
-			});
+			tipOut().forEach(s -> give(player, s));
 			clear();
 			return;
 		}
@@ -195,6 +193,31 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 		level.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 1.0F);
 		player.sendOverlayMessage(Component.translatable("heat_treat.crucible.poured", m.ingots(), new ItemStack(result).getHoverName()));
 		clear();
+	}
+
+	/** What tipping the crucible out (or breaking it) hands back, in stacks of at most 64. */
+	List<ItemStack> tipOut() {
+		List<ItemStack> out = new ArrayList<>();
+		contents.forEach((k, v) -> {
+			Item back = returned(k);
+			if (back != null && back != Items.AIR) {
+				for (int left = v; left > 0; left -= 64) {
+					out.add(new ItemStack(back, Math.min(64, left)));
+				}
+			}
+		});
+		return out;
+	}
+
+	/** Breaking the crucible spills what's in it as the items that went in. */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level instanceof ServerLevel server) {
+			tipOut().forEach(s -> Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), s));
+			contents.clear();
+			melt = 0;
+		}
 	}
 
 	static String ratio(AlloyLogic.Alloy a) {

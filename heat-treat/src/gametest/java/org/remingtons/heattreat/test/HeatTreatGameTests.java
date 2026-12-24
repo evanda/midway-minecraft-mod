@@ -8,9 +8,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.remingtons.heattreat.HTContent;
@@ -75,6 +78,56 @@ public class HeatTreatGameTests {
 	static void useOn(GameTestHelper h, ServerPlayer p, BlockPos rel) {
 		BlockPos abs = h.absolutePos(rel);
 		Quenching.onUse(p, h.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+	}
+
+	/** Items lying on the ground around a test position that match. */
+	static int dropped(GameTestHelper h, BlockPos rel, Predicate<ItemStack> m) {
+		int n = 0;
+		for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(rel)).inflate(2))) {
+			if (m.test(e.getItem())) {
+				n += e.getItem().getCount();
+			}
+		}
+		return n;
+	}
+
+	static void breakBlock(GameTestHelper h, BlockPos rel) {
+		h.getLevel().destroyBlock(h.absolutePos(rel), false);
+	}
+
+	static Predicate<ItemStack> is(Item item) {
+		return s -> s.is(item);
+	}
+
+	@GameTest(maxTicks = 40)
+	public void brokenCrucibleSpillsItsMetal(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COPPER_INGOT), 6);
+		add(h, p, new ItemStack(HTContent.TIN_INGOT), 2);
+		breakBlock(h, AT);
+		h.assertBlockPresent(Blocks.AIR, AT);
+		h.assertTrue(dropped(h, AT, is(Items.COPPER_INGOT)) == 6, "6 copper ingots spill out: " + dropped(h, AT, is(Items.COPPER_INGOT)));
+		h.assertTrue(dropped(h, AT, is(HTContent.TIN_INGOT)) == 2, "2 tin ingots spill out");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void brokenForgeDropsToolAndFuel(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		forge.testInsert(new ItemStack(HTContent.TOOLS.get("steel_pickaxe")), 300F);
+		forge.testFuel(ForgeBlockEntity.COAL_TICKS * 2 + 100);
+		breakBlock(h, AT);
+		h.assertBlockPresent(Blocks.AIR, AT);
+		h.assertTrue(dropped(h, AT, is(HTContent.TOOLS.get("steel_pickaxe"))) == 1, "the pickaxe on the coals drops");
+		h.assertTrue(dropped(h, AT, is(Items.CHARCOAL)) == 2, "two whole pieces of unburnt fuel drop as charcoal: "
+				+ dropped(h, AT, is(Items.CHARCOAL)));
+		h.assertTrue(dropped(h, AT, is(Items.COAL)) == 0, "fuel never comes back as coal");
+		h.succeed();
 	}
 
 	@GameTest(maxTicks = 40)
