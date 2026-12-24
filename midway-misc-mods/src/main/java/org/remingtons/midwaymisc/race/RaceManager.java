@@ -126,7 +126,8 @@ public final class RaceManager {
 		tickCountdowns(level, tick);
 	}
 
-	static boolean crosses(RaceData.Gate g, Vec3 from, Vec3 to) {
+	/** True if moving from {@code from} to {@code to} passes through the gate's opening the way it faces. */
+	public static boolean crosses(RaceData.Gate g, Vec3 from, Vec3 to) {
 		Direction facing = Direction.byName(g.facing);
 		if (facing == null) {
 			facing = Direction.NORTH;
