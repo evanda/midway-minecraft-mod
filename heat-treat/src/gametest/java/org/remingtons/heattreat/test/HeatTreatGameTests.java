@@ -394,7 +394,7 @@ public class HeatTreatGameTests {
 		h.succeed();
 	}
 
-	/** Quenching: hot enough hardens, too cool doesn't, and high-carbon steel in water cracks some of the time. */
+	/** Quenching: hot enough hardens, too cool doesn't, and high-carbon steel in water cracks some of the time (200 tries each). */
 	@GameTest(maxTicks = 20)
 	public void quenchOutcomes(GameTestHelper h) {
 		long now = h.getLevel().getGameTime();
@@ -412,11 +412,13 @@ public class HeatTreatGameTests {
 		h.assertTrue(r == HeatTreating.QuenchResult.TOO_COOL && HeatTreating.get(cool).stateValue() == State.AS_FORGED,
 				"below the critical temperature it doesn't harden: " + r + " " + HeatTreating.get(cool));
 		int waterCracks = 0, oilCracks = 0;
-		for (int seed = 0; seed < 200; seed++) {
+		// one random sequence: the first draw of neighbouring seeds is nearly the same number
+		RandomSource random = RandomSource.create(20261224L);
+		for (int i = 0; i < 200; i++) {
 			for (Medium m : Medium.values()) {
 				ItemStack high = new ItemStack(pickaxe);
 				high.set(HTContent.HEAT, new HeatState("high", "as_forged", "none", 900F, now, true, 900F));
-				if (HeatTreating.quench(high, now, m, RandomSource.create(seed)) == HeatTreating.QuenchResult.CRACKED) {
+				if (HeatTreating.quench(high, now, m, random) == HeatTreating.QuenchResult.CRACKED) {
 					if (m == Medium.WATER) {
 						waterCracks++;
 					} else {
@@ -426,7 +428,7 @@ public class HeatTreatGameTests {
 			}
 		}
 		h.assertTrue(waterCracks > 10 && waterCracks < 80 && oilCracks < waterCracks,
-				"high carbon cracks about 20% in water, less in oil: water " + waterCracks + ", oil " + oilCracks + " of 200");
+				"high carbon cracks about 20% in water, less in oil: water " + waterCracks + ", oil " + oilCracks + " of 200 each");
 		h.succeed();
 	}
 
