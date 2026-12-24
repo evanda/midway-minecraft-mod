@@ -184,6 +184,65 @@ public class HeatTreatGameTests {
 		h.succeed();
 	}
 
+	static void tipOut(GameTestHelper h, ServerPlayer p) {
+		hold(p, ItemStack.EMPTY);
+		p.setShiftKeyDown(true);
+		h.useBlock(AT, p);
+		p.setShiftKeyDown(false);
+	}
+
+	@GameTest(maxTicks = 40)
+	public void charcoalTipsOutAsCharcoal(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.IRON_INGOT), 3);
+		add(h, p, new ItemStack(Items.CHARCOAL), 2);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		h.assertTrue(be.contents().get("coal") == 2, "charcoal counts as carbon: " + be.contents());
+		tipOut(h, p);
+		h.assertTrue(count(p, is(Items.CHARCOAL)) == 2, "2 charcoal come back as charcoal");
+		h.assertTrue(count(p, is(Items.COAL)) == 0, "no coal from charcoal");
+		h.assertTrue(count(p, is(Items.IRON_INGOT)) == 3, "the iron comes back");
+		h.assertTrue(be.items().isEmpty(), "empty after tipping out");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void charcoalStillMakesSteel(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT.below(), Blocks.MAGMA_BLOCK);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.IRON_INGOT), 8);
+		add(h, p, new ItemStack(Items.CHARCOAL), 1);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		be.testMelt();
+		hold(p, ItemStack.EMPTY);
+		h.useBlock(AT, p);
+		h.assertTrue(count(p, is(HTContent.MILD_STEEL_INGOT)) == 8, "8 iron + 1 charcoal pours 8 mild steel");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void steelGradesTipOutUnchanged(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.ALLOY_CRUCIBLE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(HTContent.HIGH_CARBON_STEEL_INGOT), 5);
+		add(h, p, new ItemStack(HTContent.MEDIUM_CARBON_STEEL_INGOT), 2);
+		AlloyCrucibleBlockEntity be = (AlloyCrucibleBlockEntity) h.getBlockEntity(AT, AlloyCrucibleBlockEntity.class);
+		h.assertTrue(be.contents().get("steel") == 7, "every grade counts as steel: " + be.contents());
+		tipOut(h, p);
+		h.assertTrue(count(p, is(HTContent.HIGH_CARBON_STEEL_INGOT)) == 5, "high-carbon steel comes back as high-carbon steel");
+		h.assertTrue(count(p, is(HTContent.MEDIUM_CARBON_STEEL_INGOT)) == 2, "medium-carbon steel comes back as medium-carbon steel");
+		h.assertTrue(count(p, is(HTContent.MILD_STEEL_INGOT)) == 0, "nothing turns into mild steel");
+		p.discard();
+		h.succeed();
+	}
+
 	/** Heat a medium-carbon pickaxe to cherry red, take it out and quench it in oil. */
 	@GameTest(maxTicks = 700)
 	public void forgeAndOilQuenchHarden(GameTestHelper h) {

@@ -1,6 +1,7 @@
 package org.remingtons.heattreat.block;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,15 +41,27 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	private static final TagKey<Item> COBALT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/cobalt"));
 	private static final TagKey<Item> STEEL = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("heat_treat", "steel_ingots"));
 
-	private final Map<String, Integer> contents = new LinkedHashMap<>();
+	/**
+	 * What went in: each item's id ("minecraft:charcoal", "heat_treat:high_carbon_steel_ingot") and how many, so tipping
+	 * out hands back exactly those items. Crucibles saved by older versions hold ingredient keys ("coal", "steel") instead.
+	 */
+	private final Map<String, Integer> items = new LinkedHashMap<>();
 	private int melt;
 
 	public AlloyCrucibleBlockEntity(BlockPos pos, BlockState state) {
 		super(HTContent.CRUCIBLE_BE, pos, state);
 	}
 
+	/** What's in, counted by alloy ingredient: charcoal counts as coal and every steel grade as steel. */
 	public Map<String, Integer> contents() {
-		return contents;
+		Map<String, Integer> out = new LinkedHashMap<>();
+		items.forEach((k, v) -> out.merge(ingredientOf(k), v, Integer::sum));
+		return out;
+	}
+
+	/** What's in, by the id of the item that went in. */
+	public Map<String, Integer> items() {
+		return Collections.unmodifiableMap(items);
 	}
 
 	public boolean molten() {
@@ -56,7 +69,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	}
 
 	int total() {
-		return contents.values().stream().mapToInt(Integer::intValue).sum();
+		return items.values().stream().mapToInt(Integer::intValue).sum();
 	}
 
 	/** Which crucible ingredient an item counts as, or null. */
@@ -91,7 +104,27 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 		return null;
 	}
 
-	/** The item handed back for an ingredient when the crucible is tipped out. */
+	/** The ingredient a stored key counts as: an item id is looked up, an old ingredient key is itself. */
+	static String ingredientOf(String key) {
+		if (key.indexOf(':') < 0) {
+			return key;
+		}
+		Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(key));
+		String ingredient = item == Items.AIR ? null : ingredient(new ItemStack(item));
+		// an item from a mod that's gone, or no longer tagged: keep it apart so it matches nothing
+		return ingredient != null ? ingredient : key;
+	}
+
+	/** A short name for a stored key: "copper", "charcoal", "high carbon steel". */
+	static String label(String key) {
+		String path = key.substring(key.indexOf(':') + 1);
+		if (path.endsWith("_ingot")) {
+			path = path.substring(0, path.length() - "_ingot".length());
+		}
+		return path.replace('_', ' ');
+	}
+
+	/** The item handed back for an ingredient key from a crucible saved before items were tracked. */
 	static Item returned(String key) {
 		return switch (key) {
 			case "copper" -> Items.COPPER_INGOT;
@@ -137,8 +170,9 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 			return true;
 		}
 		int n = Math.min(room, player.isSecondaryUseActive() ? stack.getCount() : 1);
+		String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 		stack.consume(n, player);
-		contents.merge(key, n, Integer::sum);
+		items.merge(id, n, Integer::sum);
 		melt = Math.min(melt, MELT_TICKS / 2);
 		level.playSound(null, worldPosition, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.6F, 1.4F);
 		player.sendOverlayMessage(Component.literal(describe()));
@@ -148,8 +182,13 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 
 	/** "3 copper, 1 tin" */
 	public String describe() {
-		return contents.entrySet().stream().filter(e -> e.getValue() > 0).map(e -> e.getValue() + " " + e.getKey())
-				.collect(Collectors.joining(", "));
+		Map<String, Integer> byName = new LinkedHashMap<>();
+		items.forEach((k, v) -> {
+			if (v > 0) {
+				byName.merge(label(k), v, Integer::sum);
+			}
+		});
+		return byName.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).collect(Collectors.joining(", "));
 	}
 
 	void useEmptyHand(Player player) {
@@ -165,6 +204,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 			clear();
 			return;
 		}
+		Map<String, Integer> contents = contents();
 		Optional<AlloyLogic.Match> match = AlloyLogic.match(contents, AlloyLogic.get());
 		if (match.isEmpty()) {
 			Optional<AlloyLogic.Alloy> near = AlloyLogic.closest(contents, AlloyLogic.get());
@@ -198,8 +238,8 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	/** What tipping the crucible out (or breaking it) hands back, in stacks of at most 64. */
 	List<ItemStack> tipOut() {
 		List<ItemStack> out = new ArrayList<>();
-		contents.forEach((k, v) -> {
-			Item back = returned(k);
+		items.forEach((k, v) -> {
+			Item back = k.indexOf(':') < 0 ? returned(k) : BuiltInRegistries.ITEM.getValue(Identifier.parse(k));
 			if (back != null && back != Items.AIR) {
 				for (int left = v; left > 0; left -= 64) {
 					out.add(new ItemStack(back, Math.min(64, left)));
@@ -215,7 +255,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 		super.preRemoveSideEffects(pos, state);
 		if (level instanceof ServerLevel server) {
 			tipOut().forEach(s -> Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), s));
-			contents.clear();
+			items.clear();
 			melt = 0;
 		}
 	}
@@ -231,14 +271,14 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	}
 
 	private void clear() {
-		contents.clear();
+		items.clear();
 		melt = 0;
 		sync();
 	}
 
-	/** For screenshots: put metal in without a player. */
+	/** For screenshots: put metal in without a player ({@code key} is an item id). */
 	public void testAdd(String key, int n) {
-		contents.merge(key, n, Integer::sum);
+		items.merge(key, n, Integer::sum);
 		sync();
 	}
 
@@ -258,7 +298,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		CompoundTag c = new CompoundTag();
-		contents.forEach(c::putInt);
+		items.forEach(c::putInt);
 		output.store("Contents", CompoundTag.CODEC, c);
 		output.putInt("Melt", melt);
 	}
@@ -266,8 +306,8 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
-		contents.clear();
-		input.read("Contents", CompoundTag.CODEC).ifPresent(c -> c.keySet().forEach(k -> contents.put(k, c.getIntOr(k, 0))));
+		items.clear();
+		input.read("Contents", CompoundTag.CODEC).ifPresent(c -> c.keySet().forEach(k -> items.put(k, c.getIntOr(k, 0))));
 		melt = input.getIntOr("Melt", 0);
 	}
 

@@ -23,6 +23,9 @@ def ingredients(recipe):
             out.append(x["item"])
         elif isinstance(x, dict) and "tag" in x:
             out.append("#" + x["tag"])
+        elif isinstance(x, dict) and "base" in x:
+            # a Fabric custom ingredient (fabric:components): unlock with its base item
+            add(x["base"])
 
     if "key" in recipe:
         for v in recipe["key"].values():
