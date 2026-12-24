@@ -9,6 +9,8 @@ public final class ComplexColor {
 	}
 
 	public static int of(Chemistry chem, String metal, String ligand) {
+		metal = chem.metalKey(metal);
+		ligand = chem.ligandKey(ligand);
 		String listed = chem.colors.get(Chemistry.key(metal, ligand));
 		if (listed != null) {
 			return Integer.parseInt(listed, 16);

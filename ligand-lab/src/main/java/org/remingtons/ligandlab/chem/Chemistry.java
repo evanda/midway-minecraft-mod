@@ -53,6 +53,25 @@ public final class Chemistry {
 		return instance;
 	}
 
+	public static final String DEFAULT_METAL = "cu_ii";
+	public static final String DEFAULT_LIGAND = "water";
+
+	/** The metal, or a default when the name isn't in the table (bad custom data, or a changed chemistry.json). */
+	public String metalKey(String metal) {
+		if (metal != null && metals.containsKey(metal)) {
+			return metal;
+		}
+		return metals.containsKey(DEFAULT_METAL) ? DEFAULT_METAL : metals.keySet().iterator().next();
+	}
+
+	/** The ligand, or a default when the name isn't in the table. */
+	public String ligandKey(String ligand) {
+		if (ligand != null && ligands.containsKey(ligand)) {
+			return ligand;
+		}
+		return ligands.containsKey(DEFAULT_LIGAND) ? DEFAULT_LIGAND : ligands.keySet().iterator().next();
+	}
+
 	public static String key(String metal, String ligand) {
 		return metal + "+" + ligand;
 	}

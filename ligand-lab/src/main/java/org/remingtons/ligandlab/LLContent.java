@@ -46,11 +46,9 @@ import org.remingtons.ligandlab.item.SaltItem;
 public final class LLContent {
 	public static final String MOD_ID = "ligand_lab";
 
-	private static final BlockBehaviour.Properties ORE = BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
-			.requiresCorrectToolForDrops().strength(4.5F, 3.0F).sound(BlockSoundSets.DEEPSLATE);
-	public static final Block DEEPSLATE_NICKEL_ORE = block("deepslate_nickel_ore", Block::new, ORE);
-	public static final Block DEEPSLATE_COBALT_ORE = block("deepslate_cobalt_ore", Block::new, ORE);
-	public static final Block DEEPSLATE_CHROMIUM_ORE = block("deepslate_chromium_ore", Block::new, ORE);
+	public static final Block DEEPSLATE_NICKEL_ORE = block("deepslate_nickel_ore", Block::new, ore());
+	public static final Block DEEPSLATE_COBALT_ORE = block("deepslate_cobalt_ore", Block::new, ore());
+	public static final Block DEEPSLATE_CHROMIUM_ORE = block("deepslate_chromium_ore", Block::new, ore());
 
 	public static final Item RAW_NICKEL = item("raw_nickel", Item::new);
 	public static final Item RAW_COBALT = item("raw_cobalt", Item::new);
@@ -110,6 +108,12 @@ public final class LLContent {
 			case "fe_iii" -> "iron_iii_salt";
 			default -> "chromium_iii_salt";
 		};
+	}
+
+	// a fresh Properties per block: Properties is a mutable builder, and registerBlock sets each block's id on it
+	private static BlockBehaviour.Properties ore() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).requiresCorrectToolForDrops().strength(4.5F, 3.0F)
+				.sound(BlockSoundSets.DEEPSLATE);
 	}
 
 	private static Item item(String name, Function<Item.Properties, Item> factory) {

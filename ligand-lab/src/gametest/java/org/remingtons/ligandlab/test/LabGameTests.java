@@ -72,15 +72,14 @@ public class LabGameTests {
 		h.useBlock(AT, p);
 		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
 		h.assertTrue(be.hasSolution() && be.metal().equals("cu_ii") && be.ligand().equals("ammonia"), "solution should hold copper and ammonia");
-		int saved = CrystallizerBlockEntity.ticksPerStage;
-		CrystallizerBlockEntity.ticksPerStage = 10;
+		CrystallizerBlockEntity.testTicksPerStage(10);
 		be.testSetDissolved();
 		h.succeedWhen(() -> {
 			h.assertTrue(be.cooling() && be.stage() == CrystalGrowth.maxStage(false, false),
 					"stage " + be.stage() + " should reach " + CrystalGrowth.maxStage(false, false));
 			hold(p, ItemStack.EMPTY);
 			h.useBlock(AT, p);
-			CrystallizerBlockEntity.ticksPerStage = saved;
+			CrystallizerBlockEntity.testTicksPerStage(CrystallizerBlockEntity.TICKS_PER_STAGE);
 			int got = count(p, s -> s.is(LLContent.CRYSTAL_CLUSTER.asItem()) && CrystalItems.metal(s).equals("cu_ii")
 					&& CrystalItems.ligand(s).equals("ammonia") && CrystalItems.stage(s) == CrystalGrowth.maxStage(false, false));
 			h.assertTrue(got > 0, "harvest should give copper ammine crystals");
@@ -314,5 +313,44 @@ public class LabGameTests {
 			h.assertTrue(d < start - 1.5, "item should be pulled closer (" + start + " -> " + d + ")");
 			p.discard();
 		});
+	}
+
+	/** An item the player just threw flies away from them while it's on pickup delay; the charm doesn't pull it back. */
+	@GameTest(maxTicks = 40)
+	public void charmLetsThrownItemsGo(GameTestHelper h) {
+		floor(h);
+		ServerPlayer p = player(h);
+		Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
+		p.teleportTo(at.x, at.y, at.z);
+		ItemStack charm = new ItemStack(LLContent.CHARM);
+		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+		tag.putString("metal", "cr_iii");
+		tag.putString("ligand", "water");
+		tag.putInt("unpaired", 3);
+		charm.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+		p.getInventory().add(charm);
+		ItemEntity item = h.spawnItem(Items.DIAMOND, new Vec3(4.5, 1, 4.5));
+		item.setDeltaMovement(Vec3.ZERO);
+		item.setThrower(p);
+		item.setPickUpDelay(1000);
+		double start = item.position().distanceTo(p.position());
+		h.onEachTick(() -> LigandLab.charmPull(p));
+		h.runAtTickTime(20, () -> {
+			double d = item.position().distanceTo(p.position());
+			h.assertTrue(d > start - 0.5, "a just-thrown item isn't pulled back (" + start + " -> " + d + ")");
+			p.discard();
+			h.succeed();
+		});
+	}
+
+	/** Unknown metal or ligand names in a crystal's custom data read as the defaults instead of breaking its name and tooltip. */
+	@GameTest(maxTicks = 20)
+	public void unknownCrystalDataFallsBack(GameTestHelper h) {
+		ItemStack odd = CrystalItems.crystal("unobtainium", "custard", 1, 1);
+		h.assertTrue(CrystalItems.metal(odd).equals(Chemistry.DEFAULT_METAL), "metal falls back: " + CrystalItems.metal(odd));
+		h.assertTrue(CrystalItems.ligand(odd).equals(Chemistry.DEFAULT_LIGAND), "ligand falls back: " + CrystalItems.ligand(odd));
+		h.assertTrue(!odd.getHoverName().getString().isEmpty(), "it still has a name");
+		h.assertTrue(CrystalItems.describe("unobtainium", "custard") != null, "and a tooltip line");
+		h.succeed();
 	}
 }

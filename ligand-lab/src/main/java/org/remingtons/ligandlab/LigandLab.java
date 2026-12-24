@@ -30,7 +30,7 @@ public final class LigandLab implements ModInitializer {
 		LOG.info("Midway Misc: Ligand Lab loaded");
 	}
 
-	/** A paramagnetic charm anywhere in the inventory pulls nearby dropped items toward the player. */
+	/** A paramagnetic charm anywhere in the inventory pulls nearby dropped items toward the player, except ones they just threw. */
 	public static void charmPull(ServerPlayer player) {
 		double radius = 0;
 		Inventory inv = player.getInventory();
@@ -45,6 +45,10 @@ public final class LigandLab implements ModInitializer {
 		}
 		Vec3 target = player.position().add(0, 0.6, 0);
 		for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(radius))) {
+			if (item.hasPickUpDelay() && item.getOwner() == player) {
+				// just thrown by this player: let it fly
+				continue;
+			}
 			Vec3 to = target.subtract(item.position());
 			double d = to.length();
 			if (d > 0.3 && d <= radius + 0.5) {
