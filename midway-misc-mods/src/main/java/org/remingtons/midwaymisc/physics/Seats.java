@@ -7,7 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import org.remingtons.midwaymisc.logic.Facing;
 import org.remingtons.midwaymisc.logic.RailShapeLite;
 
-/** Seat placement shared by server and client. */
+/** Where riders sit in a roadster. */
 public final class Seats {
 	public static final double SPACING = 4.5 / 16.0; // seat centers in the model are 4.5 px either side
 	public static final double LOWER = 2.0 / 16.0;

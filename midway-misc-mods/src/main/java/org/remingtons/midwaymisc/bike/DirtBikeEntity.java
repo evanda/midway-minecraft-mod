@@ -1,6 +1,5 @@
 package org.remingtons.midwaymisc.bike;
 
-import com.mojang.datafixers.util.Pair;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
@@ -76,17 +75,6 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 	/** Degrees turned last tick, for the model's lean. */
 	public float lastTurn;
 
-	/** Client only: wheel rotation in radians, this tick and last, for the model. */
-	public float wheelSpin;
-	public float wheelSpinO;
-	/** Set by the client: starts this bike's engine sound. The server leaves it empty. */
-	public static java.util.function.Consumer<DirtBikeEntity> engineSoundStarter = bike -> {
-	};
-	private boolean engineSoundOn;
-	/** Client only: smoothed lean in degrees, this tick and last. */
-	public float lean;
-	public float leanO;
-
 	public DirtBikeEntity(EntityType<? extends DirtBikeEntity> type, Level level) {
 		super(type, level);
 	}
@@ -152,23 +140,6 @@ public class DirtBikeEntity extends LivingEntity implements PolymerEntity {
 			if (getItemBySlot(EquipmentSlot.SADDLE).isEmpty()) {
 				setItemSlot(EquipmentSlot.SADDLE, hiddenSaddle());
 			}
-		}
-		if (level().isClientSide()) {
-			double dx = getX() - xo;
-			double dz = getZ() - zo;
-			double rad = getYRot() * Mth.DEG_TO_RAD;
-			double along = -Math.sin(rad) * dx + Math.cos(rad) * dz;
-			wheelSpinO = wheelSpin;
-			wheelSpin += (float) (along / 0.375);
-			leanO = lean;
-			float turn = Mth.wrapDegrees(getYRot() - yRotO);
-			float target = (float) BikeMath.lean(turn, Math.hypot(dx, dz), Configs.get().bikeTopSpeed);
-			lean += (target - lean) * 0.35F;
-			boolean ridden = !getPassengers().isEmpty();
-			if (ridden && !engineSoundOn) {
-				engineSoundStarter.accept(this);
-			}
-			engineSoundOn = ridden;
 		}
 	}
 

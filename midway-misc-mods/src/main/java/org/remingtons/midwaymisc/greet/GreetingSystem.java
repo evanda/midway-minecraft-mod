@@ -18,9 +18,9 @@ import org.remingtons.midwaymisc.config.Configs;
 import org.remingtons.midwaymisc.config.RoadsterConfig;
 import org.remingtons.midwaymisc.logic.PassDetector;
 
-/** Server side of the headlight greeting: spots rideable carts passing each other and tells nearby players. */
+/** The headlight greeting: spots roadsters passing each other and flashes both sets of headlights (CartLook). */
 public final class GreetingSystem {
-	/** Called on every greeting, after the packets go out. For tests. */
+	/** Called on every greeting, after both carts flash. For tests. */
 	public interface Listener {
 		void greeted(ServerLevel level, Minecart a, Minecart b);
 	}

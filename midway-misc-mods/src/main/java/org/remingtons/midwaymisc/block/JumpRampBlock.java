@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.remingtons.midwaymisc.bike.DirtBikeEntity;
 
@@ -36,26 +35,6 @@ public class JumpRampBlock extends HorizontalDirectionalBlock implements Polymer
 
 	public static final double KICK = 0.3;
 	public static final double KICK_PER_BPS = 0.01;
-	/** Collision as three steps rising toward FACING, so bikes climb it smoothly. */
-	private static final VoxelShape[] SHAPES = new VoxelShape[4];
-
-	static {
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			VoxelShape s = Shapes.empty();
-			for (int i = 0; i < 3; i++) {
-				double lo = i * 16.0 / 3, hi = (i + 1) * 16.0 / 3, h = (i + 1) * 4.0 + 2;
-				VoxelShape step = switch (d) {
-					case NORTH -> Block.box(0, 0, 16 - hi, 16, h, 16 - lo);
-					case SOUTH -> Block.box(0, 0, lo, 16, h, hi);
-					case WEST -> Block.box(16 - hi, 0, 0, 16 - lo, h, 16);
-					default -> Block.box(lo, 0, 0, hi, h, 16);
-				};
-				s = Shapes.or(s, step);
-			}
-			SHAPES[d.get2DDataValue()] = s;
-		}
-	}
-
 	public JumpRampBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));

@@ -58,7 +58,7 @@ public final class RaceData {
 		public String owner;
 		/** The owner's name when they placed it, for messages. */
 		public String ownerName;
-		/** Leaderboard boards showing this course (facing unused). */
+		/** Leaderboards showing this course. Each one's {@code facing} holds its dimension instead. */
 		public List<Gate> boards = new ArrayList<>();
 
 		/** True if the player with this UUID placed the course's controller. */
