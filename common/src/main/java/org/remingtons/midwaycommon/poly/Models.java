@@ -1,4 +1,4 @@
-package org.remingtons.ligandlab.poly;
+package org.remingtons.midwaycommon.poly;
 
 import eu.pb4.polymer.blocks.api.BlockModelType;
 import eu.pb4.polymer.blocks.api.PolymerBlockModel;
@@ -10,7 +10,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Reserves vanilla block states that plain games draw with our block models. */
+/**
+ * Reserves vanilla block states that plain games draw with our block models.
+ *
+ * <p>Shared source: the template lives in {@code common/src/main/java} and {@code gradle/mod.gradle} copies it into
+ * each mod under that mod's own package. Edit the template, not the copy in {@code build/}.
+ */
 public final class Models {
 	private Models() {
 	}

@@ -1,4 +1,4 @@
-package org.remingtons.heattreat.help;
+package org.remingtons.midwaycommon.help;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -12,12 +12,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
- * One advancement trigger for everything our code notices: {@code "trigger": "heat_treat:event"} with
- * {@code "conditions": {"event": "jump_gap"}}.
+ * One advancement trigger for everything our code notices: {@code "trigger": "@MOD_ID@:event"} with
+ * {@code "conditions": {"event": "<event name>"}}, fired from code with {@link #fire}.
+ *
+ * <p>Shared source: the template lives in {@code common/src/main/java} and {@code gradle/mod.gradle} copies it into
+ * each mod under that mod's own package and namespace. Edit the template, not the copy in {@code build/}.
  */
 public class EventTrigger extends SimpleCriterionTrigger<EventTrigger.Instance> {
 	public static final EventTrigger INSTANCE = Registry.register(BuiltInRegistries.TRIGGER_TYPES,
-			Identifier.fromNamespaceAndPath("heat_treat", "event"), new EventTrigger());
+			Identifier.fromNamespaceAndPath("@MOD_ID@", "event"), new EventTrigger());
 
 	@Override
 	public Codec<Instance> codec() {
