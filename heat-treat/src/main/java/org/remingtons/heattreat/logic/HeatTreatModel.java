@@ -149,21 +149,28 @@ public final class HeatTreatModel {
 		return max - (max - t0) * Math.exp(-ticks / (double) tau);
 	}
 
+	/** Where each glow starts, in degrees C. Must match GLOWS in tools/gen_heat_treat.py (the item models' thresholds). */
+	public static final int[] GLOW_STARTS = {475, 650, 780, 900};
+	private static final String[] GLOWS = {"dull_red", "cherry_red", "orange", "yellow"};
+
 	/** The glow name for a temperature: none, dull red, cherry red, orange or yellow. */
 	public static String glow(double t) {
-		if (t < 475) {
-			return "none";
+		for (int i = GLOW_STARTS.length - 1; i >= 0; i--) {
+			if (t >= GLOW_STARTS[i]) {
+				return GLOWS[i];
+			}
 		}
-		if (t < 650) {
-			return "dull_red";
+		return "none";
+	}
+
+	/** The temperature where the current glow starts (0 for none): what the item model's range dispatch reads. */
+	public static int glowStart(double t) {
+		for (int i = GLOW_STARTS.length - 1; i >= 0; i--) {
+			if (t >= GLOW_STARTS[i]) {
+				return GLOW_STARTS[i];
+			}
 		}
-		if (t < 780) {
-			return "cherry_red";
-		}
-		if (t < 900) {
-			return "orange";
-		}
-		return "yellow";
+		return 0;
 	}
 
 	/** What the steel is made of, by state: the tooltip's microstructure line. */

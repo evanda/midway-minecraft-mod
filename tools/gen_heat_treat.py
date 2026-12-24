@@ -143,6 +143,7 @@ SHAPES = {
 }
 STICK, STICK_D = (137, 103, 58), (100, 74, 40)
 TOOL_METALS = {"bronze": METAL["bronze"], "steel": (165, 170, 176), "stainless_steel": METAL["stainless_steel"], "cobalt_chrome": METAL["cobalt_chrome"]}
+# thresholds must match HeatTreatModel.GLOW_STARTS (HeatTreatModelTest checks the generated item models)
 GLOWS = [("dull_red", 475, (150, 30, 20)), ("cherry_red", 650, (215, 45, 25)), ("orange", 780, (255, 125, 25)), ("yellow", 900, (255, 225, 100))]
 
 

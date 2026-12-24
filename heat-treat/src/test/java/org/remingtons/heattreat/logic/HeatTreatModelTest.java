@@ -106,6 +106,29 @@ class HeatTreatModelTest {
 		assertEquals(AlloyLogic.fromJar().size(), AlloyLogic.get().size());
 	}
 
+	/** The hot tool models (from GLOWS in tools/gen_heat_treat.py) switch exactly where the forge's glow names change. */
+	@Test
+	void glowThresholdsMatchTheItemModels() throws Exception {
+		try (var in = getClass().getResourceAsStream("/assets/heat_treat/items/steel_pickaxe.json")) {
+			assertNotNull(in, "steel pickaxe item model on the classpath");
+			var root = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+					.getAsJsonObject().getAsJsonObject("model");
+			var entries = root.getAsJsonArray("entries");
+			assertEquals(HeatTreatModel.GLOW_STARTS.length, entries.size());
+			for (int i = 0; i < entries.size(); i++) {
+				var e = entries.get(i).getAsJsonObject();
+				int threshold = e.get("threshold").getAsInt();
+				assertEquals(HeatTreatModel.GLOW_STARTS[i], threshold);
+				String glow = HeatTreatModel.glow(threshold);
+				assertNotEquals(glow, HeatTreatModel.glow(threshold - 1), "glow changes at " + threshold);
+				assertTrue(e.getAsJsonObject("model").get("model").getAsString().endsWith("_" + glow), glow + " model at " + threshold);
+				assertEquals(threshold, HeatTreatModel.glowStart(threshold + 10));
+			}
+		}
+		assertEquals(0, HeatTreatModel.glowStart(HeatTreatModel.GLOW_STARTS[0] - 1));
+		assertEquals("none", HeatTreatModel.glow(HeatTreatModel.GLOW_STARTS[0] - 1));
+	}
+
 	@Test
 	void effectsStayInTheirRanges() {
 		assertEquals(0.7, HeatTreatModel.speedMultiplier(0), 1e-9);

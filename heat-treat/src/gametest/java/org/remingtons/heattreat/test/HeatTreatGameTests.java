@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -25,6 +26,7 @@ import org.remingtons.heattreat.block.ForgeBlockEntity;
 import org.remingtons.heattreat.block.OilCauldronBlock;
 import org.remingtons.heattreat.item.HeatState;
 import org.remingtons.heattreat.item.HeatTreating;
+import org.remingtons.heattreat.logic.HeatTreatModel.Medium;
 import org.remingtons.heattreat.logic.HeatTreatModel.State;
 import org.remingtons.heattreat.logic.HeatTreatModel.Temper;
 import org.remingtons.heattreat.logic.SteelData;
@@ -374,6 +376,57 @@ public class HeatTreatGameTests {
 		h.assertTrue(loaded.alloys() != null && !loaded.alloys().isEmpty(), "alloys.json found in the data packs");
 		h.assertTrue(loaded.steel().temperMax == SteelData.get().temperMax && loaded.steel().temperHeatTicks == SteelData.get().temperHeatTicks,
 				"the loaded numbers are the ones in use");
+		h.succeed();
+	}
+
+	/** Settling in the air: tempering only ever moves toward blue, and waits until the tool has cooled. */
+	@GameTest(maxTicks = 20)
+	public void settleTempersOnlyOnceCoolAndOnlyUpward(GameTestHelper h) {
+		HeatState blueWarmedToStraw = HeatTreating.settle(new HeatState("medium", "tempered", "blue", 220F, 0L, false, 220F), 4000);
+		h.assertTrue(blueWarmedToStraw.stateValue() == State.TEMPERED && blueWarmedToStraw.temperValue() == Temper.BLUE,
+				"a blue temper isn't undone by a gentler reheat: " + blueWarmedToStraw);
+		HeatState neverWarm = HeatTreating.settle(new HeatState("medium", "quenched", "none", 120F, 0L, false, 120F), 4000);
+		h.assertTrue(neverWarm.stateValue() == State.QUENCHED, "never warm enough to temper: " + neverWarm);
+		HeatState stillHot = HeatTreating.settle(new HeatState("medium", "quenched", "none", 280F, 0L, false, 280F), 5);
+		h.assertTrue(stillHot.stateValue() == State.QUENCHED, "not tempered until it cools below 150 C: " + stillHot);
+		HeatState strawToPurple = HeatTreating.settle(new HeatState("medium", "tempered", "straw", 280F, 0L, false, 280F), 4000);
+		h.assertTrue(strawToPurple.temperValue() == Temper.PURPLE, "a hotter reheat moves the temper on: " + strawToPurple);
+		h.succeed();
+	}
+
+	/** Quenching: hot enough hardens, too cool doesn't, and high-carbon steel in water cracks some of the time. */
+	@GameTest(maxTicks = 20)
+	public void quenchOutcomes(GameTestHelper h) {
+		long now = h.getLevel().getGameTime();
+		SteelData d = SteelData.get();
+		Item pickaxe = HTContent.TOOLS.get("steel_pickaxe");
+		ItemStack low = new ItemStack(pickaxe);
+		low.set(HTContent.HEAT, new HeatState("low", "as_forged", "none", 900F, now, true, 900F));
+		HeatTreating.QuenchResult r = HeatTreating.quench(low, now, Medium.WATER, RandomSource.create(1));
+		HeatState s = HeatTreating.get(low);
+		h.assertTrue(r == HeatTreating.QuenchResult.HARDENED && s.stateValue() == State.QUENCHED && !s.austenite() && s.temp() == d.waterTo,
+				"mild steel never cracks and hardens in water: " + r + " " + s);
+		ItemStack cool = new ItemStack(pickaxe);
+		cool.set(HTContent.HEAT, new HeatState("medium", "as_forged", "none", d.critical - 50F, now, true, 800F));
+		r = HeatTreating.quench(cool, now, Medium.OIL, RandomSource.create(1));
+		h.assertTrue(r == HeatTreating.QuenchResult.TOO_COOL && HeatTreating.get(cool).stateValue() == State.AS_FORGED,
+				"below the critical temperature it doesn't harden: " + r + " " + HeatTreating.get(cool));
+		int waterCracks = 0, oilCracks = 0;
+		for (int seed = 0; seed < 200; seed++) {
+			for (Medium m : Medium.values()) {
+				ItemStack high = new ItemStack(pickaxe);
+				high.set(HTContent.HEAT, new HeatState("high", "as_forged", "none", 900F, now, true, 900F));
+				if (HeatTreating.quench(high, now, m, RandomSource.create(seed)) == HeatTreating.QuenchResult.CRACKED) {
+					if (m == Medium.WATER) {
+						waterCracks++;
+					} else {
+						oilCracks++;
+					}
+				}
+			}
+		}
+		h.assertTrue(waterCracks > 10 && waterCracks < 80 && oilCracks < waterCracks,
+				"high carbon cracks about 20% in water, less in oil: water " + waterCracks + ", oil " + oilCracks + " of 200");
 		h.succeed();
 	}
 
