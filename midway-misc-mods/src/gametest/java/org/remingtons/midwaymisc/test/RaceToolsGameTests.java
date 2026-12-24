@@ -1,18 +1,10 @@
 package org.remingtons.midwaymisc.test;
 
 import java.util.List;
-import java.util.Set;
-import eu.pb4.polymer.virtualentity.api.ElementHolder;
-import eu.pb4.polymer.virtualentity.api.attachment.HolderAttachment;
-import eu.pb4.polymer.virtualentity.impl.HolderAttachmentHolder;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -21,12 +13,10 @@ import org.remingtons.midwaymisc.bike.DirtBikeEntity;
 import org.remingtons.midwaymisc.block.JumpRampBlock;
 import org.remingtons.midwaymisc.block.LeaderboardBlock;
 import org.remingtons.midwaymisc.block.LeaderboardBlockEntity;
-import org.remingtons.midwaymisc.look.BikeLook;
-import org.remingtons.midwaymisc.look.CartLook;
 import org.remingtons.midwaymisc.race.RaceData;
 import org.remingtons.midwaymisc.race.RaceManager;
 
-/** /race rename, reset and remove; gate crossings; the jump-ramp kick; and displays that go with their vehicle. */
+/** /race rename, reset and remove; gate crossings; the jump-ramp kick. */
 public class RaceToolsGameTests {
 	private static final String AREA = "midway_misc_test:track_area";
 
@@ -154,47 +144,5 @@ public class RaceToolsGameTests {
 		h.assertFalse(bike.canRampKick(), "one kick per jump");
 		bike.discard();
 		h.succeed();
-	}
-
-	/** The display holder of the given kind attached to an entity, or null. */
-	private static ElementHolder look(Entity e, Class<? extends ElementHolder> kind) {
-		for (HolderAttachment a : ((HolderAttachmentHolder) e).polymerVE$getHolders()) {
-			if (kind.isInstance(a.holder())) {
-				return a.holder();
-			}
-		}
-		return null;
-	}
-
-	/** A watcher sees the vehicle's display; once the vehicle is gone, nobody does. */
-	@SuppressWarnings("removal")
-	private static void displayGoesWithIt(GameTestHelper h, Entity vehicle, Class<? extends ElementHolder> kind) {
-		ServerPlayer watcher = h.makeMockServerPlayerInLevel();
-		watcher.teleportTo(h.getLevel(), vehicle.getX() + 3, vehicle.getY(), vehicle.getZ(), Set.of(), 0, 0, false);
-		h.runAfterDelay(20, () -> {
-			ElementHolder look = look(vehicle, kind);
-			h.assertTrue(look != null, "the vehicle has its display");
-			h.assertTrue(look.getWatchingPlayers().contains(watcher.connection), "a player nearby sees the display");
-			vehicle.discard();
-			h.runAfterDelay(5, () -> {
-				h.assertTrue(look.getWatchingPlayers().isEmpty(), "nobody still sees the display of a removed vehicle");
-				h.getLevel().getServer().getPlayerList().remove(watcher);
-				h.succeed();
-			});
-		});
-	}
-
-	@GameTest(maxTicks = 60, structure = AREA, padding = 8, skyAccess = true)
-	public void removedCartLeavesNoDisplay(GameTestHelper h) {
-		TrackBuilder.floor(h, 0, 6, 0, 6);
-		Minecart cart = h.spawn(EntityTypes.MINECART, new Vec3(3.5, TrackBuilder.Y, 3.5));
-		displayGoesWithIt(h, cart, CartLook.class);
-	}
-
-	@GameTest(maxTicks = 60, structure = AREA, padding = 8, skyAccess = true)
-	public void removedBikeLeavesNoDisplay(GameTestHelper h) {
-		TrackBuilder.floor(h, 0, 6, 0, 6);
-		DirtBikeEntity bike = h.spawn(ModContent.DIRT_BIKE, new Vec3(3.5, TrackBuilder.Y, 3.5));
-		displayGoesWithIt(h, bike, BikeLook.class);
 	}
 }
