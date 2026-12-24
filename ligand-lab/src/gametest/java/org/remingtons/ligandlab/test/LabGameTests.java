@@ -5,11 +5,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
@@ -33,7 +35,7 @@ public class LabGameTests {
 		return h.makeMockServerPlayerInLevel();
 	}
 
-	static void hold(ServerPlayer p, ItemStack stack) {
+	static void hold(Player p, ItemStack stack) {
 		p.setItemInHand(InteractionHand.MAIN_HAND, stack);
 	}
 
@@ -136,6 +138,58 @@ public class LabGameTests {
 			h.assertTrue(b.getItem(2).isEmpty(), "a potion of swiftness gives no salt");
 			h.assertTrue(b.getItem(0).is(Items.POTION), "the potion stays in the furnace");
 		});
+	}
+
+	/** A ligand can be changed while the salt dissolves, but not once the solution has formed or crystals are growing. */
+	@GameTest(maxTicks = 40)
+	public void ligandRefusedOnceDissolved(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		// a survival player, so a used item really is used up
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("cu_ii")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("chloride")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		h.useBlock(AT, p);
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		h.assertTrue(be.ligand().equals("ammonia"), "before it dissolves the ligand can still change: " + be.ligand());
+		be.testSetDissolved();
+		hold(p, new ItemStack(LLContent.LIGANDS.get("en")));
+		h.useBlock(AT, p);
+		h.assertTrue(be.ligand().equals("ammonia"), "once dissolved a new ligand is refused: " + be.ligand());
+		h.assertTrue(p.getMainHandItem().is(LLContent.LIGANDS.get("en")) && p.getMainHandItem().getCount() == 1,
+				"the refused ligand isn't used up");
+		h.runAfterDelay(3, () -> {
+			h.assertTrue(be.cooling(), "no heat, so it's cooling and growing");
+			h.useBlock(AT, p);
+			h.assertTrue(be.ligand().equals("ammonia"), "a new ligand is refused while crystals grow: " + be.ligand());
+			h.assertTrue(p.getMainHandItem().getCount() == 1, "the refused ligand still isn't used up");
+			h.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void duplicateSaltIsNotUsedUp(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		// a survival player, so a used item really is used up
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("ni_ii"), 2));
+		h.useBlock(AT, p);
+		h.assertTrue(p.getMainHandItem().getCount() == 1, "the first salt goes in");
+		h.useBlock(AT, p);
+		h.assertTrue(p.getMainHandItem().getCount() == 1, "the same salt again is refused and kept");
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		h.assertTrue(be.metal().equals("ni_ii"), "still nickel: " + be.metal());
+		h.assertTrue(be.color() == org.remingtons.ligandlab.chem.ComplexColor.of(Chemistry.get(), "ni_ii", "water"),
+				"a duplicate salt doesn't make it cloudy");
+		h.succeed();
 	}
 
 	/** Iron(III) with ammonia can't form a complex; it fails and empties. */

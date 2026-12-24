@@ -170,9 +170,13 @@ public class CrystallizerBlockEntity extends BlockEntity {
 			if (!solvent) {
 				return say(player, "ligand_lab.crystallizer.need_water");
 			}
+			if (metal.equals(salt.metal)) {
+				// more of the same salt changes nothing, so keep it
+				return say(player, "ligand_lab.crystallizer.salt_duplicate");
+			}
 			if (metal.isEmpty()) {
 				metal = salt.metal;
-			} else if (!metal.equals(salt.metal)) {
+			} else {
 				impure = true;
 			}
 			stack.consume(1, player);
@@ -182,6 +186,10 @@ public class CrystallizerBlockEntity extends BlockEntity {
 		if (stack.getItem() instanceof LigandItem lig) {
 			if (!solvent) {
 				return say(player, "ligand_lab.crystallizer.need_water");
+			}
+			if (dissolved >= CrystalGrowth.DISSOLVE_TICKS || cooling) {
+				// the complex has formed: a new ligand now would swap it without any heating
+				return say(player, "ligand_lab.crystallizer.ligand_too_late");
 			}
 			ligand = lig.ligand;
 			stack.consume(1, player);
