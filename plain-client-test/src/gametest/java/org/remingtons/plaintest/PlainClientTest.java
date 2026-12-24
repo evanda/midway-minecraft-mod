@@ -259,7 +259,9 @@ public class PlainClientTest implements FabricClientGameTest {
 					out.append(String.format("display@%.1f,%.1f,%.1f rides %s; ", d.getX(), d.getY(), d.getZ(),
 							d.getVehicle() == null ? "nothing" : d.getVehicle().getType().toShortString()));
 				}
-				if (e instanceof net.minecraft.world.entity.animal.equine.AbstractHorse || e instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) {
+				// a bike is an invisible horse; a visible horse or donkey is a wild one the world generated, with no model
+				boolean bike = e instanceof net.minecraft.world.entity.animal.equine.AbstractHorse && e.isInvisible();
+				if (bike || e instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) {
 					out.append(e.getType().toShortString()).append('=').append(e.getPassengers().size()).append(' ');
 					if (e.getPassengers().isEmpty()) {
 						out.append("MISSING ");
