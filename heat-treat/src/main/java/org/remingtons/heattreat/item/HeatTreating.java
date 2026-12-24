@@ -40,7 +40,8 @@ public final class HeatTreating {
 
 	/**
 	 * Brings a tool's state up to now as it cools in the air: hot steel that cools slowly without a quench is
-	 * normalized (as forged), and a quenched tool that was reheated gently is tempered once it cools.
+	 * normalized (as forged), a quenched tool that was reheated gently is tempered once it cools, and one reheated past
+	 * the temper range is over-tempered (annealed).
 	 */
 	public static HeatState settle(HeatState s, long now) {
 		SteelData d = SteelData.get();
@@ -48,7 +49,10 @@ public final class HeatTreating {
 		HeatState out = s;
 		if (s.austenite() && t < d.normalizeBelow) {
 			out = new HeatState(s.carbon(), State.AS_FORGED.key(), Temper.NONE.key(), (float) t, now, false, (float) t);
-		} else if (!s.austenite() && (s.stateValue() == State.QUENCHED || s.stateValue() == State.TEMPERED) && t < 150) {
+		} else if (HeatTreatModel.hardened(s.stateValue(), s.austenite()) && t < 150 && HeatTreatModel.overTempered(d, s.peak())) {
+			// reheated past the temper range without hardening again: soft, like annealed steel
+			out = new HeatState(s.carbon(), State.ANNEALED.key(), Temper.NONE.key(), (float) t, now, false, (float) t);
+		} else if (HeatTreatModel.hardened(s.stateValue(), s.austenite()) && t < 150) {
 			Temper reached = HeatTreatModel.temperFor(d, s.peak());
 			if (reached != Temper.NONE && reached.ordinal() > s.temperValue().ordinal()) {
 				out = new HeatState(s.carbon(), State.TEMPERED.key(), reached.key(), (float) t, now, false, (float) t);

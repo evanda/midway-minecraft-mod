@@ -13,7 +13,7 @@ import java.util.Map;
 public final class SteelData {
 	public int hardenAbove = 760, critical = 727, normalizeBelow = 650;
 	public int temperStraw = 200, temperBronze = 240, temperPurple = 265, temperBlue = 290, temperMax = 600;
-	public int airTicks = 800, forgeTicks = 3000, forgeHeatTicks = 300, forgeMax = 1100, waterTo = 20, oilTo = 60;
+	public int airTicks = 800, forgeTicks = 3000, forgeHeatTicks = 300, temperHeatTicks = 900, forgeMax = 1100, waterTo = 20, oilTo = 60;
 	/** "medium:quenched" or "high:blue" to {hardness, toughness} */
 	public final Map<String, int[]> properties = new HashMap<>();
 	public final Map<String, Double> chip = new HashMap<>();
@@ -48,6 +48,7 @@ public final class SteelData {
 		d.airTicks = c.get("air_ticks").getAsInt();
 		d.forgeTicks = c.get("forge_ticks").getAsInt();
 		d.forgeHeatTicks = c.get("forge_heat_ticks").getAsInt();
+		d.temperHeatTicks = c.has("temper_heat_ticks") ? c.get("temper_heat_ticks").getAsInt() : d.forgeHeatTicks;
 		d.forgeMax = c.get("forge_max").getAsInt();
 		d.waterTo = c.get("water_to").getAsInt();
 		d.oilTo = c.get("oil_to").getAsInt();

@@ -304,8 +304,8 @@ public class HeatTreatGameTests {
 		});
 	}
 
-	/** A quenched tool reheated to about 280 C and cooled is tempered purple or blue. */
-	@GameTest(maxTicks = 300)
+	/** A quenched tool reheated to about 280 C and cooled is tempered purple or blue. Hardened steel warms slowly. */
+	@GameTest(maxTicks = 400)
 	public void reheatingTempers(GameTestHelper h) {
 		floor(h);
 		h.setBlock(AT, HTContent.FORGE);
@@ -326,6 +326,44 @@ public class HeatTreatGameTests {
 			h.assertTrue(s.stateValue() == State.TEMPERED && s.temperValue().ordinal() >= Temper.PURPLE.ordinal(), "tempered: " + s);
 			p.discard();
 		});
+	}
+
+	/** Take a quenched pickaxe out as soon as it shows straw: it tempers straw, the hardest temper. */
+	@GameTest(maxTicks = 200)
+	public void temperToStraw(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		forge.testFuel(2000);
+		ServerPlayer p = player(h);
+		ItemStack pick = new ItemStack(HTContent.TOOLS.get("steel_pickaxe"));
+		long now = h.getLevel().getGameTime();
+		pick.set(HTContent.HEAT, new HeatState("high", "quenched", "none", 20F, now, false, 20F));
+		hold(p, pick);
+		h.useBlock(AT, p);
+		SteelData d = SteelData.get();
+		forge.testSetTemp(d.temperStraw - 15);
+		h.succeedWhen(() -> {
+			h.assertTrue(forge.temp() >= d.temperStraw + 5, "warming: " + forge.temp());
+			h.assertTrue(forge.temp() < d.temperBronze, "still straw when taken out: " + forge.temp());
+			hold(p, ItemStack.EMPTY);
+			h.useBlock(AT, p);
+			ItemStack out = find(p, s -> s.is(HTContent.TOOLS.get("steel_pickaxe")));
+			HeatState s = HeatTreating.settle(HeatTreating.get(out), h.getLevel().getGameTime() + 4000);
+			h.assertTrue(s.stateValue() == State.TEMPERED && s.temperValue() == Temper.STRAW, "tempered straw: " + s);
+			p.discard();
+		});
+	}
+
+	/** Reheated past the temper range (but not to hardening) and cooled: over-tempered, soft like annealed steel. */
+	@GameTest(maxTicks = 20)
+	public void overTemperingSoftens(GameTestHelper h) {
+		float hot = SteelData.get().temperMax + 50;
+		HeatState s = HeatTreating.settle(new HeatState("high", "quenched", "none", hot, 0L, false, hot), 4000);
+		h.assertTrue(s.stateValue() == State.ANNEALED, "over-tempered: " + s);
+		HeatState blue = HeatTreating.settle(new HeatState("high", "quenched", "none", 400F, 0L, false, 400F), 4000);
+		h.assertTrue(blue.stateValue() == State.TEMPERED && blue.temperValue() == Temper.BLUE, "blue below temper max: " + blue);
+		h.succeed();
 	}
 
 	/** Let the fire go out with a hot tool inside: annealed. */

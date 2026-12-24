@@ -57,7 +57,7 @@
       "image": "heat_treat:textures/guide/temper_colors.png",
       "image_width": 252,
       "image_height": 36,
-      "text": "Warm a quenched tool gently in the forge and take it out early. Hotter gives straw, then bronze, purple and blue: each step is a bit softer and much tougher."
+      "text": "Put a quenched tool back in a lit forge. Hardened steel warms slowly, and the forge reads out its colour: straw, then bronze, purple and blue, each a bit softer and much tougher. Take it out when it shows the one you want. Past 600°C it's over-tempered and cools soft."
     },
     {
       "heading": "Annealing and effects",

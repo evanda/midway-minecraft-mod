@@ -444,6 +444,7 @@ L.update({
     f"{NS}.medium.water": "water", f"{NS}.medium.oil": "oil",
     f"{NS}.chipped": "Your brittle tool chipped",
     f"{NS}.forge.status": "%s: %s°C, %s (%s)",
+    f"{NS}.forge.temper_colour": "%s temper colour", f"{NS}.forge.over_tempered": "past blue: over-tempered, going soft",
     f"{NS}.forge.lit": "fire lit", f"{NS}.forge.out": "fire out, cooling slowly",
     f"{NS}.forge.full": "The forge has all the fuel it can hold.",
     f"{NS}.forge.occupied": "Something is already in the forge. Take it out with an empty hand.",
