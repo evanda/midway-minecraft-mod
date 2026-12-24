@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
-/** The chemistry table (metals, ligands, colors), read from data/ligand_lab/chemistry/chemistry.json in the jar. */
+/** The chemistry table (metals, ligands, colors) from data/ligand_lab/chemistry/chemistry.json; a data pack can override it (see LLData). */
 public final class Chemistry {
 	public static final class Metal {
 		public String name;
@@ -41,16 +41,55 @@ public final class Chemistry {
 
 	private static Chemistry instance;
 
+	/** The table in use: a data pack's chemistry.json once the server has loaded it, otherwise the jar's copy. */
 	public static synchronized Chemistry get() {
 		if (instance == null) {
-			try (InputStream in = Chemistry.class.getResourceAsStream("/data/ligand_lab/chemistry/chemistry.json");
-					Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-				instance = new Gson().fromJson(r, Chemistry.class);
-			} catch (Exception e) {
-				throw new IllegalStateException("Ligand Lab: can't read chemistry.json", e);
-			}
+			instance = fromJar();
 		}
 		return instance;
+	}
+
+	/** Puts a loaded table in use (from a data pack reload); null goes back to the jar's copy. */
+	public static synchronized void use(Chemistry chem) {
+		instance = chem != null ? chem : fromJar();
+	}
+
+	/** The chemistry.json shipped in the jar. Pure Java, so unit tests read the same table the game does. */
+	public static Chemistry fromJar() {
+		try (InputStream in = Chemistry.class.getResourceAsStream("/data/ligand_lab/chemistry/chemistry.json");
+				Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+			return parse(r);
+		} catch (Exception e) {
+			throw new IllegalStateException("Ligand Lab: can't read chemistry.json", e);
+		}
+	}
+
+	/** Reads a chemistry table, filling in empty lists for missing sections; throws if it has no metals or ligands. */
+	public static Chemistry parse(Reader r) {
+		Chemistry c = new Gson().fromJson(r, Chemistry.class);
+		if (c == null || c.metals == null || c.metals.isEmpty() || c.ligands == null || c.ligands.isEmpty()) {
+			throw new IllegalArgumentException("chemistry.json needs at least one metal and one ligand");
+		}
+		if (c.tetrahedral_chlorides == null) {
+			c.tetrahedral_chlorides = List.of();
+		}
+		if (c.colors == null) {
+			c.colors = Map.of();
+		}
+		if (c.fails == null) {
+			c.fails = Map.of();
+		}
+		for (var e : c.metals.entrySet()) {
+			if (e.getValue() == null || e.getValue().symbol == null) {
+				throw new IllegalArgumentException("metal " + e.getKey() + " needs a symbol");
+			}
+		}
+		for (var e : c.ligands.entrySet()) {
+			if (e.getValue() == null || e.getValue().formula == null) {
+				throw new IllegalArgumentException("ligand " + e.getKey() + " needs a formula");
+			}
+		}
+		return c;
 	}
 
 	public static final String DEFAULT_METAL = "cu_ii";
