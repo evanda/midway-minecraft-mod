@@ -100,7 +100,6 @@ public final class GuideBook {
 				}
 				if (!p.items().isEmpty()) {
 					MutableComponent uses = Component.literal("Items: ").withStyle(ChatFormatting.DARK_GRAY);
-					List<String> names = new ArrayList<>();
 					for (int i = 0; i < p.items().size(); i++) {
 						String id = p.items().get(i);
 						Optional<String> key = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).map(it -> it.getDescriptionId());
@@ -108,7 +107,6 @@ public final class GuideBook {
 						if (i < p.items().size() - 1) {
 							uses.append(", ");
 						}
-						names.add(id);
 					}
 					lines.add(Component.empty());
 					lines.add(uses);

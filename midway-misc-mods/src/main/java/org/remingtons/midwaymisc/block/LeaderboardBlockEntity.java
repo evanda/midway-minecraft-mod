@@ -2,16 +2,16 @@ package org.remingtons.midwaymisc.block;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.remingtons.midwaymisc.ModContent;
 
-/** Which course the board shows, and the text lines the server last wrote for it (synced to players). */
+/**
+ * Which course the board shows, and the text lines the server last wrote for it. Players never get this block entity
+ * (Polymer keeps it on the server); {@link LeaderboardText} draws the lines for them.
+ */
 public class LeaderboardBlockEntity extends BlockEntity {
 	private String course = "";
 	private String text = "";
@@ -32,9 +32,6 @@ public class LeaderboardBlockEntity extends BlockEntity {
 		this.course = course;
 		this.text = String.join("\n", lines);
 		setChanged();
-		if (level != null) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-		}
 	}
 
 	@Override
@@ -49,15 +46,5 @@ public class LeaderboardBlockEntity extends BlockEntity {
 		super.loadAdditional(input);
 		course = input.getStringOr("Course", "");
 		text = input.getStringOr("Text", "");
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return saveCustomOnly(registries);
 	}
 }

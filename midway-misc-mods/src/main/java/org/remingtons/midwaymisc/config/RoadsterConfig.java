@@ -37,7 +37,7 @@ public final class RoadsterConfig {
 	public boolean bikePassenger = false;
 	public double bikeHopHeight = 2.25;
 	public int raceIdleTimeoutMinutes = 10;
-	// client
+	/** Draw minecarts as the roadster; false leaves them looking like plain minecarts. */
 	public boolean roadsterModel = true;
 
 	/** Clamp every value into its allowed range. Returns true if anything changed. */

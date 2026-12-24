@@ -27,7 +27,7 @@ public final class Configs {
 		return c;
 	}
 
-	/** Replace the live config (used by the config screen and tests) and save it. */
+	/** Replace the live config (used by /midwaymisc set and reload, and by tests) and save it. */
 	public static void set(RoadsterConfig cfg, boolean save) {
 		cfg.clamp();
 		current = cfg;

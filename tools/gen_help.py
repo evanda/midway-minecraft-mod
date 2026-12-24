@@ -111,7 +111,7 @@ chapter("midway_misc", "roadster", "Roadster", 10, "minecraft:minecart", [
     {"heading": "Your minecart is a roadster",
      "text": "Every minecart is now a little black two-seat roadster. Place it on rails like a normal minecart and push off or use powered rails. It runs about three times faster on straight track and slows a little in curves.",
      "items": ["minecraft:minecart", "minecraft:rail", "minecraft:powered_rail"]},
-    {"heading": "Jumping a gap", "image": "midway_misc:textures/guide/rail_gap.png", "image_width": 180, "image_height": 56,
+    {"heading": "Jumping a gap", "image": "midway_misc:textures/guide/rail_gap.png",
      "text": "Missing one rail? The roadster hops a single gap as long as it's moving. Two missing rails in a row still stop it."},
     {"heading": "Two seats",
      "text": "One player rides. A server operator can turn on a second seat beside the driver with /midwaymisc set twoSeats true."},
@@ -274,8 +274,7 @@ L3.update(adv(H, "anneal", "make_steel", "heat_treat:forge", "Slow Cooker", "Let
 L3.update(adv(H, "crack", "quench", "heat_treat:steel_scrap", "Snap!", "Crack a tool in the quench. Oil is gentler",
               event(H, "crack"), hidden=True))
 
-L.update({"item.midway_misc.guide": "Midway Misc Guide", "midway_misc.guide.contents": "Contents",
-          "midway_misc.guide.intro": "Pick a chapter. Arrow keys turn pages."})
+L.update({"item.midway_misc.guide": "Midway Misc Guide"})
 merge_lang(M, L)
 merge_lang(G, L2)
 merge_lang(H, L3)
