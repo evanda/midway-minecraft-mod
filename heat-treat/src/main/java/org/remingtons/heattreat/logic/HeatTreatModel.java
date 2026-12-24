@@ -92,6 +92,29 @@ public final class HeatTreatModel {
 		return Temper.BLUE;
 	}
 
+	/** Past the top of the temper range a hardened tool is over-tempered: it cools soft, like annealed steel. */
+	public static boolean overTempered(SteelData d, double peak) {
+		return peak > d.temperMax;
+	}
+
+	/** Quenched or tempered and not heated back up to hardening: the steel that tempering acts on. */
+	public static boolean hardened(State s, boolean austenite) {
+		return !austenite && (s == State.QUENCHED || s == State.TEMPERED);
+	}
+
+	/**
+	 * The forge's heating time constant. A hardened tool warms slowly until it passes the temper range, so each temper
+	 * colour lasts long enough to catch; anything else heats at the forge's normal rate.
+	 */
+	public static int heatTau(SteelData d, State s, boolean austenite, double t) {
+		return hardened(s, austenite) && t < d.temperMax ? d.temperHeatTicks : d.forgeHeatTicks;
+	}
+
+	/** True while a hardened tool is near or inside the temper bands, when the forge reports its colour often. */
+	public static boolean temperWatch(SteelData d, State s, boolean austenite, double t) {
+		return hardened(s, austenite) && t >= d.temperStraw - 20 && t <= d.temperMax + 20;
+	}
+
 	/** Mining speed multiplier: up to plus or minus 30 percent around hardness 50. */
 	public static double speedMultiplier(int hardness) {
 		return 1.0 + Math.max(-0.3, Math.min(0.3, 0.3 * (hardness - 50) / 50.0));
@@ -126,21 +149,28 @@ public final class HeatTreatModel {
 		return max - (max - t0) * Math.exp(-ticks / (double) tau);
 	}
 
+	/** Where each glow starts, in degrees C. Must match GLOWS in tools/gen_heat_treat.py (the item models' thresholds). */
+	public static final int[] GLOW_STARTS = {475, 650, 780, 900};
+	private static final String[] GLOWS = {"dull_red", "cherry_red", "orange", "yellow"};
+
 	/** The glow name for a temperature: none, dull red, cherry red, orange or yellow. */
 	public static String glow(double t) {
-		if (t < 475) {
-			return "none";
+		for (int i = GLOW_STARTS.length - 1; i >= 0; i--) {
+			if (t >= GLOW_STARTS[i]) {
+				return GLOWS[i];
+			}
 		}
-		if (t < 650) {
-			return "dull_red";
+		return "none";
+	}
+
+	/** The temperature where the current glow starts (0 for none): what the item model's range dispatch reads. */
+	public static int glowStart(double t) {
+		for (int i = GLOW_STARTS.length - 1; i >= 0; i--) {
+			if (t >= GLOW_STARTS[i]) {
+				return GLOW_STARTS[i];
+			}
 		}
-		if (t < 780) {
-			return "cherry_red";
-		}
-		if (t < 900) {
-			return "orange";
-		}
-		return "yellow";
+		return 0;
 	}
 
 	/** What the steel is made of, by state: the tooltip's microstructure line. */

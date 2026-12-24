@@ -126,7 +126,8 @@ public final class RaceManager {
 		tickCountdowns(level, tick);
 	}
 
-	static boolean crosses(RaceData.Gate g, Vec3 from, Vec3 to) {
+	/** True if moving from {@code from} to {@code to} passes through the gate's opening the way it faces. */
+	public static boolean crosses(RaceData.Gate g, Vec3 from, Vec3 to) {
 		Direction facing = Direction.byName(g.facing);
 		if (facing == null) {
 			facing = Direction.NORTH;
@@ -282,6 +283,27 @@ public final class RaceManager {
 
 	// ---- course info, boards, removal ----
 
+	/** True if this player may change the course: an operator, or the player who placed its controller. */
+	public static boolean mayChange(RaceData.Course c, ServerPlayer p) {
+		return CommandPermissionLevels.LEVEL_GAMEMASTERS.check(p.permissions()) || c.ownedBy(p.getUUID().toString());
+	}
+
+	/** The same for a command: an operator or the console, or the course's owner running it as a player. */
+	private static boolean mayChange(CommandSourceStack source, RaceData.Course c) {
+		if (CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions())) {
+			return true;
+		}
+		ServerPlayer p = source.getPlayer();
+		return p != null && c.ownedBy(p.getUUID().toString());
+	}
+
+	/** Says who may change the course: its owner by name and operators, or only operators for a course with no owner. */
+	public static Component notOwner(RaceData.Course c) {
+		return c.owner == null
+				? Component.translatable("midway_misc.race.not_owner_ops")
+				: Component.translatable("midway_misc.race.not_owner", c.ownerName == null ? "?" : c.ownerName);
+	}
+
 	public static void describe(RaceData.Course c, ServerPlayer p) {
 		p.sendSystemMessage(Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
 				Component.translatable("midway_misc.race.vehicles." + c.vehicles.name().toLowerCase())));
@@ -322,12 +344,47 @@ public final class RaceManager {
 		}
 	}
 
+	/** Removes the course whose controller was at this spot, if any. Called however the controller goes. */
 	public static void removeCourseAt(ServerLevel level, BlockPos pos) {
 		RaceData data = RaceData.get(level.getServer());
-		data.courseAt(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ()).ifPresent(c -> {
-			data.courses.remove(c.name);
-			data.save();
-		});
+		data.courseAt(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ())
+				.ifPresent(c -> removeCourse(level.getServer(), c));
+	}
+
+	/** Removes every course whose controller is inside the box (corners included), e.g. before /race place builds over it. */
+	public static void removeCoursesIn(ServerLevel level, BlockPos a, BlockPos b) {
+		RaceData data = RaceData.get(level.getServer());
+		String dim = level.dimension().identifier().toString();
+		for (RaceData.Course c : new ArrayList<>(data.courses.values())) {
+			if (c.dimension.equals(dim)
+					&& c.cx >= Math.min(a.getX(), b.getX()) && c.cx <= Math.max(a.getX(), b.getX())
+					&& c.cy >= Math.min(a.getY(), b.getY()) && c.cy <= Math.max(a.getY(), b.getY())
+					&& c.cz >= Math.min(a.getZ(), b.getZ()) && c.cz <= Math.max(a.getZ(), b.getZ())) {
+				removeCourse(level.getServer(), c);
+			}
+		}
+	}
+
+	/**
+	 * Forgets a course: its times, its countdown and its links to boards, which go blank. A new course that reuses the
+	 * name, including one /race place builds in the same spot, starts with an empty leaderboard.
+	 */
+	public static void removeCourse(MinecraftServer server, RaceData.Course c) {
+		RaceData data = RaceData.get(server);
+		data.removeCourse(c.name);
+		COUNTDOWNS.remove(c.name);
+		for (ServerLevel level : server.getAllLevels()) {
+			String dim = level.dimension().identifier().toString();
+			for (RaceData.Gate b : c.boards) {
+				BlockPos pos = new BlockPos(b.x, b.y, b.z);
+				if (dim.equals(b.facing) && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LeaderboardBlockEntity board
+						&& board.course().equals(c.name)) {
+					board.set("", List.of());
+				}
+			}
+		}
+		c.boards.clear();
+		data.save();
 	}
 
 	/** Drops runs and positions of players who have left the server, so they don't count as rivals or linger. */
@@ -360,16 +417,17 @@ public final class RaceManager {
 					startCountdown(p.level(), StringArgument.getString(ctx, "course"), p);
 					return 1;
 				})))
-				.then(Commands.literal("laps").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				// the course owner may change these too; edit() and rename() check
+				.then(Commands.literal("laps")
 						.then(Commands.argument("course", StringArgument.word())
 								.then(Commands.argument("laps", IntegerArgument.integer(1, 10)).executes(ctx -> edit(ctx, c ->
 										c.laps = IntegerArgument.getInteger(ctx, "laps"))))))
-				.then(Commands.literal("vehicles").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("vehicles")
 						.then(Commands.argument("course", StringArgument.word())
 								.then(Commands.literal("roadster").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.ROADSTER)))
 								.then(Commands.literal("bike").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.BIKE)))
 								.then(Commands.literal("both").executes(ctx -> edit(ctx, c -> c.vehicles = RaceData.Vehicles.BOTH)))))
-				.then(Commands.literal("rename").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("rename")
 						.then(Commands.argument("course", StringArgument.word())
 								.then(Commands.argument("name", StringArgument.word()).executes(RaceManager::rename))))
 				.then(Commands.literal("reset").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
@@ -396,6 +454,9 @@ public final class RaceManager {
 	private static int place(CommandContext<CommandSourceStack> ctx, boolean bikePark) {
 		ServerLevel level = ctx.getSource().getLevel();
 		BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+		// a course built over an old one replaces it: drop the old course first, so its name is free again
+		BlockPos[] area = CourseBuilders.area(origin, bikePark);
+		removeCoursesIn(level, area[0], area[1]);
 		RaceData data = RaceData.get(ctx.getSource().getServer());
 		String base = bikePark ? "bike_park" : "rail_circuit";
 		String name = base;
@@ -403,6 +464,13 @@ public final class RaceManager {
 			name = base + i;
 		}
 		RaceData.Course c = bikePark ? CourseBuilders.bikePark(level, origin, name) : CourseBuilders.railCircuit(level, origin, name);
+		ServerPlayer placer = ctx.getSource().getPlayer();
+		if (placer != null) {
+			// the operator who built it owns it, as if they had placed the controller
+			c.owner = placer.getUUID().toString();
+			c.ownerName = placer.getGameProfile().name();
+			data.save();
+		}
 		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.placed", c.name), true);
 		return 1;
 	}
@@ -439,6 +507,10 @@ public final class RaceManager {
 			ctx.getSource().sendFailure(Component.translatable("midway_misc.race.unknown", StringArgument.getString(ctx, "course")));
 			return 0;
 		}
+		if (!mayChange(ctx.getSource(), c)) {
+			ctx.getSource().sendFailure(notOwner(c));
+			return 0;
+		}
 		change.accept(c);
 		data.save();
 		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.describe", c.name, Math.max(0, c.gates.size() - 1), c.laps,
@@ -451,6 +523,10 @@ public final class RaceManager {
 		String from = StringArgument.getString(ctx, "course");
 		String to = StringArgument.getString(ctx, "name").toLowerCase();
 		RaceData.Course c = data.courses.get(from);
+		if (c != null && !mayChange(ctx.getSource(), c)) {
+			ctx.getSource().sendFailure(notOwner(c));
+			return 0;
+		}
 		if (c == null || data.courses.containsKey(to)) {
 			ctx.getSource().sendFailure(Component.translatable("midway_misc.race.rename_failed", from, to));
 			return 0;

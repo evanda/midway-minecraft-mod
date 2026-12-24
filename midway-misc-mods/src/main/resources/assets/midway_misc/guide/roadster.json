@@ -1,7 +1,6 @@
 {
   "title": "Roadster",
   "order": 10,
-  "icon": "minecraft:minecart",
   "pages": [
     {
       "heading": "Your minecart is a roadster",
@@ -15,8 +14,6 @@
     {
       "heading": "Jumping a gap",
       "image": "midway_misc:textures/guide/rail_gap.png",
-      "image_width": 180,
-      "image_height": 56,
       "text": "Missing one rail? The roadster hops a single gap as long as it's moving. Two missing rails in a row still stop it."
     },
     {

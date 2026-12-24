@@ -1,7 +1,6 @@
 {
   "title": "Alloys and Heat Treating",
   "order": 50,
-  "icon": "heat_treat:steel_pickaxe",
   "pages": [
     {
       "heading": "New ores",
@@ -16,7 +15,7 @@
     {
       "heading": "The Alloy Crucible",
       "recipe": "heat_treat:alloy_crucible",
-      "text": "Put fire under it and add metals in the right ratio (sneak to add a stack), let them melt, then use it with an empty hand to pour.\nBronze 3 copper : 1 tin. Brass 2 copper : 1 zinc. Cupronickel 3 copper : 1 nickel. Cobalt-chrome 2 cobalt : 1 chromium. Stainless 7 steel : 2 chromium : 1 nickel.",
+      "text": "Put fire under it and add metals in the right ratio (sneak to add a stack), let them melt, then use it with an empty hand to pour. Sneak-use it with an empty hand to tip the metals back out.\nBronze 3 copper : 1 tin. Brass 2 copper : 1 zinc. Cupronickel 3 copper : 1 nickel. Cobalt-chrome 2 cobalt : 1 chromium. Stainless 7 steel : 2 chromium : 1 nickel. Nickel, chromium and cobalt come from Ligand Lab.",
       "items": [
         "heat_treat:alloy_crucible",
         "heat_treat:bronze_ingot",
@@ -55,9 +54,7 @@
     {
       "heading": "Tempering",
       "image": "heat_treat:textures/guide/temper_colors.png",
-      "image_width": 252,
-      "image_height": 36,
-      "text": "Warm a quenched tool gently in the forge and take it out early. Hotter gives straw, then bronze, purple and blue: each step is a bit softer and much tougher."
+      "text": "Put a quenched tool back in a lit forge. Hardened steel warms slowly, and the forge reads out its colour: straw, then bronze, purple and blue, each a bit softer and much tougher. Take it out when it shows the one you want. Past 600°C it's over-tempered and cools soft."
     },
     {
       "heading": "Annealing and effects",

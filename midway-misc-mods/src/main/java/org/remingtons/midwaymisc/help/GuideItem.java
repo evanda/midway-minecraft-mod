@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The Midway Misc Guide. Plain games see a written book holding every chapter, which opens on their side with no
- * help from the server; the cover keeps our guide model.
+ * The Midway Misc Guide. Plain games see a written book holding every chapter, and using it tells their game to open
+ * that book; the cover keeps our guide model.
  */
 public class GuideItem extends Item implements PolymerItem {
 	public GuideItem(Properties properties) {

@@ -143,6 +143,7 @@ SHAPES = {
 }
 STICK, STICK_D = (137, 103, 58), (100, 74, 40)
 TOOL_METALS = {"bronze": METAL["bronze"], "steel": (165, 170, 176), "stainless_steel": METAL["stainless_steel"], "cobalt_chrome": METAL["cobalt_chrome"]}
+# thresholds must match HeatTreatModel.GLOW_STARTS (HeatTreatModelTest checks the generated item models)
 GLOWS = [("dull_red", 475, (150, 30, 20)), ("cherry_red", 650, (215, 45, 25)), ("orange", 780, (255, 125, 25)), ("yellow", 900, (255, 225, 100))]
 
 
@@ -275,11 +276,7 @@ write(A, "blockstates/forge.json", {"variants": {f"facing={f},lit={str(l).lower(
                                                  for f, r in ROT.items() for l in (False, True)}})
 write(A, "items/forge.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/forge"}})
 
-for lvl, tmpl in ((1, "template_cauldron_level1"), (2, "template_cauldron_level2"), (3, "template_cauldron_full")):
-    write(A, f"models/block/oil_cauldron_level{lvl}.json", {"parent": f"minecraft:block/{tmpl}", "textures": {
-        "bottom": "minecraft:block/cauldron_bottom", "content": f"{NS}:block/oil_still", "inside": "minecraft:block/cauldron_inner",
-        "particle": "minecraft:block/cauldron_side", "side": "minecraft:block/cauldron_side", "top": "minecraft:block/cauldron_top"}})
-write(A, "blockstates/oil_cauldron.json", {"variants": {f"level={l}": {"model": f"{NS}:block/oil_cauldron_level{l}"} for l in (1, 2, 3)}})
+# the oil cauldron is a vanilla cauldron for players; its oil is the hand-made models/display/oil_surface_* (no block model)
 
 FLAT = ["raw_tin", "raw_zinc", "steel_scrap", "quench_oil"] + [f"{n}_ingot" for n in ("tin", "zinc", "bronze", "brass", "cupronickel", "mild_steel",
                                                                                       "medium_carbon_steel", "high_carbon_steel", "stainless_steel", "cobalt_chrome")]
@@ -444,6 +441,7 @@ L.update({
     f"{NS}.medium.water": "water", f"{NS}.medium.oil": "oil",
     f"{NS}.chipped": "Your brittle tool chipped",
     f"{NS}.forge.status": "%s: %s°C, %s (%s)",
+    f"{NS}.forge.temper_colour": "%s temper colour", f"{NS}.forge.over_tempered": "past blue: over-tempered, going soft",
     f"{NS}.forge.lit": "fire lit", f"{NS}.forge.out": "fire out, cooling slowly",
     f"{NS}.forge.full": "The forge has all the fuel it can hold.",
     f"{NS}.forge.occupied": "Something is already in the forge. Take it out with an empty hand.",

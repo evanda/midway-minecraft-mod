@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "  I",
+    " IS",
+    "ISS"
+  ],
+  "result": {
+    "id": "midway_misc:jump_ramp",
+    "count": 2
+  }
+}

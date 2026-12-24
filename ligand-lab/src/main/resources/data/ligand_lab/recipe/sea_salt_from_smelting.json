@@ -2,7 +2,15 @@
   "type": "minecraft:smelting",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": "minecraft:potion",
+  "ingredient": {
+    "fabric:type": "fabric:components",
+    "base": "minecraft:potion",
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    }
+  },
   "result": {
     "id": "ligand_lab:sea_salt"
   }

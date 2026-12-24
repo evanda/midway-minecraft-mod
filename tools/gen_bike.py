@@ -13,8 +13,12 @@ wheel larger than the rear. No lettering anywhere.
 Model space: pixels, -Y up, ground at y=0, the bike's front is -X (the renderer flips X and Y), +Z is the
 rider's right side.
 """
+import sys
 from pathlib import Path
 from PIL import Image
+
+# so `python3 -I tools/gen_bike.py` (which leaves this folder off the import path) still finds gen_textures
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from gen_textures import faces, pack, fill, java_box
 

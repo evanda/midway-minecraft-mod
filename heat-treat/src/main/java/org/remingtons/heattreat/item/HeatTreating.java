@@ -40,7 +40,8 @@ public final class HeatTreating {
 
 	/**
 	 * Brings a tool's state up to now as it cools in the air: hot steel that cools slowly without a quench is
-	 * normalized (as forged), and a quenched tool that was reheated gently is tempered once it cools.
+	 * normalized (as forged), a quenched tool that was reheated gently is tempered once it cools, and one reheated past
+	 * the temper range is over-tempered (annealed).
 	 */
 	public static HeatState settle(HeatState s, long now) {
 		SteelData d = SteelData.get();
@@ -48,7 +49,10 @@ public final class HeatTreating {
 		HeatState out = s;
 		if (s.austenite() && t < d.normalizeBelow) {
 			out = new HeatState(s.carbon(), State.AS_FORGED.key(), Temper.NONE.key(), (float) t, now, false, (float) t);
-		} else if (!s.austenite() && (s.stateValue() == State.QUENCHED || s.stateValue() == State.TEMPERED) && t < 150) {
+		} else if (HeatTreatModel.hardened(s.stateValue(), s.austenite()) && t < 150 && HeatTreatModel.overTempered(d, s.peak())) {
+			// reheated past the temper range without hardening again: soft, like annealed steel
+			out = new HeatState(s.carbon(), State.ANNEALED.key(), Temper.NONE.key(), (float) t, now, false, (float) t);
+		} else if (HeatTreatModel.hardened(s.stateValue(), s.austenite()) && t < 150) {
 			Temper reached = HeatTreatModel.temperFor(d, s.peak());
 			if (reached != Temper.NONE && reached.ordinal() > s.temperValue().ordinal()) {
 				out = new HeatState(s.carbon(), State.TEMPERED.key(), reached.key(), (float) t, now, false, (float) t);
@@ -71,9 +75,12 @@ public final class HeatTreating {
 		updateGlow(stack, tempNow(settled, now));
 	}
 
-	/** Stores the temperature in custom model data so the item model can pick a glowing texture. */
+	/**
+	 * Stores where the current glow starts in custom model data, so the item model picks the glowing texture that
+	 * matches the forge's readout. It changes only when the glow does, so displays aren't resent as the heat creeps.
+	 */
 	public static void updateGlow(ItemStack stack, double t) {
-		float shown = t < 450 ? 0F : (float) (Math.round(t / 25.0) * 25);
+		float shown = HeatTreatModel.glowStart(t);
 		CustomModelData cur = stack.get(DataComponents.CUSTOM_MODEL_DATA);
 		float old = cur == null || cur.floats().isEmpty() ? 0F : cur.floats().get(0);
 		if (old != shown) {

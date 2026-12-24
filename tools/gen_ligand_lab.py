@@ -209,9 +209,12 @@ for m in METALS:
         t = "minecraft:blasting" if kind.startswith("blasting") else "minecraft:smelting"
         write(D, f"{NS}/recipe/{m}_ingot_from_{kind}.json", {"type": t, "cookingtime": 100 if t.endswith("blasting") else 200,
                                                              "experience": 0.7, "ingredient": src, "result": {"id": f"{NS}:{m}_ingot"}})
+# only a water bottle boils down to salt, not any potion: Fabric API's components ingredient checks the contents
+WATER_BOTTLE = {"fabric:type": "fabric:components", "base": "minecraft:potion",
+                "components": {"minecraft:potion_contents": {"potion": "minecraft:water"}}}
 for kind, t, time in (("smelting", "minecraft:smelting", 200), ("campfire", "minecraft:campfire_cooking", 600)):
     write(D, f"{NS}/recipe/sea_salt_from_{kind}.json", {"type": t, "cookingtime": time, "experience": 0.1,
-                                                        "ingredient": "minecraft:potion", "result": {"id": f"{NS}:sea_salt"}})
+                                                        "ingredient": WATER_BOTTLE, "result": {"id": f"{NS}:sea_salt"}})
 shapeless("oxalic_acid", ["minecraft:sugar", "minecraft:redstone"], f"{NS}:oxalic_acid", 2)
 shapeless("ammonia_flask", ["minecraft:bone_meal", "minecraft:bone_meal", "minecraft:glass_bottle", "minecraft:coal"], f"{NS}:ammonia_flask")
 shapeless("ethylenediamine", [f"{NS}:ammonia_flask", "minecraft:dried_kelp"], f"{NS}:ethylenediamine")

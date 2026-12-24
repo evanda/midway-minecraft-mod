@@ -59,14 +59,10 @@ public final class HTContent {
 	public static final DataComponentType<HeatState> HEAT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("heat"),
 			DataComponentType.<HeatState>builder().persistent(HeatState.CODEC).networkSynchronized(HeatState.STREAM_CODEC).build());
 
-	private static final BlockBehaviour.Properties STONE_ORE = BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-			.requiresCorrectToolForDrops().strength(3.0F, 3.0F);
-	private static final BlockBehaviour.Properties DEEP_ORE = BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
-			.requiresCorrectToolForDrops().strength(4.5F, 3.0F).sound(BlockSoundSets.DEEPSLATE);
-	public static final Block TIN_ORE = block("tin_ore", Block::new, STONE_ORE);
-	public static final Block DEEPSLATE_TIN_ORE = block("deepslate_tin_ore", Block::new, DEEP_ORE);
-	public static final Block ZINC_ORE = block("zinc_ore", Block::new, STONE_ORE);
-	public static final Block DEEPSLATE_ZINC_ORE = block("deepslate_zinc_ore", Block::new, DEEP_ORE);
+	public static final Block TIN_ORE = block("tin_ore", Block::new, stoneOre());
+	public static final Block DEEPSLATE_TIN_ORE = block("deepslate_tin_ore", Block::new, deepOre());
+	public static final Block ZINC_ORE = block("zinc_ore", Block::new, stoneOre());
+	public static final Block DEEPSLATE_ZINC_ORE = block("deepslate_zinc_ore", Block::new, deepOre());
 
 	public static final Item RAW_TIN = item("raw_tin", Item::new);
 	public static final Item RAW_ZINC = item("raw_zinc", Item::new);
@@ -84,12 +80,10 @@ public final class HTContent {
 	public static final Item STEEL_SCRAP = item("steel_scrap", p -> new AlloyIngotItem("heat_treat.tooltip.scrap", p));
 	public static final Item QUENCH_OIL = item("quench_oil", p -> new AlloyIngotItem("heat_treat.tooltip.quench_oil", p.stacksTo(16)));
 
-	private static final BlockBehaviour.Properties METAL = BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F)
-			.sound(BlockSoundSets.METAL);
-	public static final Block BRONZE_BLOCK = block("bronze_block", Block::new, METAL.mapColor(MapColor.COLOR_ORANGE));
-	public static final Block BRASS_BLOCK = block("brass_block", Block::new, METAL.mapColor(MapColor.GOLD));
-	public static final Block CUPRONICKEL_BLOCK = block("cupronickel_block", Block::new, METAL.mapColor(MapColor.METAL));
-	public static final Block STEEL_BLOCK = block("steel_block", Block::new, METAL.mapColor(MapColor.METAL));
+	public static final Block BRONZE_BLOCK = block("bronze_block", Block::new, metal(MapColor.COLOR_ORANGE));
+	public static final Block BRASS_BLOCK = block("brass_block", Block::new, metal(MapColor.GOLD));
+	public static final Block CUPRONICKEL_BLOCK = block("cupronickel_block", Block::new, metal(MapColor.METAL));
+	public static final Block STEEL_BLOCK = block("steel_block", Block::new, metal(MapColor.METAL));
 
 	public static final Block ALLOY_CRUCIBLE = block("alloy_crucible", AlloyCrucibleBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.0F).noOcclusion().lightLevel(AlloyCrucibleBlock::light));
@@ -176,6 +170,20 @@ public final class HTContent {
 
 	private static Item ingot(String name) {
 		return item(name, p -> new AlloyIngotItem("heat_treat.tooltip." + name, p));
+	}
+
+	// a fresh Properties per block: Properties is a mutable builder, and registerBlock sets each block's id on it
+	private static BlockBehaviour.Properties stoneOre() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F);
+	}
+
+	private static BlockBehaviour.Properties deepOre() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).requiresCorrectToolForDrops().strength(4.5F, 3.0F)
+				.sound(BlockSoundSets.DEEPSLATE);
+	}
+
+	private static BlockBehaviour.Properties metal(MapColor color) {
+		return BlockBehaviour.Properties.of().mapColor(color).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(BlockSoundSets.METAL);
 	}
 
 	private static Item item(String name, Function<Item.Properties, Item> factory) {

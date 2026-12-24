@@ -93,6 +93,40 @@ public class BikeGameTests {
 		});
 	}
 
+	@SuppressWarnings("removal")
+	@GameTest(maxTicks = 40, structure = "midway_misc_test:track_area", padding = 8, skyAccess = true)
+	public void dyeingAPlacedBikeEarnsFreshPaint(GameTestHelper h) {
+		DirtBikeEntity bike = bike(h);
+		net.minecraft.server.level.ServerPlayer p = h.makeMockServerPlayerInLevel();
+		var paint = h.getLevel().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("midway_misc", "paint_bike"));
+		h.assertTrue(paint != null, "the paint_bike advancement loaded");
+		h.assertFalse(p.getAdvancements().getOrStartProgress(paint).isDone(), "not earned yet");
+		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.pick(DyeColor.LIME), 1));
+		bike.interact(p, InteractionHand.MAIN_HAND, bike.position());
+		h.assertTrue(p.getAdvancements().getOrStartProgress(paint).isDone(), "dyeing a placed bike earns Fresh Paint");
+		h.getLevel().getServer().getPlayerList().remove(p);
+		h.succeed();
+	}
+
+	/**
+	 * A rider's own game drives a ridden bike, like a horse: the server never simulates its movement, so vanilla's
+	 * travelRidden never calls the bike's travel() while someone rides it.
+	 */
+	@SuppressWarnings("removal")
+	@GameTest(maxTicks = 20, structure = "midway_misc_test:track_area", padding = 8, skyAccess = true)
+	public void serverNeverDrivesARiddenBike(GameTestHelper h) {
+		DirtBikeEntity bike = bike(h);
+		h.assertTrue(bike.canSimulateMovement(), "the server moves an empty bike (it falls and settles)");
+		net.minecraft.server.level.ServerPlayer p = h.makeMockServerPlayerInLevel();
+		h.assertTrue(p.startRiding(bike, false, true), "the rider gets on");
+		h.assertTrue(bike.getControllingPassenger() == p, "the rider steers");
+		h.assertFalse(bike.canSimulateMovement(), "the server should leave a ridden bike to its rider's game");
+		p.stopRiding();
+		h.getLevel().getServer().getPlayerList().remove(p);
+		bike.discard();
+		h.succeed();
+	}
+
 	@GameTest(maxTicks = 20, structure = "midway_misc_test:track_area", padding = 8, skyAccess = true)
 	public void recipesAreLoaded(GameTestHelper h) {
 		var recipes = h.getLevel().getServer().getRecipeManager();

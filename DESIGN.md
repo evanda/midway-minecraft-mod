@@ -590,7 +590,7 @@ One JSON file on the server, `config/midway_misc.json`, read with Gson (already 
 | `raceIdleTimeoutMinutes` | 10 | 2 to 60 | |
 | `roadsterModel` | true | true or false | Shows carts as roadsters; false leaves plain minecarts. Applies to carts as they load |
 
-Ligand Lab and Heat Treat keep their tuning in JSON files (`data/ligand_lab/chemistry/chemistry.json`, `data/heat_treat/heat_treat/steel.json` and `alloys.json`) rather than this config. As built they are read once from the mod jar, so a data pack can't override them yet; making them reloadable is an open issue.
+Ligand Lab and Heat Treat keep their tuning in JSON files (`data/ligand_lab/chemistry/chemistry.json`, `data/heat_treat/heat_treat/steel.json` and `alloys.json`) rather than this config. Since the December 2026 audit they load through data packs: a pack with the same path overrides the jar's copy, and `/reload` picks up changes.
 
 **Mod Menu screen:** removed in 2.0.0 along with every client-side piece; settings are the `/midwaymisc` command.
 
@@ -868,7 +868,7 @@ Changes made while building, kept here so the plan matches the code.
 - **Races:** the Race Controller has no screen. Used while riding, it starts a group countdown for riders at the start gate. Used on foot, it cycles which vehicles may race (sneak-use cycles the laps) and shows the course. `/race` commands do the rest, and `/race start <course>` starts a countdown from anywhere. `/race place bike_park` and `/race place rail_circuit` build the two ready-made courses in code instead of from structure files.
 - **Leaderboard:** a 2 x 2 block board so the names fit.
 - **Jump ramp:** the upward kick is 0.3 + 0.01 x speed in blocks per second (the plan said 0.6 + 0.02, which threw bikes far too high).
-- **Ligand Lab chemistry values** ship inside the mod as `data/ligand_lab/chemistry/chemistry.json` (metals, ligands, colors and failures in one file). It is read once from the jar, so a datapack with the same path does not override it yet.
+- **Ligand Lab chemistry values** ship inside the mod as `data/ligand_lab/chemistry/chemistry.json` (metals, ligands, colors and failures in one file). A data pack with the same path overrides it (since the December 2026 audit).
 - **Lab Bench:** use it holding an ingot to get two salts (copper, iron, nickel, cobalt, chromium); a cobalt(II) or iron(II) salt plus one redstone makes the (III) salt; a crystal of at least small size plus four copper ingots makes a paramagnetic charm.
 - **Crystallizer:** fill it with a water bucket or bottle, then a salt and a ligand. A campfire, fire, lava or magma block below dissolves it over 30 seconds; take the heat away and it cools and grows one stage every 5 minutes (a quarter of a Minecraft day). Wool on three sides means slow cooling, which can reach flawless. Use it with an empty hand to check on it; sneak-use to harvest early.
 - **Heat Treat crucible:** use it holding an ingredient to add one (sneak to add the stack): copper, tin, zinc, iron, coal or charcoal, nickel, chromium, cobalt or any steel ingot. Once heated for 10 seconds, use it with an empty hand to pour. Sneak-use with an empty hand tips the metals back out. The ratios are in `data/heat_treat/heat_treat/alloys.json`; stainless steel is 7 steel : 2 chromium : 1 nickel. Nickel, chromium and cobalt come from Ligand Lab (through the `c:ingots/*` tags), so those three alloys need both mods.
@@ -886,6 +886,14 @@ Changes made while building, kept here so the plan matches the code.
 - **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step. As built the recipe accepts any potion, not only water.
 
 - **Evanda (2.1.0):** a character added after the plan. Server side he is a `midway_misc:evanda` mob that can't be hurt and doesn't move; a plain game is told he's a Mannequin (the player-shaped entity in 26.x) whose profile points at the skin `midway_misc:entity/evanda` in the server's resource pack, holding a book with the `midway_misc:purple_book` model. Right-click: one line, picked first by kind (Proverbs in the King James Version, Tennyson or Poe, or a Shakespearean insult, a third each) and then at random, plus one food item per player per day (a player tag holds the day). When a player hits him he says "I'm not mad, just disappointed.", the player is thrown up about 7 blocks with fall damage cancelled, and on landing six chickens ring them, peck for half a heart about every 1.5 seconds (on Easy or harder) and vanish after 6 seconds. Operators place him with `/midwaymisc evanda`; the guide has an Evanda chapter.
+
+- **After the December 2026 audit:**
+  - **Course ownership:** a course stores its placer as `owner`. The owner or an operator changes it; older courses without an owner are operator-only.
+  - **Race blocks:** craftable at an iron-tier cost (recipes in `tools/gen_race_assets.py`).
+  - **Bike driving:** the bike's server-side driving model (`travel()` for a ridden bike, `BikeMath` speed, steer and hop) is gone. A plain game drives the scaled horse from its attributes (`bikeTopSpeed`, `bikeHopHeight`) plus the server's `bikeTurnDegrees` view turn.
+  - **Client leftovers:** block-entity client sync, `animateTick` and the oil cauldron block models are removed.
+  - **Shared helpers:** these live once in `common/` and are copied into each mod at build time.
+  - **Data files:** the crucible stores item ids, so tip-out returns exactly what went in. `steel.json` (new `temper_heat_ticks`), `alloys.json` and `chemistry.json` (ligands gained `charge` and `denticity`) load through data packs and reload with `/reload`.
 
 ## Where to build, and open decisions
 

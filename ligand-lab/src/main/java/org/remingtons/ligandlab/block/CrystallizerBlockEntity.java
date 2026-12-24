@@ -2,17 +2,16 @@ package org.remingtons.ligandlab.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
@@ -33,7 +32,9 @@ import org.remingtons.ligandlab.item.SaltItem;
 
 public class CrystallizerBlockEntity extends BlockEntity {
 	/** Ticks of cooling per growth stage. 6000 (5 minutes) puts a flawless crystal about one Minecraft day away. */
-	public static int ticksPerStage = 6000;
+	/** Five minutes of cooling per growth stage. */
+	public static final int TICKS_PER_STAGE = 6000;
+	private static int ticksPerStage = TICKS_PER_STAGE;
 
 	private boolean solvent;
 	private String metal = "";
@@ -168,9 +169,13 @@ public class CrystallizerBlockEntity extends BlockEntity {
 			if (!solvent) {
 				return say(player, "ligand_lab.crystallizer.need_water");
 			}
+			if (metal.equals(salt.metal)) {
+				// more of the same salt changes nothing, so keep it
+				return say(player, "ligand_lab.crystallizer.salt_duplicate");
+			}
 			if (metal.isEmpty()) {
 				metal = salt.metal;
-			} else if (!metal.equals(salt.metal)) {
+			} else {
 				impure = true;
 			}
 			stack.consume(1, player);
@@ -180,6 +185,10 @@ public class CrystallizerBlockEntity extends BlockEntity {
 		if (stack.getItem() instanceof LigandItem lig) {
 			if (!solvent) {
 				return say(player, "ligand_lab.crystallizer.need_water");
+			}
+			if (dissolved >= CrystalGrowth.DISSOLVE_TICKS || cooling) {
+				// the complex has formed: a new ligand now would swap it without any heating
+				return say(player, "ligand_lab.crystallizer.ligand_too_late");
 			}
 			ligand = lig.ligand;
 			stack.consume(1, player);
@@ -258,7 +267,6 @@ public class CrystallizerBlockEntity extends BlockEntity {
 	private void changed() {
 		setChanged();
 		if (level != null) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
 			updateFill(level, worldPosition, getBlockState());
 		}
 	}
@@ -266,6 +274,22 @@ public class CrystallizerBlockEntity extends BlockEntity {
 	private static boolean say(Player player, String key) {
 		player.sendOverlayMessage(Component.translatable(key));
 		return true;
+	}
+
+	/** Breaking the vessel gives back the salt and the ligand that went in; the water spills. */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (!(level instanceof net.minecraft.server.level.ServerLevel server)) {
+			return;
+		}
+		for (Item back : new Item[] {LLContent.SALTS.get(metal), LLContent.LIGANDS.get(ligand)}) {
+			if (back != null) {
+				Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(back));
+			}
+		}
+		metal = "";
+		ligand = "water";
 	}
 
 	/** For tests and screenshots: fill the vessel without a player. */
@@ -279,6 +303,11 @@ public class CrystallizerBlockEntity extends BlockEntity {
 	/** For tests: skip straight to cooling. */
 	public void testSetDissolved() {
 		dissolved = CrystalGrowth.DISSOLVE_TICKS;
+	}
+
+	/** For game tests only: speed up growth, and put it back with {@link #TICKS_PER_STAGE}. */
+	public static void testTicksPerStage(int ticks) {
+		ticksPerStage = Math.max(1, ticks);
 	}
 
 	@Override
@@ -305,15 +334,5 @@ public class CrystallizerBlockEntity extends BlockEntity {
 		cooling = input.getBooleanOr("Cooling", false);
 		slowCooling = input.getBooleanOr("Slow", false);
 		coolTicks = input.getLongOr("CoolTicks", 0L);
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return saveCustomOnly(registries);
 	}
 }

@@ -51,8 +51,20 @@ public final class RaceData {
 		public List<Gate> gates = new ArrayList<>();
 		public int laps = 1;
 		public Vehicles vehicles = Vehicles.BOTH;
-		/** Leaderboard boards showing this course (facing unused). */
+		/**
+		 * UUID of the player who placed the controller. Courses saved before owners were kept have none: only operators
+		 * may change those.
+		 */
+		public String owner;
+		/** The owner's name when they placed it, for messages. */
+		public String ownerName;
+		/** Leaderboards showing this course. Each one's {@code facing} holds its dimension instead. */
 		public List<Gate> boards = new ArrayList<>();
+
+		/** True if the player with this UUID placed the course's controller. */
+		public boolean ownedBy(String uuid) {
+			return owner != null && owner.equals(uuid);
+		}
 	}
 
 	public static final class Time {
@@ -75,42 +87,56 @@ public final class RaceData {
 	public Map<String, Map<String, Map<String, Time>>> times = new LinkedHashMap<>();
 
 	private transient Path file;
+	/** True when the file couldn't be read or moved aside: saving would overwrite it, so save() refuses. */
+	private transient boolean saveRefused;
 
 	private static RaceData current;
 	private static MinecraftServer currentServer;
 
 	public static synchronized RaceData get(MinecraftServer server) {
 		if (current == null || currentServer != server) {
-			Path f = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("midway_misc_races.json");
-			RaceData d = null;
-			if (Files.isRegularFile(f)) {
-				try {
-					d = GSON.fromJson(Files.readString(f), RaceData.class);
-				} catch (IOException | RuntimeException e) {
-					// keep the unreadable file, so the next save can't overwrite every course and time in it
-					Path bad = f.resolveSibling(f.getFileName() + ".bad-" + System.currentTimeMillis());
-					try {
-						Files.move(f, bad);
-						MidwayMisc.LOG.error("Could not read {}; moved it to {} and starting with no courses", f, bad, e);
-					} catch (IOException moveFailed) {
-						MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
-					}
-				}
-			}
-			if (d == null) {
-				d = new RaceData();
-			}
-			if (d.courses == null) {
-				d.courses = new LinkedHashMap<>();
-			}
-			if (d.times == null) {
-				d.times = new LinkedHashMap<>();
-			}
-			d.file = f;
-			current = d;
+			current = load(server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("midway_misc_races.json"));
 			currentServer = server;
 		}
 		return current;
+	}
+
+	/**
+	 * Reads courses and times from a file, or starts empty when it is missing. An unreadable file is moved aside to
+	 * {@code <name>.bad-<time>} rather than left for the next save to overwrite. If it can't be moved either, nothing
+	 * is ever saved over it.
+	 */
+	static RaceData load(Path f) {
+		RaceData d = null;
+		boolean stuck = false;
+		if (Files.isRegularFile(f)) {
+			try {
+				d = GSON.fromJson(Files.readString(f), RaceData.class);
+			} catch (IOException | RuntimeException e) {
+				// keep the unreadable file, so the next save can't overwrite every course and time in it
+				Path bad = f.resolveSibling(f.getFileName() + ".bad-" + System.currentTimeMillis());
+				try {
+					Files.move(f, bad);
+					MidwayMisc.LOG.error("Could not read {}; moved it to {} and starting with no courses", f, bad, e);
+				} catch (IOException moveFailed) {
+					stuck = true;
+					MidwayMisc.LOG.error("Could not read {} or move it aside; starting with no courses and saving nothing until it is fixed",
+							f, e);
+				}
+			}
+		}
+		if (d == null) {
+			d = new RaceData();
+		}
+		if (d.courses == null) {
+			d.courses = new LinkedHashMap<>();
+		}
+		if (d.times == null) {
+			d.times = new LinkedHashMap<>();
+		}
+		d.file = f;
+		d.saveRefused = stuck;
+		return d;
 	}
 
 	public static synchronized void forget() {
@@ -120,6 +146,10 @@ public final class RaceData {
 
 	public void save() {
 		if (file == null) {
+			return;
+		}
+		if (saveRefused) {
+			MidwayMisc.LOG.error("Not saving {}: it couldn't be read, and saving would overwrite it. Fix or remove it, then restart.", file);
 			return;
 		}
 		try {
@@ -139,6 +169,12 @@ public final class RaceData {
 
 	public Optional<Course> courseAt(String dimension, int x, int y, int z) {
 		return courses.values().stream().filter(c -> c.dimension.equals(dimension) && c.cx == x && c.cy == y && c.cz == z).findFirst();
+	}
+
+	/** Forgets a course and every time set on it, so a new course that reuses the name starts with an empty board. */
+	public void removeCourse(String name) {
+		courses.remove(name);
+		times.remove(name);
 	}
 
 	public String freshName() {

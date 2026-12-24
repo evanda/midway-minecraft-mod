@@ -28,10 +28,18 @@ public final class CrystalField {
 	}
 
 	public static Result of(Chemistry chem, String metal, String ligand) {
+		metal = chem.metalKey(metal);
+		ligand = chem.ligandKey(ligand);
 		Chemistry.Metal m = chem.metals.get(metal);
 		Chemistry.Ligand l = chem.ligands.get(ligand);
 		boolean tet = ligand.equals("chloride") && chem.tetrahedral_chlorides.contains(metal);
 		return of(m.d, m.g, m.pairing, l.f, tet);
+	}
+
+	/** Ligands per metal: 4 bonds when tetrahedral, 6 when octahedral, divided by the bonds each ligand makes. */
+	public static int ligandCount(Geometry geometry, Chemistry.Ligand ligand) {
+		int bonds = geometry == Geometry.TETRAHEDRAL ? 4 : 6;
+		return bonds / Math.max(1, ligand.denticity);
 	}
 
 	static int highSpinUnpaired(int d) {

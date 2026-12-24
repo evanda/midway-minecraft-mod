@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 
 /**
  * The tool lying on the forge's coals, drawn for plain games by a display entity at full brightness so its glow reads
- * at night, plus the smoke and flames a modded game used to add on its own.
+ * at night, plus the smoke and flames of a lit forge (sent as particles, since a plain game adds none of its own).
  */
 public class ForgeLook extends ElementHolder {
 	private final ServerLevel level;

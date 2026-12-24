@@ -5,10 +5,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.remingtons.ligandlab.LLContent;
 import org.remingtons.ligandlab.LigandLab;
@@ -29,7 +35,7 @@ public class LabGameTests {
 		return h.makeMockServerPlayerInLevel();
 	}
 
-	static void hold(ServerPlayer p, ItemStack stack) {
+	static void hold(Player p, ItemStack stack) {
 		p.setItemInHand(InteractionHand.MAIN_HAND, stack);
 	}
 
@@ -66,21 +72,123 @@ public class LabGameTests {
 		h.useBlock(AT, p);
 		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
 		h.assertTrue(be.hasSolution() && be.metal().equals("cu_ii") && be.ligand().equals("ammonia"), "solution should hold copper and ammonia");
-		int saved = CrystallizerBlockEntity.ticksPerStage;
-		CrystallizerBlockEntity.ticksPerStage = 10;
+		CrystallizerBlockEntity.testTicksPerStage(10);
 		be.testSetDissolved();
 		h.succeedWhen(() -> {
 			h.assertTrue(be.cooling() && be.stage() == CrystalGrowth.maxStage(false, false),
 					"stage " + be.stage() + " should reach " + CrystalGrowth.maxStage(false, false));
 			hold(p, ItemStack.EMPTY);
 			h.useBlock(AT, p);
-			CrystallizerBlockEntity.ticksPerStage = saved;
+			CrystallizerBlockEntity.testTicksPerStage(CrystallizerBlockEntity.TICKS_PER_STAGE);
 			int got = count(p, s -> s.is(LLContent.CRYSTAL_CLUSTER.asItem()) && CrystalItems.metal(s).equals("cu_ii")
 					&& CrystalItems.ligand(s).equals("ammonia") && CrystalItems.stage(s) == CrystalGrowth.maxStage(false, false));
 			h.assertTrue(got > 0, "harvest should give copper ammine crystals");
 			h.assertFalse(be.hasSolution(), "the vessel should be empty after harvest");
 			p.discard();
 		});
+	}
+
+	/** Items lying on the ground around a test position that match. */
+	static int dropped(GameTestHelper h, BlockPos rel, java.util.function.Predicate<ItemStack> match) {
+		int n = 0;
+		for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(rel)).inflate(2))) {
+			if (match.test(e.getItem())) {
+				n += e.getItem().getCount();
+			}
+		}
+		return n;
+	}
+
+	@GameTest(maxTicks = 40)
+	public void brokenCrystallizerGivesBackSaltAndLigand(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		ServerPlayer p = player(h);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("cu_ii")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		h.useBlock(AT, p);
+		h.getLevel().destroyBlock(h.absolutePos(AT), false);
+		h.assertBlockPresent(Blocks.AIR, AT);
+		h.assertTrue(dropped(h, AT, s -> s.is(LLContent.SALTS.get("cu_ii"))) == 1, "the copper salt drops");
+		h.assertTrue(dropped(h, AT, s -> s.is(LLContent.LIGANDS.get("ammonia"))) == 1, "the ammonia flask drops");
+		p.discard();
+		h.succeed();
+	}
+
+	/** A furnace boils a water bottle down to sea salt, but not a brewed potion. */
+	@GameTest(maxTicks = 300)
+	public void onlyWaterBottlesSmeltToSalt(GameTestHelper h) {
+		floor(h);
+		BlockPos water = new BlockPos(1, 1, 1);
+		BlockPos swift = new BlockPos(3, 1, 1);
+		h.setBlock(water, Blocks.FURNACE);
+		h.setBlock(swift, Blocks.FURNACE);
+		FurnaceBlockEntity a = (FurnaceBlockEntity) h.getBlockEntity(water, FurnaceBlockEntity.class);
+		FurnaceBlockEntity b = (FurnaceBlockEntity) h.getBlockEntity(swift, FurnaceBlockEntity.class);
+		a.setItem(0, PotionContents.createItemStack(Items.POTION, Potions.WATER));
+		a.setItem(1, new ItemStack(Items.COAL));
+		b.setItem(0, PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS));
+		b.setItem(1, new ItemStack(Items.COAL));
+		h.succeedWhen(() -> {
+			h.assertTrue(a.getItem(2).is(LLContent.LIGANDS.get("chloride")), "a water bottle smelts to sea salt");
+			h.assertTrue(b.getItem(2).isEmpty(), "a potion of swiftness gives no salt");
+			h.assertTrue(b.getItem(0).is(Items.POTION), "the potion stays in the furnace");
+		});
+	}
+
+	/** A ligand can be changed while the salt dissolves, but not once the solution has formed or crystals are growing. */
+	@GameTest(maxTicks = 40)
+	public void ligandRefusedOnceDissolved(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		// a survival player, so a used item really is used up
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("cu_ii")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("chloride")));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		h.useBlock(AT, p);
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		h.assertTrue(be.ligand().equals("ammonia"), "before it dissolves the ligand can still change: " + be.ligand());
+		be.testSetDissolved();
+		hold(p, new ItemStack(LLContent.LIGANDS.get("en")));
+		h.useBlock(AT, p);
+		h.assertTrue(be.ligand().equals("ammonia"), "once dissolved a new ligand is refused: " + be.ligand());
+		h.assertTrue(p.getMainHandItem().is(LLContent.LIGANDS.get("en")) && p.getMainHandItem().getCount() == 1,
+				"the refused ligand isn't used up");
+		h.runAfterDelay(3, () -> {
+			h.assertTrue(be.cooling(), "no heat, so it's cooling and growing");
+			h.useBlock(AT, p);
+			h.assertTrue(be.ligand().equals("ammonia"), "a new ligand is refused while crystals grow: " + be.ligand());
+			h.assertTrue(p.getMainHandItem().getCount() == 1, "the refused ligand still isn't used up");
+			h.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void duplicateSaltIsNotUsedUp(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, LLContent.CRYSTALLIZER);
+		// a survival player, so a used item really is used up
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		hold(p, new ItemStack(Items.WATER_BUCKET));
+		h.useBlock(AT, p);
+		hold(p, new ItemStack(LLContent.SALTS.get("ni_ii"), 2));
+		h.useBlock(AT, p);
+		h.assertTrue(p.getMainHandItem().getCount() == 1, "the first salt goes in");
+		h.useBlock(AT, p);
+		h.assertTrue(p.getMainHandItem().getCount() == 1, "the same salt again is refused and kept");
+		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
+		h.assertTrue(be.metal().equals("ni_ii"), "still nickel: " + be.metal());
+		h.assertTrue(be.color() == org.remingtons.ligandlab.chem.ComplexColor.of(Chemistry.get(), "ni_ii", "water"),
+				"a duplicate salt doesn't make it cloudy");
+		h.succeed();
 	}
 
 	/** Iron(III) with ammonia can't form a complex; it fails and empties. */
@@ -205,5 +313,72 @@ public class LabGameTests {
 			h.assertTrue(d < start - 1.5, "item should be pulled closer (" + start + " -> " + d + ")");
 			p.discard();
 		});
+	}
+
+	/** An item the player just threw flies away from them while it's on pickup delay; the charm doesn't pull it back. */
+	@GameTest(maxTicks = 40)
+	public void charmLetsThrownItemsGo(GameTestHelper h) {
+		floor(h);
+		ServerPlayer p = player(h);
+		Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
+		p.teleportTo(at.x, at.y, at.z);
+		ItemStack charm = new ItemStack(LLContent.CHARM);
+		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+		tag.putString("metal", "cr_iii");
+		tag.putString("ligand", "water");
+		tag.putInt("unpaired", 3);
+		charm.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+		p.getInventory().add(charm);
+		ItemEntity item = h.spawnItem(Items.DIAMOND, new Vec3(4.5, 1, 4.5));
+		item.setDeltaMovement(Vec3.ZERO);
+		item.setThrower(p);
+		item.setPickUpDelay(1000);
+		double start = item.position().distanceTo(p.position());
+		h.onEachTick(() -> LigandLab.charmPull(p));
+		h.runAtTickTime(20, () -> {
+			double d = item.position().distanceTo(p.position());
+			h.assertTrue(d > start - 0.5, "a just-thrown item isn't pulled back (" + start + " -> " + d + ")");
+			p.discard();
+			h.succeed();
+		});
+	}
+
+	/** Unknown metal or ligand names in a crystal's custom data read as the defaults instead of breaking its name and tooltip. */
+	@GameTest(maxTicks = 20)
+	public void unknownCrystalDataFallsBack(GameTestHelper h) {
+		ItemStack odd = CrystalItems.crystal("unobtainium", "custard", 1, 1);
+		h.assertTrue(CrystalItems.metal(odd).equals(Chemistry.DEFAULT_METAL), "metal falls back: " + CrystalItems.metal(odd));
+		h.assertTrue(CrystalItems.ligand(odd).equals(Chemistry.DEFAULT_LIGAND), "ligand falls back: " + CrystalItems.ligand(odd));
+		h.assertTrue(!odd.getHoverName().getString().isEmpty(), "it still has a name");
+		h.assertTrue(CrystalItems.describe("unobtainium", "custard") != null, "and a tooltip line");
+		h.succeed();
+	}
+
+	/** chemistry.json loads through the server's data packs (the jar's copy, unless a pack overrides it). */
+	@GameTest(maxTicks = 20)
+	public void chemistryLoadsFromDataPacks(GameTestHelper h) {
+		Chemistry loaded = org.remingtons.ligandlab.LLData.load(h.getLevel().getServer().getResourceManager());
+		h.assertTrue(loaded != null, "chemistry.json found in the data packs");
+		h.assertTrue(loaded.metals.keySet().equals(Chemistry.get().metals.keySet()) && loaded.colors.equals(Chemistry.get().colors),
+				"the loaded table is the one in use");
+		h.succeed();
+	}
+
+	/** Every metal and ligand pair makes a crystal named by its formula, with a tooltip line and its own color. */
+	@GameTest(maxTicks = 20)
+	public void everyPairMakesANamedCrystal(GameTestHelper h) {
+		Chemistry chem = Chemistry.get();
+		for (String metal : chem.metals.keySet()) {
+			for (String ligand : chem.ligands.keySet()) {
+				ItemStack c = CrystalItems.crystal(metal, ligand, 1, 1);
+				String formula = CrystalItems.formula(metal, ligand);
+				h.assertTrue(formula.equals(org.remingtons.ligandlab.chem.Formula.of(chem, metal, ligand)), "formula for " + metal + "+" + ligand);
+				h.assertTrue(c.getHoverName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+						&& java.util.Arrays.asList(tc.getArgs()).contains(formula), metal + "+" + ligand + " name: " + c.getHoverName());
+				h.assertTrue(CrystalItems.describe(metal, ligand) != null, "tooltip for " + metal + "+" + ligand);
+				h.assertTrue(c.has(net.minecraft.core.component.DataComponents.DYED_COLOR), "color for " + metal + "+" + ligand);
+			}
+		}
+		h.succeed();
 	}
 }

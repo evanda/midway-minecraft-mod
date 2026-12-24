@@ -22,8 +22,9 @@ import org.remingtons.midwaymisc.race.RaceData;
 import org.remingtons.midwaymisc.race.RaceManager;
 
 /**
- * Holds one race course. Use it to see the course; sneak-use to change the number of laps; use it to change which
- * vehicles may race; use it while riding to start a group race countdown.
+ * Holds one race course. Use it while riding to start a group race countdown. On foot, the player who placed it and
+ * operators change the course: use cycles which vehicles may race, sneak-use cycles the laps. Anyone else on foot just
+ * sees the course.
  */
 public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 	private static final BlockState CLIENT_STATE = Models.fullBlock(Identifier.fromNamespaceAndPath("midway_misc", "block/race_controller"));
@@ -36,6 +37,8 @@ public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
 		super.setPlacedBy(level, pos, state, by, stack);
 		if (level instanceof ServerLevel server) {
+			// a course still recorded here lost its controller without the removal hook (a strict /setblock): drop it
+			RaceManager.removeCourseAt(server, pos);
 			RaceData data = RaceData.get(server.getServer());
 			String name = stack.has(DataComponents.CUSTOM_NAME)
 					? stack.getHoverName().getString().trim().toLowerCase().replaceAll("[^a-z0-9_-]+", "_")
@@ -49,6 +52,10 @@ public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 			c.cx = pos.getX();
 			c.cy = pos.getY();
 			c.cz = pos.getZ();
+			if (by instanceof Player p) {
+				c.owner = p.getUUID().toString();
+				c.ownerName = p.getGameProfile().name();
+			}
 			data.courses.put(name, c);
 			data.save();
 			if (by instanceof Player p) {
@@ -57,12 +64,14 @@ public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 		}
 	}
 
+	/**
+	 * Runs however the controller goes (broken, blown up, /setblock, /fill), so no course outlives its controller.
+	 * Pistons can't move it (see ModContent). A strict /setblock or /fill skips this hook by design.
+	 */
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (level instanceof ServerLevel server) {
-			RaceManager.removeCourseAt(server, pos);
-		}
-		return super.playerWillDestroy(level, pos, state, player);
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		RaceManager.removeCourseAt(level, pos);
 	}
 
 	@Override
@@ -79,6 +88,13 @@ public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 		RaceData.Course c = course.get();
 		if (player.getVehicle() != null) {
 			RaceManager.startCountdown(server, c.name, sp);
+			return InteractionResult.SUCCESS;
+		}
+		if (!RaceManager.mayChange(c, sp)) {
+			RaceManager.describe(c, sp);
+			if (player.isSecondaryUseActive()) {
+				sp.sendSystemMessage(RaceManager.notOwner(c));
+			}
 			return InteractionResult.SUCCESS;
 		}
 		if (player.isSecondaryUseActive()) {

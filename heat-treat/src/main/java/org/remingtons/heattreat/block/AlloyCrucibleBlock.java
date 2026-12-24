@@ -7,8 +7,6 @@ import eu.pb4.polymer.blocks.api.PolymerBlockModel;
 import eu.pb4.polymer.blocks.api.PolymerBlockResourceUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -95,13 +93,6 @@ public class AlloyCrucibleBlock extends Block implements EntityBlock, PolymerTex
 			be.useEmptyHand(player);
 		}
 		return InteractionResult.SUCCESS;
-	}
-
-	@Override
-	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-		if (state.getValue(CONTENTS) == 2 && random.nextInt(4) == 0) {
-			level.addParticle(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 0, 0, 0);
-		}
 	}
 
 	@Override

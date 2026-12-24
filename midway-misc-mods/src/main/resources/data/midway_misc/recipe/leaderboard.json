@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "#minecraft:signs"
+  },
+  "pattern": [
+    "ISI",
+    "ISI"
+  ],
+  "result": {
+    "id": "midway_misc:leaderboard"
+  }
+}

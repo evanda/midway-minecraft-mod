@@ -9,11 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** The numbers from data/heat_treat/heat_treat/steel.json. */
+/** The numbers from data/heat_treat/heat_treat/steel.json (a data pack can override it; see HTData). */
 public final class SteelData {
 	public int hardenAbove = 760, critical = 727, normalizeBelow = 650;
 	public int temperStraw = 200, temperBronze = 240, temperPurple = 265, temperBlue = 290, temperMax = 600;
-	public int airTicks = 800, forgeTicks = 3000, forgeHeatTicks = 300, forgeMax = 1100, waterTo = 20, oilTo = 60;
+	public int airTicks = 800, forgeTicks = 3000, forgeHeatTicks = 300, temperHeatTicks = 900, forgeMax = 1100, waterTo = 20, oilTo = 60;
 	/** "medium:quenched" or "high:blue" to {hardness, toughness} */
 	public final Map<String, int[]> properties = new HashMap<>();
 	public final Map<String, Double> chip = new HashMap<>();
@@ -21,15 +21,26 @@ public final class SteelData {
 
 	private static SteelData instance;
 
+	/** The numbers in use: a data pack's steel.json once the server has loaded it, otherwise the jar's copy. */
 	public static synchronized SteelData get() {
 		if (instance == null) {
-			try (InputStream in = SteelData.class.getResourceAsStream("/data/heat_treat/heat_treat/steel.json")) {
-				instance = parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
-			} catch (Exception e) {
-				throw new IllegalStateException("Couldn't read heat_treat steel.json", e);
-			}
+			instance = fromJar();
 		}
 		return instance;
+	}
+
+	/** Puts loaded numbers in use (from a data pack reload); null goes back to the jar's copy. */
+	public static synchronized void use(SteelData d) {
+		instance = d != null ? d : fromJar();
+	}
+
+	/** The steel.json shipped in the jar. Pure Java, so unit tests read the same numbers the game does. */
+	public static SteelData fromJar() {
+		try (InputStream in = SteelData.class.getResourceAsStream("/data/heat_treat/heat_treat/steel.json")) {
+			return parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+		} catch (Exception e) {
+			throw new IllegalStateException("Couldn't read heat_treat steel.json", e);
+		}
 	}
 
 	public static SteelData parse(JsonObject root) {
@@ -48,6 +59,7 @@ public final class SteelData {
 		d.airTicks = c.get("air_ticks").getAsInt();
 		d.forgeTicks = c.get("forge_ticks").getAsInt();
 		d.forgeHeatTicks = c.get("forge_heat_ticks").getAsInt();
+		d.temperHeatTicks = c.has("temper_heat_ticks") ? c.get("temper_heat_ticks").getAsInt() : d.forgeHeatTicks;
 		d.forgeMax = c.get("forge_max").getAsInt();
 		d.waterTo = c.get("water_to").getAsInt();
 		d.oilTo = c.get("oil_to").getAsInt();

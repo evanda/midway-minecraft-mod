@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+From the December 2026 audit. Rename this heading to the version when you release.
+
+**Races**
+- Whoever places a Race Controller owns its course. Only the owner or an operator can change it with the controller, the Course Wand or `/race laps`, `vehicles` and `rename`; anyone else just sees the course. Riders can still start a countdown.
+- Race Controllers, gates, leaderboards, jump ramps and the Course Wand can be crafted from iron and vanilla parts. The guide shows the recipes.
+- A course goes with its controller however the controller is removed (breaking, explosions, `/setblock`), taking its best times and board links with it. Pistons can't move a controller. `/race place` over an old course replaces it.
+- Group races start in any dimension, and players who leave mid-race no longer count as rivals.
+- Race data is saved safely: a damaged file is kept as `.bad-…` and never overwritten.
+
+**Roadster and dirt bike**
+- Only roadsters flash their headlights, and Space flashes them only for the driver while the greeting is on.
+- Dyeing a placed bike earns Fresh Paint. Checkered Flag now sits under the root advancement.
+
+**Ligand Lab**
+- Every crystal has its own real colour, and formulas follow the geometry (for example [CoCl₄]²⁻ and [CrCl₆]³⁻), with brackets around en and ox.
+- The crystallizer refuses a ligand once the salt has dissolved, and a second salt of the same metal, without using them up.
+- Sea salt comes only from water bottles, not from any potion.
+- The paramagnetic charm no longer pulls back items you just threw, and the iron detector scans far less.
+- `chemistry.json` can be overridden by a data pack, and `/reload` picks up changes.
+
+**Heat Treat**
+- Breaking a forge, alloy crucible or crystallizer drops what's inside (unburnt forge fuel comes back as charcoal).
+- Every temper colour can be caught: hardened tools heat more slowly through the temper range, and the forge names the colour. Heating past 600 °C softens the tool.
+- Crucible tip-out gives back exactly what went in, including charcoal, each steel grade and other mods' nickel, chromium and cobalt.
+- The tool's glow matches the forge's readout, and the forge sends far less network traffic.
+- The root advancement accepts any alloy. Spectators can't quench.
+- `steel.json` and `alloys.json` can be overridden by a data pack.
+
+**Server**
+- The resource-pack prompt names only what the installed mods add.
+- Heat Treat recommends Ligand Lab, so the log notes when it's missing.
+
 ## 2.1.0 (December 23, 2026)
 
 **Evanda**
