@@ -1,6 +1,7 @@
 package org.remingtons.midwaymisc.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -41,5 +42,41 @@ class RoadsterConfigTest {
 		RoadsterConfig fixed = RoadsterConfig.load(f);
 		assertEquals(1.0, fixed.speedMultiplier);
 		assertTrue(Files.readString(f).contains("\"speedMultiplier\": 1.0"));
+	}
+
+	@Test
+	void migrateFromVersionOne() {
+		RoadsterConfig c = new RoadsterConfig();
+		c.configVersion = 1;
+		c.bikeHopHeight = 1.0;
+		c.twoSeats = true;
+		c.bikePassenger = true;
+		c.speedMultiplier = 4.0;
+		assertTrue(c.migrate(1));
+		assertEquals(2.25, c.bikeHopHeight, "bikes hop at least two blocks");
+		assertFalse(c.twoSeats, "second seats go off for plain games");
+		assertFalse(c.bikePassenger);
+		assertEquals(4.0, c.speedMultiplier, "other settings are kept");
+		assertEquals(RoadsterConfig.CURRENT_VERSION, c.configVersion);
+		assertFalse(c.migrate(RoadsterConfig.CURRENT_VERSION), "nothing to do on a current file");
+	}
+
+	@Test
+	void migrateKeepsAHigherHop() {
+		RoadsterConfig c = new RoadsterConfig();
+		c.bikeHopHeight = 3.0;
+		c.migrate(1);
+		assertEquals(3.0, c.bikeHopHeight);
+	}
+
+	@Test
+	void loadMigratesAFileWithoutAVersion(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("midway_misc.json");
+		Files.writeString(f, "{\"twoSeats\": true, \"bikeHopHeight\": 1.5, \"greetRadius\": 4.0}");
+		RoadsterConfig c = RoadsterConfig.load(f);
+		assertFalse(c.twoSeats);
+		assertEquals(2.25, c.bikeHopHeight);
+		assertEquals(4.0, c.greetRadius);
+		assertTrue(Files.readString(f).contains("\"configVersion\": " + RoadsterConfig.CURRENT_VERSION), "the file is rewritten as current");
 	}
 }
