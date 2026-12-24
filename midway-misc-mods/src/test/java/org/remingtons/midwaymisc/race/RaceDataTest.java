@@ -3,9 +3,11 @@ package org.remingtons.midwaymisc.race;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -78,6 +80,30 @@ class RaceDataTest {
 		d.courses.put("new", course("new"));
 		d.save();
 		assertTrue(RaceData.load(f).courses.containsKey("new"));
+	}
+
+	@Test
+	void fileThatCantBeReadOrMovedIsNeverSavedOver(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("midway_misc_races.json");
+		String original = "{\"courses\": {}, \"times\": {}}";
+		Files.writeString(f, original);
+		Files.setPosixFilePermissions(f, PosixFilePermissions.fromString("---------"));
+		Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("r-xr-xr-x"));
+		RaceData d;
+		try {
+			// root reads and moves anything, so there is nothing to test there
+			assumeFalse(Files.isReadable(f), "running as root: file permissions aren't enforced");
+			d = RaceData.load(f);
+		} finally {
+			Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("rwxr-xr-x"));
+		}
+		assertTrue(d.courses.isEmpty());
+		assertTrue(Files.exists(f), "the file couldn't be moved aside");
+		d.courses.put("new", course("new"));
+		d.save();
+		Files.setPosixFilePermissions(f, PosixFilePermissions.fromString("rw-r--r--"));
+		assertEquals(original, Files.readString(f), "a file that couldn't be read is never saved over");
+		assertFalse(Files.exists(f.resolveSibling(f.getFileName() + ".tmp")), "nothing was even started");
 	}
 
 	@Test

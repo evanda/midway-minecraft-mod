@@ -87,6 +87,8 @@ public final class RaceData {
 	public Map<String, Map<String, Map<String, Time>>> times = new LinkedHashMap<>();
 
 	private transient Path file;
+	/** True when the file couldn't be read or moved aside: saving would overwrite it, so save() refuses. */
+	private transient boolean saveRefused;
 
 	private static RaceData current;
 	private static MinecraftServer currentServer;
@@ -101,10 +103,12 @@ public final class RaceData {
 
 	/**
 	 * Reads courses and times from a file, or starts empty when it is missing. An unreadable file is moved aside to
-	 * {@code <name>.bad-<time>} rather than left for the next save to overwrite.
+	 * {@code <name>.bad-<time>} rather than left for the next save to overwrite. If it can't be moved either, nothing
+	 * is ever saved over it.
 	 */
 	static RaceData load(Path f) {
 		RaceData d = null;
+		boolean stuck = false;
 		if (Files.isRegularFile(f)) {
 			try {
 				d = GSON.fromJson(Files.readString(f), RaceData.class);
@@ -115,7 +119,9 @@ public final class RaceData {
 					Files.move(f, bad);
 					MidwayMisc.LOG.error("Could not read {}; moved it to {} and starting with no courses", f, bad, e);
 				} catch (IOException moveFailed) {
-					MidwayMisc.LOG.error("Could not read {}; starting with no courses", f, e);
+					stuck = true;
+					MidwayMisc.LOG.error("Could not read {} or move it aside; starting with no courses and saving nothing until it is fixed",
+							f, e);
 				}
 			}
 		}
@@ -129,6 +135,7 @@ public final class RaceData {
 			d.times = new LinkedHashMap<>();
 		}
 		d.file = f;
+		d.saveRefused = stuck;
 		return d;
 	}
 
@@ -139,6 +146,10 @@ public final class RaceData {
 
 	public void save() {
 		if (file == null) {
+			return;
+		}
+		if (saveRefused) {
+			MidwayMisc.LOG.error("Not saving {}: it couldn't be read, and saving would overwrite it. Fix or remove it, then restart.", file);
 			return;
 		}
 		try {
