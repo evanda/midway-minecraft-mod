@@ -363,4 +363,22 @@ public class LabGameTests {
 				"the loaded table is the one in use");
 		h.succeed();
 	}
+
+	/** Every metal and ligand pair makes a crystal named by its formula, with a tooltip line and its own color. */
+	@GameTest(maxTicks = 20)
+	public void everyPairMakesANamedCrystal(GameTestHelper h) {
+		Chemistry chem = Chemistry.get();
+		for (String metal : chem.metals.keySet()) {
+			for (String ligand : chem.ligands.keySet()) {
+				ItemStack c = CrystalItems.crystal(metal, ligand, 1, 1);
+				String formula = CrystalItems.formula(metal, ligand);
+				h.assertTrue(formula.equals(org.remingtons.ligandlab.chem.Formula.of(chem, metal, ligand)), "formula for " + metal + "+" + ligand);
+				h.assertTrue(c.getHoverName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+						&& java.util.Arrays.asList(tc.getArgs()).contains(formula), metal + "+" + ligand + " name: " + c.getHoverName());
+				h.assertTrue(CrystalItems.describe(metal, ligand) != null, "tooltip for " + metal + "+" + ligand);
+				h.assertTrue(c.has(net.minecraft.core.component.DataComponents.DYED_COLOR), "color for " + metal + "+" + ligand);
+			}
+		}
+		h.succeed();
+	}
 }

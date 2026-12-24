@@ -75,9 +75,12 @@ public final class HeatTreating {
 		updateGlow(stack, tempNow(settled, now));
 	}
 
-	/** Stores the temperature in custom model data so the item model can pick a glowing texture. */
+	/**
+	 * Stores where the current glow starts in custom model data, so the item model picks the glowing texture that
+	 * matches the forge's readout. It changes only when the glow does, so displays aren't resent as the heat creeps.
+	 */
 	public static void updateGlow(ItemStack stack, double t) {
-		float shown = t < 450 ? 0F : (float) (Math.round(t / 25.0) * 25);
+		float shown = HeatTreatModel.glowStart(t);
 		CustomModelData cur = stack.get(DataComponents.CUSTOM_MODEL_DATA);
 		float old = cur == null || cur.floats().isEmpty() ? 0F : cur.floats().get(0);
 		if (old != shown) {
