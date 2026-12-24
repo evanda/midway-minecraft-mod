@@ -64,8 +64,9 @@ public class ForgeBlockEntity extends BlockEntity {
 		}
 		SteelData d = SteelData.get();
 		long now = level.getGameTime();
-		be.temp = (float) (lit ? HeatTreatModel.heat(be.temp, 1, d.forgeHeatTicks, d.forgeMax) : HeatTreatModel.cool(be.temp, 1, d.forgeTicks));
 		HeatState s = HeatTreating.get(be.item);
+		int heatTau = HeatTreatModel.heatTau(d, s.stateValue(), s.austenite(), be.temp);
+		be.temp = (float) (lit ? HeatTreatModel.heat(be.temp, 1, heatTau, d.forgeMax) : HeatTreatModel.cool(be.temp, 1, d.forgeTicks));
 		boolean austenite = s.austenite() || be.temp >= d.hardenAbove;
 		float peak = Math.max(s.peak(), be.temp);
 		HeatState next = s.at(be.temp, now, austenite, peak);
@@ -81,15 +82,27 @@ public class ForgeBlockEntity extends BlockEntity {
 		if (now % 10 == 0) {
 			HeatTreating.updateGlow(be.item, be.temp);
 			be.sync();
-			be.tellNearby((ServerLevel) level, pos, lit);
+		}
+		// while a hardened tool is in the temper bands, report every few ticks so players can catch the colour
+		boolean watch = HeatTreatModel.temperWatch(d, next.stateValue(), next.austenite(), be.temp);
+		if (now % 10 == 0 || (watch && now % 4 == 0)) {
+			be.tellNearby((ServerLevel) level, pos, lit, next);
 		}
 		be.setChanged();
 	}
 
-	private void tellNearby(ServerLevel level, BlockPos pos, boolean lit) {
-		String glow = HeatTreatModel.glow(temp);
-		Component msg = Component.translatable("heat_treat.forge.status", item.getHoverName(), Math.round(temp),
-				Component.translatable("heat_treat.glow." + glow), Component.translatable(lit ? "heat_treat.forge.lit" : "heat_treat.forge.out"));
+	private void tellNearby(ServerLevel level, BlockPos pos, boolean lit, HeatState s) {
+		Component look = Component.translatable("heat_treat.glow." + HeatTreatModel.glow(temp));
+		SteelData d = SteelData.get();
+		if (HeatTreatModel.hardened(s.stateValue(), s.austenite()) && temp >= d.temperStraw) {
+			// hardened steel shows its temper colour rather than a glow; past the range it's going soft
+			look = HeatTreatModel.overTempered(d, temp)
+					? Component.translatable("heat_treat.forge.over_tempered")
+					: Component.translatable("heat_treat.forge.temper_colour",
+							Component.translatable("heat_treat.temper." + HeatTreatModel.temperFor(d, temp).key()));
+		}
+		Component msg = Component.translatable("heat_treat.forge.status", item.getHoverName(), Math.round(temp), look,
+				Component.translatable(lit ? "heat_treat.forge.lit" : "heat_treat.forge.out"));
 		for (ServerPlayer p : level.players()) {
 			if (p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 36) {
 				p.sendOverlayMessage(msg);

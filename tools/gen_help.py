@@ -181,7 +181,7 @@ chapter("heat_treat", "alloys", "Alloys and Heat Treating", 50, "heat_treat:stee
      "text": "Dunk a cherry-red or hotter tool in a cauldron of water or quench oil. It becomes very hard but brittle. Water is harsher: high-carbon steel can crack. Pour quench oil (a bottle and four seeds) into an empty cauldron.",
      "items": ["minecraft:water_bucket", "heat_treat:quench_oil", "minecraft:cauldron"]},
     {"heading": "Tempering", "image": "heat_treat:textures/guide/temper_colors.png", "image_width": 252, "image_height": 36,
-     "text": "Warm a quenched tool gently in the forge and take it out early. Hotter gives straw, then bronze, purple and blue: each step is a bit softer and much tougher."},
+     "text": "Put a quenched tool back in a lit forge. Hardened steel warms slowly, and the forge reads out its colour: straw, then bronze, purple and blue, each a bit softer and much tougher. Take it out when it shows the one you want. Past 600°C it's over-tempered and cools soft."},
     {"heading": "Annealing and effects",
      "text": "Leave a hot tool in the forge and let the fire go out: it anneals, soft and very tough. Hardness speeds up mining and adds damage. Toughness adds durability. A hard tool that was never tempered can chip on stone."},
 ])

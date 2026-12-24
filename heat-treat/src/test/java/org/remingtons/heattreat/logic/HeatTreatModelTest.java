@@ -2,6 +2,7 @@ package org.remingtons.heattreat.logic;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.EnumMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.remingtons.heattreat.logic.HeatTreatModel.Carbon;
@@ -45,6 +46,46 @@ class HeatTreatModelTest {
 		assertEquals(Temper.BRONZE, HeatTreatModel.temperFor(d, 250));
 		assertEquals(Temper.PURPLE, HeatTreatModel.temperFor(d, 280));
 		assertEquals(Temper.BLUE, HeatTreatModel.temperFor(d, 320));
+	}
+
+	/** Heats a quenched tool tick by tick the way a lit forge does and counts the ticks it shows each colour. */
+	@Test
+	void everyTemperColourLastsAtLeastASecondInALitForge() {
+		Map<Temper, Integer> ticks = new EnumMap<>(Temper.class);
+		float t = 20F;
+		for (int i = 0; i < 20_000 && t <= d.temperMax; i++) {
+			int tau = HeatTreatModel.heatTau(d, State.QUENCHED, false, t);
+			t = (float) HeatTreatModel.heat(t, 1, tau, d.forgeMax);
+			if (t <= d.temperMax) {
+				ticks.merge(HeatTreatModel.temperFor(d, t), 1, Integer::sum);
+			}
+		}
+		assertTrue(t > d.temperMax, "it gets past the temper range: " + t);
+		for (Temper c : new Temper[] {Temper.STRAW, Temper.BRONZE, Temper.PURPLE, Temper.BLUE}) {
+			assertTrue(ticks.getOrDefault(c, 0) >= 20, c + " shows for " + ticks.get(c) + " ticks");
+		}
+	}
+
+	@Test
+	void onlyHardenedSteelHeatsSlowly() {
+		assertEquals(d.temperHeatTicks, HeatTreatModel.heatTau(d, State.QUENCHED, false, 250));
+		assertEquals(d.temperHeatTicks, HeatTreatModel.heatTau(d, State.TEMPERED, false, 250));
+		assertEquals(d.forgeHeatTicks, HeatTreatModel.heatTau(d, State.QUENCHED, false, d.temperMax + 1));
+		assertEquals(d.forgeHeatTicks, HeatTreatModel.heatTau(d, State.AS_FORGED, false, 250));
+		assertEquals(d.forgeHeatTicks, HeatTreatModel.heatTau(d, State.ANNEALED, false, 250));
+		assertEquals(d.forgeHeatTicks, HeatTreatModel.heatTau(d, State.QUENCHED, true, 250));
+		assertTrue(d.temperHeatTicks > d.forgeHeatTicks);
+		assertTrue(HeatTreatModel.temperWatch(d, State.QUENCHED, false, d.temperStraw));
+		assertFalse(HeatTreatModel.temperWatch(d, State.AS_FORGED, false, d.temperStraw));
+		assertFalse(HeatTreatModel.temperWatch(d, State.QUENCHED, false, 20));
+	}
+
+	@Test
+	void pastTheTemperRangeIsOverTempered() {
+		assertFalse(HeatTreatModel.overTempered(d, d.temperBlue + 10));
+		assertFalse(HeatTreatModel.overTempered(d, d.temperMax));
+		assertTrue(HeatTreatModel.overTempered(d, d.temperMax + 1));
+		assertTrue(d.temperMax < d.hardenAbove, "over-tempering happens before the steel hardens again");
 	}
 
 	@Test
