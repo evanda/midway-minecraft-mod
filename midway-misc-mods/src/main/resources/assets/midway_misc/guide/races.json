@@ -5,7 +5,7 @@
   "pages": [
     {
       "heading": "Building a course",
-      "text": "Place a Race Controller, a Start/Finish Gate and as many Checkpoint Gates as you like. Then use a Course Wand: click the controller, then the start gate, then each checkpoint in order.",
+      "text": "Place a Race Controller, a Start/Finish Gate and as many Checkpoint Gates as you like. Then use a Course Wand: click the controller, then the start gate, then each checkpoint in order. Breaking the controller removes the course and its best times.",
       "items": [
         "midway_misc:race_controller",
         "midway_misc:start_finish_gate",
@@ -27,7 +27,7 @@
     },
     {
       "heading": "Ready-made courses",
-      "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard."
+      "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over an old course replaces it, times and all."
     }
   ]
 }

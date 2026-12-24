@@ -36,6 +36,8 @@ public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
 		super.setPlacedBy(level, pos, state, by, stack);
 		if (level instanceof ServerLevel server) {
+			// a course still recorded here lost its controller without the removal hook (a strict /setblock): drop it
+			RaceManager.removeCourseAt(server, pos);
 			RaceData data = RaceData.get(server.getServer());
 			String name = stack.has(DataComponents.CUSTOM_NAME)
 					? stack.getHoverName().getString().trim().toLowerCase().replaceAll("[^a-z0-9_-]+", "_")
@@ -57,12 +59,14 @@ public class RaceControllerBlock extends Block implements PolymerTexturedBlock {
 		}
 	}
 
+	/**
+	 * Runs however the controller goes (broken, blown up, /setblock, /fill), so no course outlives its controller.
+	 * Pistons can't move it (see ModContent). A strict /setblock or /fill skips this hook by design.
+	 */
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (level instanceof ServerLevel server) {
-			RaceManager.removeCourseAt(server, pos);
-		}
-		return super.playerWillDestroy(level, pos, state, player);
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		RaceManager.removeCourseAt(level, pos);
 	}
 
 	@Override

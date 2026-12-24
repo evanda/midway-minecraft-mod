@@ -141,6 +141,12 @@ public final class RaceData {
 		return courses.values().stream().filter(c -> c.dimension.equals(dimension) && c.cx == x && c.cy == y && c.cz == z).findFirst();
 	}
 
+	/** Forgets a course and every time set on it, so a new course that reuses the name starts with an empty board. */
+	public void removeCourse(String name) {
+		courses.remove(name);
+		times.remove(name);
+	}
+
 	public String freshName() {
 		for (int i = 1; ; i++) {
 			String n = "course" + i;
