@@ -54,12 +54,12 @@
     "co_iii+water":    "3C82A8",
     "co_iii+oxalate":  "1F5C4E",
     "co_iii+phen":     "FFE24A",
-    "fe_iii+en":       "B0642C",
     "fe_iii+phen":     "A0BEE6",
     "cr_iii+oxalate":  "4A2A6A",
     "cr_iii+phen":     "D8702C"
   },
   "fails": {
-    "fe_iii+ammonia": "rust-colored iron hydroxide sludge instead of a crystal"
+    "fe_iii+ammonia": "rust-colored iron hydroxide sludge instead of a crystal",
+    "fe_iii+en":       "rust-colored iron hydroxide sludge instead of a crystal"
   }
 }

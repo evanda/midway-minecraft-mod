@@ -16,7 +16,8 @@ From the December 2026 audit. Rename this heading to the version when you releas
 - Dyeing a placed bike earns Fresh Paint. Checkered Flag now sits under the root advancement.
 
 **Ligand Lab**
-- Every crystal has its own real colour, now including cobalt(III) with water, oxalate or phen, iron(III) with phen or en, copper(II) with phen and chromium(III) with oxalate or phen, and formulas follow the geometry (for example [CoCl₄]²⁻ and [CrCl₆]³⁻), with brackets around en and ox.
+- Every crystal has its own real colour, now including cobalt(III) with water, oxalate or phen, iron(III) with phen, copper(II) with phen and chromium(III) with oxalate or phen, and formulas follow the geometry (for example [CoCl₄]²⁻ and [CrCl₆]³⁻), with brackets around en and ox.
+- Iron(III) with en now fails like iron(III) with ammonia, leaving rust-coloured sludge instead of a crystal.
 - The crystallizer refuses a ligand once the salt has dissolved, and a second salt of the same metal, without using them up.
 - Sea salt comes only from water bottles, not from any potion.
 - The paramagnetic charm no longer pulls back items you just threw, and the iron detector scans far less.

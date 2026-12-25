@@ -171,8 +171,11 @@ class ChemistryTest {
 	}
 
 	@Test
-	void ironIiiAmmoniaFails() {
+	void ironIiiAmmoniaAndEnFail() {
+		// both ligands are bases: in water they precipitate iron(III) hydroxide instead of forming a complex
 		assertTrue(chem.fails.containsKey(Chemistry.key("fe_iii", "ammonia")));
+		assertTrue(chem.fails.containsKey(Chemistry.key("fe_iii", "en")));
+		assertFalse(chem.colors.containsKey(Chemistry.key("fe_iii", "en")), "a failing pair needs no crystal colour");
 	}
 
 	@Test
