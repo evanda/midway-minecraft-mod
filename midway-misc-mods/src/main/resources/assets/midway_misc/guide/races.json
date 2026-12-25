@@ -38,7 +38,7 @@
     },
     {
       "heading": "Leaderboards and ramps",
-      "text": "Click a Leaderboard with the Course Wand to show a course's best times. Jump Ramps launch bikes into the air: faster means higher. Craft a Leaderboard from two signs between four iron ingots, and two Jump Ramps from iron ingots and wooden slabs stacked like stairs.",
+      "text": "Click a Leaderboard with the Course Wand to show a course's best times. Like the gates, only the course's owner or an operator can link one. Jump Ramps launch bikes into the air: faster means higher. Craft a Leaderboard from two signs between four iron ingots, and two Jump Ramps from iron ingots and wooden slabs stacked like stairs.",
       "items": [
         "midway_misc:leaderboard",
         "midway_misc:jump_ramp"
