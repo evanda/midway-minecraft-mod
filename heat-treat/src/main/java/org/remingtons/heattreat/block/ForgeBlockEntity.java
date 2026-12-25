@@ -1,5 +1,8 @@
 package org.remingtons.heattreat.block;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -29,8 +33,52 @@ public class ForgeBlockEntity extends BlockEntity {
 	public static final int COAL_TICKS = 1600;
 	public static final int MAX_FUEL = COAL_TICKS * 8;
 	private ItemStack item = ItemStack.EMPTY;
-	private int fuel;
+	/** Burn time left on the piece of fuel that is alight now. It is lost if the forge is broken. */
+	private int burning;
+	/** Unburnt fuel waiting its turn, oldest first. Broken forges drop exactly these. */
+	private final ArrayDeque<Fuel> unburnt = new ArrayDeque<>();
 	private float temp = 20F;
+
+	/** What the forge burns, and for how long. */
+	enum Fuel {
+		COAL("coal", COAL_TICKS),
+		CHARCOAL("charcoal", COAL_TICKS),
+		COAL_BLOCK("coal_block", COAL_TICKS * 9);
+
+		final String key;
+		final int ticks;
+
+		Fuel(String key, int ticks) {
+			this.key = key;
+			this.ticks = ticks;
+		}
+
+		Item item() {
+			return switch (this) {
+				case COAL -> Items.COAL;
+				case CHARCOAL -> Items.CHARCOAL;
+				case COAL_BLOCK -> Items.COAL_BLOCK;
+			};
+		}
+
+		static Fuel of(ItemStack stack) {
+			for (Fuel f : values()) {
+				if (stack.is(f.item())) {
+					return f;
+				}
+			}
+			return null;
+		}
+
+		static Fuel byKey(String key) {
+			for (Fuel f : values()) {
+				if (f.key.equals(key)) {
+					return f;
+				}
+			}
+			return null;
+		}
+	}
 
 	public ForgeBlockEntity(BlockPos pos, BlockState state) {
 		super(HTContent.FORGE_BE, pos, state);
@@ -40,8 +88,13 @@ public class ForgeBlockEntity extends BlockEntity {
 		return item;
 	}
 
+	/** Burn time left in total: the piece alight now plus every unburnt piece. */
 	public int fuel() {
-		return fuel;
+		int total = burning;
+		for (Fuel f : unburnt) {
+			total += f.ticks;
+		}
+		return total;
 	}
 
 	public float temp() {
@@ -49,9 +102,14 @@ public class ForgeBlockEntity extends BlockEntity {
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, ForgeBlockEntity be) {
-		boolean lit = be.fuel > 0;
+		if (be.burning <= 0 && !be.unburnt.isEmpty()) {
+			// light the next piece
+			be.burning = be.unburnt.poll().ticks;
+			be.setChanged();
+		}
+		boolean lit = be.burning > 0;
 		if (lit) {
-			be.fuel--;
+			be.burning--;
 		}
 		if (state.getValue(ForgeBlock.LIT) != lit) {
 			level.setBlock(pos, state.setValue(ForgeBlock.LIT, lit), Block.UPDATE_ALL);
@@ -110,13 +168,13 @@ public class ForgeBlockEntity extends BlockEntity {
 		if (level == null || level.isClientSide()) {
 			return stack.is(Items.COAL) || stack.is(Items.CHARCOAL) || stack.is(Items.COAL_BLOCK) || HeatTreating.treatable(stack);
 		}
-		int add = stack.is(Items.COAL) || stack.is(Items.CHARCOAL) ? COAL_TICKS : stack.is(Items.COAL_BLOCK) ? COAL_TICKS * 9 : 0;
-		if (add > 0) {
-			if (fuel >= MAX_FUEL) {
+		Fuel add = Fuel.of(stack);
+		if (add != null) {
+			if (fuel() >= MAX_FUEL) {
 				player.sendOverlayMessage(Component.translatable("heat_treat.forge.full"));
 				return true;
 			}
-			fuel += add;
+			unburnt.add(add);
 			stack.consume(1, player);
 			level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.2F);
 			setChanged();
@@ -144,6 +202,7 @@ public class ForgeBlockEntity extends BlockEntity {
 			return;
 		}
 		if (item.isEmpty()) {
+			int fuel = fuel();
 			player.sendOverlayMessage(Component.translatable(fuel > 0 ? "heat_treat.forge.empty_lit" : "heat_treat.forge.empty", fuel / 20));
 			return;
 		}
@@ -164,8 +223,8 @@ public class ForgeBlockEntity extends BlockEntity {
 	}
 
 	/**
-	 * Breaking the forge drops the tool on the coals, at its current heat, and the unburnt fuel as charcoal (whole
-	 * pieces only, so the forge never turns charcoal into coal).
+	 * Breaking the forge drops the tool on the coals, at its current heat, and the unburnt fuel exactly as it went in.
+	 * The piece that is alight is lost.
 	 */
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -181,13 +240,34 @@ public class ForgeBlockEntity extends BlockEntity {
 			HeatTreating.updateGlow(out, temp);
 			Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), out);
 		}
-		int pieces = fuel / COAL_TICKS;
-		fuel = 0;
-		while (pieces > 0) {
-			int n = Math.min(64, pieces);
-			Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Items.CHARCOAL, n));
-			pieces -= n;
+		burning = 0;
+		for (Fuel f : Fuel.values()) {
+			int pieces = 0;
+			for (Fuel u : unburnt) {
+				if (u == f) {
+					pieces++;
+				}
+			}
+			while (pieces > 0) {
+				int n = Math.min(64, pieces);
+				Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(f.item(), n));
+				pieces -= n;
+			}
 		}
+		unburnt.clear();
+	}
+
+	/**
+	 * Forges saved before they remembered their fuel kept only a burn time. Treat each whole piece of it as unburnt
+	 * charcoal (so it never turns into coal) and the rest as the piece alight.
+	 */
+	private void loadLegacyFuel(int ticks) {
+		unburnt.clear();
+		int pieces = Math.max(0, ticks) / COAL_TICKS;
+		for (int i = 0; i < pieces; i++) {
+			unburnt.add(Fuel.CHARCOAL);
+		}
+		burning = Math.max(0, ticks) - pieces * COAL_TICKS;
 	}
 
 	/** For tests and screenshots: put an item in without a player. */
@@ -202,16 +282,21 @@ public class ForgeBlockEntity extends BlockEntity {
 		temp = t;
 	}
 
-	/** For tests: start with fuel. */
+	/** For tests: start with fuel, as an old forge that kept only a burn time would load. */
 	public void testFuel(int ticks) {
-		fuel = ticks;
+		loadLegacyFuel(ticks);
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		output.store("Item", ItemStack.OPTIONAL_CODEC, item);
-		output.putInt("Fuel", fuel);
+		output.putInt("Fuel", fuel());
+		List<String> keys = new ArrayList<>();
+		for (Fuel f : unburnt) {
+			keys.add(f.key);
+		}
+		output.putString("FuelItems", String.join(",", keys));
 		output.putFloat("Temp", temp);
 	}
 
@@ -219,7 +304,22 @@ public class ForgeBlockEntity extends BlockEntity {
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		item = input.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-		fuel = input.getIntOr("Fuel", 0);
+		int fuel = input.getIntOr("Fuel", 0);
+		String keys = input.getStringOr("FuelItems", "?");
+		if (keys.equals("?")) {
+			loadLegacyFuel(fuel);
+		} else {
+			unburnt.clear();
+			burning = 0;
+			for (String k : keys.split(",")) {
+				Fuel f = Fuel.byKey(k);
+				if (f != null) {
+					unburnt.add(f);
+				}
+			}
+			int queued = fuel();
+			burning = Math.max(0, fuel - queued);
+		}
 		temp = input.getFloatOr("Temp", 20F);
 	}
 }
