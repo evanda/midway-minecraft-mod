@@ -42,16 +42,24 @@ public final class CourseBuilders {
 				: new BlockPos[] {origin.offset(-2, -1, -2), origin.offset(CIRCUIT_LENGTH + 2, 4, CIRCUIT_WIDTH + 2)};
 	}
 
+	/** Where a ready-made course built at this origin puts its Race Controller. */
+	public static BlockPos controller(BlockPos origin, boolean bikePark) {
+		return bikePark ? origin.offset(20, 0, (PARK_WIDTH - 1) / 2) : origin.offset(18, 0, CIRCUIT_WIDTH / 2);
+	}
+
 	// ---- rail circuit ----
 
 	/**
 	 * A 41 x 13 loop of rail with powered rails, two single missing rails for the roadster to jump, a start gate
-	 * and three checkpoints. Returns the new course (roadster only, 3 laps).
+	 * and three checkpoints. Returns the new course (roadster only, 3 laps). Rebuilding a course of the same name with
+	 * its controller in the same spot keeps its best times, board links and owner.
 	 */
 	public static RaceData.Course railCircuit(ServerLevel level, BlockPos origin, String name) {
 		int len = CIRCUIT_LENGTH;
 		int w = CIRCUIT_WIDTH;
 		BlockPos[] area = area(origin, false);
+		BlockPos controller = controller(origin, false);
+		RaceManager.Kept kept = RaceManager.keepable(level, name, controller);
 		RaceManager.removeCoursesIn(level, area[0], area[1]);
 		fill(level, origin.offset(-2, 0, -2), origin.offset(len + 2, 4, w + 2), Blocks.AIR.defaultBlockState());
 		fill(level, origin.offset(-2, -1, -2), origin.offset(len + 2, -1, w + 2), Blocks.STONE.defaultBlockState());
@@ -79,10 +87,10 @@ public final class CourseBuilders {
 				gate(level, origin.offset(len, 1, w / 2), Direction.SOUTH, false),
 				gate(level, origin.offset(20, 1, w), Direction.WEST, false),
 				gate(level, origin.offset(0, 1, w / 2), Direction.NORTH, false));
-		BlockPos controller = origin.offset(18, 0, w / 2);
 		level.setBlock(controller, ModContent.RACE_CONTROLLER.defaultBlockState(), Block.UPDATE_ALL);
 		RaceData.Course course = register(level, name, controller, gates, 3, RaceData.Vehicles.ROADSTER);
 		board(level, origin.offset(22, 0, w / 2), course);
+		RaceManager.restore(level.getServer(), course, kept);
 		return course;
 	}
 
@@ -90,12 +98,15 @@ public final class CourseBuilders {
 
 	/**
 	 * A 48 x 32 dirt trail loop with rollers, berms and a jump line of three Jump Ramps, a start gate and three
-	 * checkpoints. Returns the new course (dirt bike only, 2 laps).
+	 * checkpoints. Returns the new course (dirt bike only, 2 laps). Rebuilding a course of the same name with its
+	 * controller in the same spot keeps its best times, board links and owner.
 	 */
 	public static RaceData.Course bikePark(ServerLevel level, BlockPos origin, String name) {
 		int len = PARK_LENGTH - 1;
 		int w = PARK_WIDTH - 1;
 		BlockPos[] area = area(origin, true);
+		BlockPos controller = controller(origin, true);
+		RaceManager.Kept kept = RaceManager.keepable(level, name, controller);
 		RaceManager.removeCoursesIn(level, area[0], area[1]);
 		fill(level, origin, origin.offset(len, 5, w), Blocks.AIR.defaultBlockState());
 		fill(level, origin.offset(0, -1, 0), origin.offset(len, -1, w), Blocks.GRASS_BLOCK.defaultBlockState());
@@ -140,10 +151,10 @@ public final class CourseBuilders {
 				gate(level, origin.offset(len - 3, 0, w / 2), Direction.SOUTH, false),
 				gate(level, origin.offset(32, 0, w - 3), Direction.WEST, false),
 				gate(level, origin.offset(3, 0, w / 2), Direction.NORTH, false));
-		BlockPos controller = origin.offset(20, 0, w / 2);
 		level.setBlock(controller, ModContent.RACE_CONTROLLER.defaultBlockState(), Block.UPDATE_ALL);
 		RaceData.Course course = register(level, name, controller, gates, 2, RaceData.Vehicles.BIKE);
 		board(level, origin.offset(24, 0, w / 2), course);
+		RaceManager.restore(level.getServer(), course, kept);
 		return course;
 	}
 

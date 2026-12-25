@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
 import org.remingtons.midwaymisc.ModContent;
 import org.remingtons.midwaymisc.block.LeaderboardBlock;
 import org.remingtons.midwaymisc.block.LeaderboardBlockEntity;
@@ -97,17 +98,77 @@ public class ControllerRemovalGameTests {
 	}
 
 	@GameTest(maxTicks = 40, structure = AREA, padding = 8, skyAccess = true)
-	public void placingOverACourseReplacesIt(GameTestHelper h) {
+	public void placingADifferentCourseOverOneReplacesIt(GameTestHelper h) {
 		BlockPos origin = h.absolutePos(new BlockPos(2, TrackBuilder.Y, 2));
 		String name = "replace_" + origin.getX();
-		RaceData.Course first = CourseBuilders.railCircuit(h.getLevel(), origin, name);
+		String other = "other_" + origin.getX();
+		CourseBuilders.railCircuit(h.getLevel(), origin, name);
 		RaceData data = RaceData.get(h.getLevel().getServer());
 		data.record(name, RaceManager.ROADSTER, "00000000-0000-0000-0000-000000000002", "Racer", 500);
-		RaceData.Course second = CourseBuilders.railCircuit(h.getLevel(), origin, name);
-		h.assertTrue(second != first && data.courses.get(name) == second, "the rebuilt course replaces the old one");
+		RaceData.Course second = CourseBuilders.railCircuit(h.getLevel(), origin, other);
+		h.assertFalse(data.courses.containsKey(name), "the old course is gone");
+		h.assertTrue(data.top(name, 10).isEmpty(), "and so are its times");
 		h.assertTrue(data.courses.values().stream().filter(c -> c.cx == second.cx && c.cy == second.cy && c.cz == second.cz).count() == 1,
 				"only one course is left on the controller");
-		h.assertTrue(data.top(name, 10).isEmpty(), "the rebuilt course starts with an empty leaderboard");
+		h.assertTrue(data.top(other, 10).isEmpty(), "a different course built over it starts with an empty leaderboard");
+		RaceManager.removeCourse(h.getLevel().getServer(), second);
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40, structure = AREA, padding = 8, skyAccess = true)
+	public void rebuildingTheSameCourseKeepsItsTimes(GameTestHelper h) {
+		BlockPos origin = h.absolutePos(new BlockPos(2, TrackBuilder.Y, 2));
+		String name = "keep_" + origin.getX();
+		RaceData.Course first = CourseBuilders.railCircuit(h.getLevel(), origin, name);
+		first.owner = "00000000-0000-0000-0000-000000000009";
+		first.ownerName = "Builder";
+		RaceData data = RaceData.get(h.getLevel().getServer());
+		data.record(name, RaceManager.ROADSTER, "00000000-0000-0000-0000-000000000003", "Racer", 600);
+		// a second board out past the course, linked by hand
+		BlockPos far = origin.offset(10, 0, CourseBuilders.CIRCUIT_WIDTH + 4);
+		h.getLevel().setBlock(far, ModContent.LEADERBOARD.defaultBlockState().setValue(LeaderboardBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+		LeaderboardBlockEntity farBoard = (LeaderboardBlockEntity) h.getLevel().getBlockEntity(far);
+		RaceManager.linkBoard(h.getLevel(), farBoard, first);
+
+		RaceData.Course second = CourseBuilders.railCircuit(h.getLevel(), origin, name);
+		h.assertTrue(second != first && data.courses.get(name) == second, "the rebuilt course replaces the old record");
+		h.assertTrue(data.top(name, 10).size() == 1 && data.top(name, 10).get(0).ticks() == 600, "its best time is kept: " + data.top(name, 10));
+		h.assertTrue("Builder".equals(second.ownerName) && second.ownedBy("00000000-0000-0000-0000-000000000009"), "its owner is kept");
+		h.assertTrue(second.boards.stream().anyMatch(b -> b.x == far.getX() && b.y == far.getY() && b.z == far.getZ()), "the far board stays linked");
+		h.assertTrue(farBoard.course().equals(name) && farBoard.lines().size() == 2, "the far board still shows the time: " + farBoard.lines());
+		h.assertTrue(second.boards.size() == 2, "the built-in board isn't linked twice: " + second.boards.size());
+		RaceManager.removeCourse(h.getLevel().getServer(), second);
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40, structure = AREA, padding = 8, skyAccess = true)
+	public void racePlaceInTheSameSpotKeepsTimes(GameTestHelper h) {
+		BlockPos origin = h.absolutePos(new BlockPos(2, TrackBuilder.Y, 2));
+		var source = h.getLevel().getServer().createCommandSourceStack(h.getLevel()).withSuppressedOutput()
+				.withPosition(Vec3.atBottomCenterOf(origin));
+		var commands = h.getLevel().getServer().getCommands();
+		RaceData data = RaceData.get(h.getLevel().getServer());
+		BlockPos ctl = CourseBuilders.controller(origin, false);
+		String dim = h.getLevel().dimension().identifier().toString();
+		commands.performPrefixedCommand(source, "race place rail_circuit");
+		RaceData.Course first = data.courseAt(dim, ctl.getX(), ctl.getY(), ctl.getZ()).orElseThrow();
+		data.record(first.name, RaceManager.ROADSTER, "00000000-0000-0000-0000-000000000004", "Racer", 700);
+		commands.performPrefixedCommand(source, "race place rail_circuit");
+		RaceData.Course second = data.courseAt(dim, ctl.getX(), ctl.getY(), ctl.getZ()).orElseThrow();
+		h.assertTrue(second != first && second.name.equals(first.name), "the rebuild keeps the name: " + second.name);
+		h.assertTrue(data.top(second.name, 10).size() == 1, "/race place in the same spot keeps the best times");
+
+		// renamed, it's no longer the course /race place builds, so the next build starts fresh
+		data.courses.remove(second.name);
+		String renamed = "mine_" + origin.getX();
+		data.times.put(renamed, data.times.remove(second.name));
+		second.name = renamed;
+		data.courses.put(renamed, second);
+		commands.performPrefixedCommand(source, "race place rail_circuit");
+		RaceData.Course third = data.courseAt(dim, ctl.getX(), ctl.getY(), ctl.getZ()).orElseThrow();
+		h.assertFalse(data.courses.containsKey(renamed), "the renamed course is replaced");
+		h.assertTrue(data.top(third.name, 10).isEmpty(), "and the new one starts with an empty leaderboard");
+		RaceManager.removeCourse(h.getLevel().getServer(), third);
 		h.succeed();
 	}
 }

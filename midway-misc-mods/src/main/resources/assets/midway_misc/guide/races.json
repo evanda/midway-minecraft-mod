@@ -46,7 +46,7 @@
     },
     {
       "heading": "Ready-made courses",
-      "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over an old course replaces it, times and all."
+      "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over another course replaces it, times and all. Building the same course again in the same spot repairs it and keeps its best times."
     }
   ]
 }

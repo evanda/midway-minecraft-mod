@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -354,20 +355,63 @@ public final class RaceManager {
 	/** Removes every course whose controller is inside the box (corners included), e.g. before /race place builds over it. */
 	public static void removeCoursesIn(ServerLevel level, BlockPos a, BlockPos b) {
 		RaceData data = RaceData.get(level.getServer());
-		String dim = level.dimension().identifier().toString();
 		for (RaceData.Course c : new ArrayList<>(data.courses.values())) {
-			if (c.dimension.equals(dim)
-					&& c.cx >= Math.min(a.getX(), b.getX()) && c.cx <= Math.max(a.getX(), b.getX())
-					&& c.cy >= Math.min(a.getY(), b.getY()) && c.cy <= Math.max(a.getY(), b.getY())
-					&& c.cz >= Math.min(a.getZ(), b.getZ()) && c.cz <= Math.max(a.getZ(), b.getZ())) {
-				removeCourse(level.getServer(), c);
+			removeCourseInBox(level, c, a, b);
+		}
+	}
+
+	/** Removes the course if its controller is inside the box (corners included) in this level. */
+	private static void removeCourseInBox(ServerLevel level, RaceData.Course c, BlockPos a, BlockPos b) {
+		if (c.dimension.equals(level.dimension().identifier().toString())
+				&& c.cx >= Math.min(a.getX(), b.getX()) && c.cx <= Math.max(a.getX(), b.getX())
+				&& c.cy >= Math.min(a.getY(), b.getY()) && c.cy <= Math.max(a.getY(), b.getY())
+				&& c.cz >= Math.min(a.getZ(), b.getZ()) && c.cz <= Math.max(a.getZ(), b.getZ())) {
+			removeCourse(level.getServer(), c);
+		}
+	}
+
+	/** What a ready-made course rebuilt under the same name, with its controller in the same spot, keeps. */
+	public record Kept(Map<String, Map<String, RaceData.Time>> times, List<RaceData.Gate> boards, String owner, String ownerName) {
+	}
+
+	/**
+	 * The best times, board links and owner of the course called {@code name}, if its controller is at
+	 * {@code controller} in this level; otherwise null, and a course built there starts fresh. Read it before the old
+	 * course is removed.
+	 */
+	public static Kept keepable(ServerLevel level, String name, BlockPos controller) {
+		RaceData.Course old = RaceData.get(level.getServer()).courses.get(name);
+		if (old == null || !old.dimension.equals(level.dimension().identifier().toString())
+				|| old.cx != controller.getX() || old.cy != controller.getY() || old.cz != controller.getZ()) {
+			return null;
+		}
+		return new Kept(RaceData.get(level.getServer()).times.get(name), new ArrayList<>(old.boards), old.owner, old.ownerName);
+	}
+
+	/** Gives a rebuilt course what {@link #keepable} kept, and shows its times on its boards again. Does nothing for null. */
+	public static void restore(MinecraftServer server, RaceData.Course c, Kept kept) {
+		if (kept == null) {
+			return;
+		}
+		RaceData data = RaceData.get(server);
+		if (kept.times() != null) {
+			data.times.put(c.name, kept.times());
+		}
+		for (RaceData.Gate b : kept.boards()) {
+			boolean linked = c.boards.stream().anyMatch(x -> x.x == b.x && x.y == b.y && x.z == b.z && Objects.equals(x.facing, b.facing));
+			if (!linked) {
+				c.boards.add(b);
 			}
 		}
+		c.owner = kept.owner();
+		c.ownerName = kept.ownerName();
+		data.save();
+		refreshBoards(server, c);
 	}
 
 	/**
 	 * Forgets a course: its times, its countdown and its links to boards, which go blank. A new course that reuses the
-	 * name, including one /race place builds in the same spot, starts with an empty leaderboard.
+	 * name starts with an empty leaderboard, unless /race place rebuilds it in the same spot (see {@link #keepable}).
 	 */
 	public static void removeCourse(MinecraftServer server, RaceData.Course c) {
 		RaceData data = RaceData.get(server);
@@ -454,25 +498,47 @@ public final class RaceManager {
 	private static int place(CommandContext<CommandSourceStack> ctx, boolean bikePark) {
 		ServerLevel level = ctx.getSource().getLevel();
 		BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
-		// a course built over an old one replaces it: drop the old course first, so its name is free again
-		BlockPos[] area = CourseBuilders.area(origin, bikePark);
-		removeCoursesIn(level, area[0], area[1]);
 		RaceData data = RaceData.get(ctx.getSource().getServer());
 		String base = bikePark ? "bike_park" : "rail_circuit";
-		String name = base;
-		for (int i = 2; data.courses.containsKey(name); i++) {
-			name = base + i;
+		// the same kind of course, under the name /race place gave it, rebuilt in the same spot keeps its times
+		BlockPos ctl = CourseBuilders.controller(origin, bikePark);
+		String same = data.courseAt(level.dimension().identifier().toString(), ctl.getX(), ctl.getY(), ctl.getZ())
+				.map(old -> old.name)
+				.filter(n -> placedName(n, base))
+				.orElse(null);
+		// any other course built over is replaced: drop it first, so its name is free again
+		BlockPos[] area = CourseBuilders.area(origin, bikePark);
+		for (RaceData.Course other : new ArrayList<>(data.courses.values())) {
+			if (!other.name.equals(same)) {
+				removeCourseInBox(level, other, area[0], area[1]);
+			}
+		}
+		String name = same;
+		if (name == null) {
+			name = base;
+			for (int i = 2; data.courses.containsKey(name); i++) {
+				name = base + i;
+			}
 		}
 		RaceData.Course c = bikePark ? CourseBuilders.bikePark(level, origin, name) : CourseBuilders.railCircuit(level, origin, name);
 		ServerPlayer placer = ctx.getSource().getPlayer();
-		if (placer != null) {
-			// the operator who built it owns it, as if they had placed the controller
+		if (same == null && placer != null) {
+			// the operator who built a new course owns it, as if they had placed the controller
 			c.owner = placer.getUUID().toString();
 			c.ownerName = placer.getGameProfile().name();
 			data.save();
 		}
 		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.placed", c.name), true);
 		return 1;
+	}
+
+	/** True for the names /race place gives: the base name, or the base name and a number. */
+	static boolean placedName(String name, String base) {
+		if (!name.startsWith(base)) {
+			return false;
+		}
+		String rest = name.substring(base.length());
+		return rest.isEmpty() || rest.chars().allMatch(Character::isDigit);
 	}
 
 	private static int list(CommandContext<CommandSourceStack> ctx) {

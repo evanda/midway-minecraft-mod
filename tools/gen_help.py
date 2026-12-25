@@ -146,7 +146,7 @@ chapter("midway_misc", "races", "Races", 30, [
      "text": "Click a Leaderboard with the Course Wand to show a course's best times. Jump Ramps launch bikes into the air: faster means higher. Craft a Leaderboard from two signs between four iron ingots, and two Jump Ramps from iron ingots and wooden slabs stacked like stairs.",
      "items": ["midway_misc:leaderboard", "midway_misc:jump_ramp"]},
     {"heading": "Ready-made courses",
-     "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over an old course replaces it, times and all."},
+     "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over another course replaces it, times and all. Building the same course again in the same spot repairs it and keeps its best times."},
 ])
 chapter("midway_misc", "evanda", "Evanda", 35, [
     {"heading": "Meet Evanda",
