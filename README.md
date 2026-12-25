@@ -68,12 +68,12 @@ The server runs Fabric with Fabric API, Polymer and the three Midway Misc jars. 
 | `/midwaymisc kit` | Gives you a test kit: rails, minecarts, a dirt bike, the race blocks, the guide, and samples from Ligand Lab and Heat Treat |
 | `/midwaymisc track` | Builds a small powered rail loop where you stand, with a roadster, a dirt bike and two jump ramps |
 | `/midwaymisc evanda` | Places Evanda two blocks in front of you, facing you. Remove him with `/kill @e[type=midway_misc:evanda]` |
-| `/race place bike_park`, `/race place rail_circuit` | Builds one of the two ready-made courses, replacing any course already there |
+| `/race place bike_park`, `/race place rail_circuit` | Builds one of the two ready-made courses, replacing any course already there (rebuilding the same course in the same spot keeps its best times) |
 | `/race list`, `/race top <course>`, `/race start <course>` | Lists courses, shows a course's best times, or starts a countdown for riders at the start gate (anyone can use these) |
 | `/race laps`, `vehicles`, `rename` | Changes a course (operators and the course's owner) |
 | `/race reset`, `/race remove` | Clears a course's times or removes the course (operators) |
 
-Whoever places a Race Controller owns that course. Any rider can use the controller to start a countdown. On foot, the owner or an operator cycles the allowed vehicles (sneak to cycle laps), and the Course Wand relinks gates only for them; anyone else just sees the course. Breaking or replacing a controller removes its course and best times.
+Whoever places a Race Controller owns that course. Any rider can use the controller to start a countdown. On foot, the owner or an operator cycles the allowed vehicles (sneak to cycle laps), and the Course Wand relinks gates and leaderboards only for them; anyone else just sees the course. Breaking or replacing a controller removes its course and best times.
 | `/midwaymisc` | Lists the settings |
 | `/midwaymisc set <name> <value>` | Changes a setting and saves it |
 | `/midwaymisc reload` | Rereads `config/midway_misc.json` |

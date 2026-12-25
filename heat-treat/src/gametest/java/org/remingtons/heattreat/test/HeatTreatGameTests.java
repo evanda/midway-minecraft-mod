@@ -135,6 +135,43 @@ public class HeatTreatGameTests {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void brokenForgeReturnsFuelAsItWentIn(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COAL), 2);
+		add(h, p, new ItemStack(Items.CHARCOAL), 3);
+		add(h, p, new ItemStack(Items.COAL_BLOCK), 1);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		h.assertTrue(forge.fuel() == ForgeBlockEntity.COAL_TICKS * 14, "all six pieces went in: " + forge.fuel());
+		// nothing has caught yet, so every piece is unburnt
+		breakBlock(h, AT);
+		h.assertBlockPresent(Blocks.AIR, AT);
+		h.assertTrue(dropped(h, AT, is(Items.COAL)) == 2, "2 coal back as coal: " + dropped(h, AT, is(Items.COAL)));
+		h.assertTrue(dropped(h, AT, is(Items.CHARCOAL)) == 3, "3 charcoal back as charcoal: " + dropped(h, AT, is(Items.CHARCOAL)));
+		h.assertTrue(dropped(h, AT, is(Items.COAL_BLOCK)) == 1, "the coal block back whole");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void brokenForgeLosesTheBurningPiece(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.CHARCOAL), 1);
+		add(h, p, new ItemStack(Items.COAL), 1);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		h.succeedWhen(() -> {
+			h.assertTrue(forge.fuel() < ForgeBlockEntity.COAL_TICKS * 2, "the first piece caught: " + forge.fuel());
+			breakBlock(h, AT);
+			h.assertTrue(dropped(h, AT, is(Items.CHARCOAL)) == 0, "the burning charcoal is gone");
+			h.assertTrue(dropped(h, AT, is(Items.COAL)) == 1, "the unburnt coal comes back as coal");
+			p.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
 	public void crucibleMakesBronze(GameTestHelper h) {
 		floor(h);
 		h.setBlock(AT.below(), Blocks.CAMPFIRE);

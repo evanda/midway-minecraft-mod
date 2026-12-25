@@ -143,10 +143,10 @@ chapter("midway_misc", "races", "Races", 30, [
     {"heading": "Racing",
      "text": "Line up at the start gate in a roadster or on a bike and, while still riding, use the controller to start the countdown. Anyone can race. On foot, the controller shows the course; for its owner or an operator it also changes the vehicles, or the laps if you sneak. Pass every checkpoint in order. Your time shows as you go, and a missed checkpoint means the run won't count."},
     {"heading": "Leaderboards and ramps",
-     "text": "Click a Leaderboard with the Course Wand to show a course's best times. Jump Ramps launch bikes into the air: faster means higher. Craft a Leaderboard from two signs between four iron ingots, and two Jump Ramps from iron ingots and wooden slabs stacked like stairs.",
+     "text": "Click a Leaderboard with the Course Wand to show a course's best times. Like the gates, only the course's owner or an operator can link one. Jump Ramps launch bikes into the air: faster means higher. Craft a Leaderboard from two signs between four iron ingots, and two Jump Ramps from iron ingots and wooden slabs stacked like stairs.",
      "items": ["midway_misc:leaderboard", "midway_misc:jump_ramp"]},
     {"heading": "Ready-made courses",
-     "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over an old course replaces it, times and all."},
+     "text": "A server operator can type /race place bike_park or /race place rail_circuit to build a finished course right where they stand, with its gates linked and a leaderboard. Building over another course replaces it, times and all. Building the same course again in the same spot repairs it and keeps its best times."},
 ])
 chapter("midway_misc", "evanda", "Evanda", 35, [
     {"heading": "Meet Evanda",

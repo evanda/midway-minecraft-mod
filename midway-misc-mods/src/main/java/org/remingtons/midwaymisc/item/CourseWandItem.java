@@ -22,7 +22,7 @@ import org.remingtons.midwaymisc.race.RaceManager;
 /**
  * Links a course: click a Race Controller (this clears its old gates), then the Start/Finish Gate, then each
  * Checkpoint Gate in order. Only the player who placed the controller, or an operator, may link or wipe its gates.
- * Click a Leaderboard Board to make it show the selected course.
+ * Click a Leaderboard Board to make it show the selected course; that too is for the course's owner or an operator.
  */
 public class CourseWandItem extends Item {
 	public CourseWandItem(Properties properties) {
@@ -83,6 +83,9 @@ public class CourseWandItem extends Item {
 					: Component.translatable("midway_misc.race.wand_checkpoint", c.gates.size() - 1));
 		}
 		if (level.getBlockEntity(pos) instanceof LeaderboardBlockEntity board) {
+			if (!mayChange(player, c)) {
+				return say(player, RaceManager.notOwner(c));
+			}
 			RaceManager.linkBoard(level, board, c);
 			return say(player, Component.translatable("midway_misc.race.wand_board", c.name));
 		}

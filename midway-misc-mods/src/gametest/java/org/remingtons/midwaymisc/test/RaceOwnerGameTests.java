@@ -1,10 +1,13 @@
 package org.remingtons.midwaymisc.test;
 
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +15,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -19,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.remingtons.midwaymisc.ModContent;
+import org.remingtons.midwaymisc.block.LeaderboardBlock;
+import org.remingtons.midwaymisc.block.LeaderboardBlockEntity;
 import org.remingtons.midwaymisc.race.RaceData;
 import org.remingtons.midwaymisc.race.RaceManager;
 
@@ -140,6 +146,48 @@ public class RaceOwnerGameTests {
 			ops.deop(op.nameAndId());
 		}
 		cleanUp(h, c, owner, op);
+		h.succeed();
+	}
+
+	/** Clicks a block with a Course Wand that already has this course selected, as a wand passed between players would. */
+	private static void clickWithSelectedWand(GameTestHelper h, ServerPlayer p, RaceData.Course c, BlockPos abs) {
+		ItemStack wand = new ItemStack(ModContent.COURSE_WAND);
+		CompoundTag tag = new CompoundTag();
+		tag.putString("course", c.name);
+		wand.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		p.setItemInHand(InteractionHand.MAIN_HAND, wand);
+		ModContent.COURSE_WAND.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false)));
+	}
+
+	@GameTest(maxTicks = 20, structure = AREA, padding = 8, skyAccess = true)
+	public void onlyOwnerOrOperatorLinksALeaderboard(GameTestHelper h) {
+		ServerPlayer owner = h.makeMockServerPlayerInLevel();
+		ServerPlayer other = h.makeMockServerPlayerInLevel();
+		BlockPos rel = new BlockPos(10, TrackBuilder.Y, 20);
+		RaceData.Course c = placeAs(h, rel, owner);
+		BlockPos boardPos = h.absolutePos(rel).east(3);
+		h.getLevel().setBlock(boardPos, ModContent.LEADERBOARD.defaultBlockState().setValue(LeaderboardBlock.FACING, Direction.NORTH),
+				Block.UPDATE_ALL);
+		LeaderboardBlockEntity board = (LeaderboardBlockEntity) h.getLevel().getBlockEntity(boardPos);
+
+		clickWithSelectedWand(h, other, c, boardPos);
+		h.assertTrue(board.course().isEmpty() && c.boards.isEmpty(), "another player can't link a board to the course");
+
+		clickWithSelectedWand(h, owner, c, boardPos);
+		h.assertTrue(board.course().equals(c.name) && c.boards.size() == 1, "the owner links the board");
+
+		var ops = h.getLevel().getServer().getPlayerList();
+		c.boards.clear();
+		board.set("", List.of());
+		ops.op(other.nameAndId(), Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
+		try {
+			clickWithSelectedWand(h, other, c, boardPos);
+			h.assertTrue(board.course().equals(c.name) && c.boards.size() == 1, "an operator links the board");
+		} finally {
+			ops.deop(other.nameAndId());
+		}
+		cleanUp(h, c, owner, other);
 		h.succeed();
 	}
 

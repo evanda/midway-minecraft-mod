@@ -5,9 +5,9 @@
 From the December 2026 audit. Rename this heading to the version when you release.
 
 **Races**
-- Whoever places a Race Controller owns its course. Only the owner or an operator can change it with the controller, the Course Wand or `/race laps`, `vehicles` and `rename`; anyone else just sees the course. Riders can still start a countdown.
+- Whoever places a Race Controller owns its course. Only the owner or an operator can change it with the controller, the Course Wand (gates and leaderboard links) or `/race laps`, `vehicles` and `rename`; anyone else just sees the course. Riders can still start a countdown.
 - Race Controllers, gates, leaderboards, jump ramps and the Course Wand can be crafted from iron and vanilla parts. The guide shows the recipes.
-- A course goes with its controller however the controller is removed (breaking, explosions, `/setblock`), taking its best times and board links with it. Pistons can't move a controller. `/race place` over an old course replaces it.
+- A course goes with its controller however the controller is removed (breaking, explosions, `/setblock`), taking its best times and board links with it. Pistons can't move a controller. `/race place` over an old course replaces it, but rebuilding the same course in the same spot keeps its best times, board links and owner.
 - Group races start in any dimension, and players who leave mid-race no longer count as rivals.
 - Race data is saved safely: a damaged file is kept as `.bad-…` and never overwritten.
 
@@ -16,14 +16,15 @@ From the December 2026 audit. Rename this heading to the version when you releas
 - Dyeing a placed bike earns Fresh Paint. Checkered Flag now sits under the root advancement.
 
 **Ligand Lab**
-- Every crystal has its own real colour, and formulas follow the geometry (for example [CoCl₄]²⁻ and [CrCl₆]³⁻), with brackets around en and ox.
+- Every crystal has its own real colour, now including cobalt(III) with water, oxalate or phen, iron(III) with phen, copper(II) with phen and chromium(III) with oxalate or phen, and formulas follow the geometry (for example [CoCl₄]²⁻ and [CrCl₆]³⁻), with brackets around en and ox.
+- Iron(III) with en now fails like iron(III) with ammonia, leaving rust-coloured sludge instead of a crystal.
 - The crystallizer refuses a ligand once the salt has dissolved, and a second salt of the same metal, without using them up.
 - Sea salt comes only from water bottles, not from any potion.
 - The paramagnetic charm no longer pulls back items you just threw, and the iron detector scans far less.
 - `chemistry.json` can be overridden by a data pack, and `/reload` picks up changes.
 
 **Heat Treat**
-- Breaking a forge, alloy crucible or crystallizer drops what's inside (unburnt forge fuel comes back as charcoal).
+- Breaking a forge, alloy crucible or crystallizer drops what's inside (unburnt forge fuel comes back as the coal, charcoal or coal blocks that went in).
 - Every temper colour can be caught: hardened tools heat more slowly through the temper range, and the forge names the colour. Heating past 600 °C softens the tool.
 - Crucible tip-out gives back exactly what went in, including charcoal, each steel grade and other mods' nickel, chromium and cobalt.
 - The tool's glow matches the forge's readout, and the forge sends far less network traffic.

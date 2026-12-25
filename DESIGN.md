@@ -893,6 +893,8 @@ Changes made while building, kept here so the plan matches the code.
   - **Bike driving:** the bike's server-side driving model (`travel()` for a ridden bike, `BikeMath` speed, steer and hop) is gone. A plain game drives the scaled horse from its attributes (`bikeTopSpeed`, `bikeHopHeight`) plus the server's `bikeTurnDegrees` view turn.
   - **Client leftovers:** block-entity client sync, `animateTick` and the oil cauldron block models are removed.
   - **Shared helpers:** these live once in `common/` and are copied into each mod at build time.
+  - **Forge fuel:** the forge saves its unburnt fuel items (`FuelItems`) beside the burn time and drops them as they went in; older forges with only a burn time drop charcoal.
+  - **`/race place`:** rebuilding the same kind of course with its controller in the same spot keeps its times, board links and owner; any other course in the area is replaced.
   - **Data files:** the crucible stores item ids, so tip-out returns exactly what went in. `steel.json` (new `temper_heat_ticks`), `alloys.json` and `chemistry.json` (ligands gained `charge` and `denticity`) load through data packs and reload with `/reload`.
 
 ## Where to build, and open decisions

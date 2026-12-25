@@ -194,6 +194,16 @@ public class LabGameTests {
 	/** Iron(III) with ammonia can't form a complex; it fails and empties. */
 	@GameTest(maxTicks = 100)
 	public void ironAmmoniaFails(GameTestHelper h) {
+		ironFailsWith(h, "ammonia");
+	}
+
+	/** Iron(III) with en fails the same way: en is a base too, so iron hydroxide sludge forms instead of a crystal. */
+	@GameTest(maxTicks = 100)
+	public void ironEnFails(GameTestHelper h) {
+		ironFailsWith(h, "en");
+	}
+
+	private static void ironFailsWith(GameTestHelper h, String ligand) {
 		floor(h);
 		h.setBlock(AT, LLContent.CRYSTALLIZER);
 		ServerPlayer p = player(h);
@@ -201,12 +211,12 @@ public class LabGameTests {
 		h.useBlock(AT, p);
 		hold(p, new ItemStack(LLContent.SALTS.get("fe_iii")));
 		h.useBlock(AT, p);
-		hold(p, new ItemStack(LLContent.LIGANDS.get("ammonia")));
+		hold(p, new ItemStack(LLContent.LIGANDS.get(ligand)));
 		h.useBlock(AT, p);
 		CrystallizerBlockEntity be = (CrystallizerBlockEntity) h.getBlockEntity(AT, CrystallizerBlockEntity.class);
 		be.testSetDissolved();
 		h.runAfterDelay(5, () -> {
-			h.assertTrue(be.failed(), "iron(III) + ammonia should fail");
+			h.assertTrue(be.failed(), "iron(III) + " + ligand + " should fail");
 			hold(p, ItemStack.EMPTY);
 			h.useBlock(AT, p);
 			h.assertFalse(be.hasSolution(), "a failed batch is poured out");

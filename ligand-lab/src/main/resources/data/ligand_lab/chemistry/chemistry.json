@@ -1,5 +1,5 @@
 {
-  "_comment": "Ligand Lab chemistry. Textbook approximations for a chemist to check and tune. g and pairing are in cm-1. Pairing energies are effective values in complexes (lower than free-ion values), chosen so the familiar spin states come out right. Denticity is how many bonds one ligand makes: a complex has 4 bonds when tetrahedral and 6 when octahedral. colors lists the colour of the real compound (or its closest real relative) for every pair whose crystal-field estimate falls outside visible light or lands on the same colour as another pair.",
+  "_comment": "Ligand Lab chemistry. Textbook approximations for a chemist to check and tune. g and pairing are in cm-1. Pairing energies are effective values in complexes (lower than free-ion values), chosen so the familiar spin states come out right. Denticity is how many bonds one ligand makes: a complex has 4 bonds when tetrahedral and 6 when octahedral. colors lists the colour of the real compound (or its closest real relative) for every pair whose crystal-field estimate falls outside visible light, lands on the same colour as another pair, or gives a colour the real compound doesn't have.",
   "metals": {
     "cu_ii":  {"name": "copper(II)",   "symbol": "Cu", "charge": 2, "d": 9, "g": 12500, "pairing": 0},
     "ni_ii":  {"name": "nickel(II)",   "symbol": "Ni", "charge": 2, "d": 8, "g": 8700,  "pairing": 0},
@@ -39,19 +39,27 @@
     "ni_ii+phen":      "E0A0C8",
     "co_ii+oxalate":   "F0B8C8",
     "co_ii+ammonia":   "D87878",
-    "co_ii+en":        "E8A080",
-    "co_ii+phen":      "D08850",
+    "co_ii+en":        "E6CC70",
+    "co_ii+phen":      "C8B848",
     "co_iii+chloride": "5A9A48",
     "fe_ii+chloride":  "A8D0B8",
     "fe_ii+oxalate":   "E0D030",
     "fe_ii+water":     "B8DCA8",
-    "fe_ii+ammonia":   "C8D0B8",
+    "fe_ii+ammonia":   "A8BC98",
     "fe_ii+en":        "E0DCA0",
     "fe_iii+chloride": "F0C838",
     "fe_iii+water":    "D8C8E8",
-    "cr_iii+chloride": "3E7D52"
+    "cr_iii+chloride": "3E7D52",
+    "cu_ii+phen":      "34A08A",
+    "co_iii+water":    "3C82A8",
+    "co_iii+oxalate":  "1F5C4E",
+    "co_iii+phen":     "FFE24A",
+    "fe_iii+phen":     "A0BEE6",
+    "cr_iii+oxalate":  "4A2A6A",
+    "cr_iii+phen":     "D8702C"
   },
   "fails": {
-    "fe_iii+ammonia": "rust-colored iron hydroxide sludge instead of a crystal"
+    "fe_iii+ammonia": "rust-colored iron hydroxide sludge instead of a crystal",
+    "fe_iii+en":       "rust-colored iron hydroxide sludge instead of a crystal"
   }
 }
