@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (December 25, 2026)
 
-From the December 2026 audit. Rename this heading to the version when you release.
+Fixes and improvements from the December 2026 audit.
 
 **Races**
 - Whoever places a Race Controller owns its course. Only the owner or an operator can change it with the controller, the Course Wand (gates and leaderboard links) or `/race laps`, `vehicles` and `rename`; anyone else just sees the course. Riders can still start a countdown.
