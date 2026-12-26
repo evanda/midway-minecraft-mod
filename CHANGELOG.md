@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Hitting Evanda can no longer kill you: the chickens stop pecking at two hearts.
+- Renaming a course with `/race rename` no longer cancels races under way on it.
+- `/race start` for a course in another dimension says so instead of starting riders who happen to be at the same spot.
+- A settings file the server can't read no longer stops it from starting. It is kept as `midway_misc.json.bad-…` before the defaults are written.
+- Server scripts: `update-mods.sh` and `update-mods.ps1` check the release list before using it, and `backup.sh` never deletes every backup when `KEEP_BACKUPS` is 0 or not a number.
+
 ## 2.2.0 (December 25, 2026)
 
 Fixes and improvements from the December 2026 audit.

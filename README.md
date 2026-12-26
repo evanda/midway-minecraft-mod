@@ -82,7 +82,7 @@ Whoever places a Race Controller owns that course. Any rider can use the control
 
 ### Settings
 
-Settings live in `config/midway_misc.json` on the server.
+Settings live in `config/midway_misc.json` on the server. If the file can't be read, the server starts with defaults and keeps the broken file as `midway_misc.json.bad-<time>`.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
