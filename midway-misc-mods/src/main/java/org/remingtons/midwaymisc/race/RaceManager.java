@@ -231,6 +231,11 @@ public final class RaceManager {
 			starter.sendSystemMessage(Component.translatable("midway_misc.race.no_gates", course));
 			return;
 		}
+		if (!c.dimension.equals(level.dimension().identifier().toString())) {
+			// the start gate's spot means nothing here: riders at the same numbers in this dimension would get a run they can't finish
+			starter.sendSystemMessage(Component.translatable("midway_misc.race.other_dimension", c.name));
+			return;
+		}
 		RaceData.Gate start = c.gates.get(0);
 		Direction facing = Direction.byName(start.facing);
 		AABB waiting = GateBlock.opening(start.x, start.y, start.z, facing == null ? Direction.NORTH : facing)
