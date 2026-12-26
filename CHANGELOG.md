@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Hitting Evanda can no longer kill you: the chickens stop pecking at two hearts.
+- Evanda's revenge chickens drop no meat, feathers or experience when killed, so hitting him is no longer a free chicken farm.
 - Renaming a course with `/race rename` no longer cancels races under way on it.
 - `/race start` for a course in another dimension says so instead of starting riders who happen to be at the same spot.
 - A settings file the server can't read no longer stops it from starting. It is kept as `midway_misc.json.bad-…` before the defaults are written.
