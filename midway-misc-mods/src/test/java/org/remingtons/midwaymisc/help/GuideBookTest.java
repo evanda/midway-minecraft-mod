@@ -74,4 +74,16 @@ class GuideBookTest {
 		assertEquals("Items: a, b", pages.get(1).raw().getString());
 		assertTrue(paginate(List.of()).isEmpty());
 	}
+
+	@Test
+	void racesChapterTeachesTheRaceCommands() throws Exception {
+		String races;
+		try (var in = GuideBookTest.class.getResourceAsStream("/assets/midway_misc/guide/races.json")) {
+			assertTrue(in != null, "the Races chapter should be on the classpath");
+			races = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		}
+		for (String command : List.of("/race list", "/race top", "/race start", "/race laps", "/race vehicles", "/race rename")) {
+			assertTrue(races.contains(command), "the Races chapter should mention " + command);
+		}
+	}
 }
