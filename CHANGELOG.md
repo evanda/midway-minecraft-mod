@@ -12,6 +12,7 @@
 - The headlight greeting checks only the roadsters loaded in each world instead of every entity, every tick.
 - A lit forge with nothing on it, and a crucible cooling off its heat, now save their progress, so a restart no longer hands back burnt fuel or melting.
 - A coal block goes only into an empty forge. Before, it could go in just under the fuel cap and nearly double it.
+- `/midwaymisc` shows each number setting's allowed range, and `/midwaymisc set` says so when it pulls a value into range.
 
 ## 2.2.0 (December 25, 2026)
 
