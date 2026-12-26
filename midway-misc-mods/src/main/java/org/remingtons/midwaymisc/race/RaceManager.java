@@ -609,6 +609,12 @@ public final class RaceManager {
 		if (times != null) {
 			data.times.put(to, times);
 		}
+		// runs and a countdown under way carry on under the new name instead of being cancelled as "removed"
+		RUNS.replaceAll((id, ar) -> ar.course.equals(from) ? new ActiveRun(to, ar.vehicle, ar.run) : ar);
+		Countdown cd = COUNTDOWNS.remove(from);
+		if (cd != null) {
+			COUNTDOWNS.put(to, new Countdown(to, cd.dimension, cd.goTick, cd.riders));
+		}
 		data.save();
 		refreshBoards(ctx.getSource().getServer(), c);
 		ctx.getSource().sendSuccess(() -> Component.translatable("midway_misc.race.renamed", from, to), true);
