@@ -17,12 +17,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * What happens to someone who hits Evanda: a disappointed word, a launch into the air (with no fall damage), and on
- * landing a ring of chickens that peck for a few seconds and then vanish in a puff.
+ * landing a ring of chickens that peck for a few seconds and then vanish in a puff. The chickens leave nothing behind
+ * (no meat, feathers or experience), so hitting him is no chicken farm.
  */
 public final class Revenge {
 	public static final String CHICKEN_TAG = "midway_evanda_chicken";
@@ -31,6 +33,8 @@ public final class Revenge {
 	static final int CHICKENS = 6;
 	static final int PECK_TICKS = 120;
 	static final float PECK_DAMAGE = 1.0F;
+	/** Chickens stop pecking at two hearts: the joke shouldn't cost anyone their life and their inventory. */
+	static final float SPARE_HEALTH = 4.0F;
 
 	private record Flight(ServerPlayer player, long start) {
 	}
@@ -102,7 +106,7 @@ public final class Revenge {
 				c.getNavigation().moveTo(p, 1.3);
 				c.getLookControl().setLookAt(p);
 				int cd = flock.cooldown.getOrDefault(c, 10 + c.getRandom().nextInt(20)) - 1;
-				if (cd <= 0 && c.distanceToSqr(p) < 2.5 && c.level() == p.level()) {
+				if (cd <= 0 && c.level() == p.level() && c.distanceToSqr(p) < 2.5 && p.getHealth() > SPARE_HEALTH) {
 					p.hurtServer(p.level(), p.damageSources().mobAttack(c), PECK_DAMAGE);
 					cd = 25 + c.getRandom().nextInt(20);
 				}
@@ -135,6 +139,28 @@ public final class Revenge {
 			level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.3, e.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
 			e.discard();
 		}
+	}
+
+	/**
+	 * Fabric's allow-death hook: a revenge chicken never dies the normal way, which would drop meat, feathers and
+	 * experience. Whatever kills it, it vanishes in a puff instead.
+	 */
+	public static boolean allowDeath(LivingEntity entity) {
+		if (!(entity instanceof Chicken c) || !c.entityTags().contains(CHICKEN_TAG)) {
+			return true;
+		}
+		// its health is already at zero, so poof() (which skips anything not alive) would leave it to die later
+		if (c.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.POOF, c.getX(), c.getY() + 0.3, c.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
+		}
+		c.discard();
+		return false;
+	}
+
+	/** Forgets every flight and flock when the server stops; their chickens are tidied away as they next load. */
+	public static void clear() {
+		FLIGHTS.clear();
+		FLOCKS.clear();
 	}
 
 	/** Chickens left over from a server stop are tidied away as they load. */

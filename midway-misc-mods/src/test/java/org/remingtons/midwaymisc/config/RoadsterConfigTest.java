@@ -27,6 +27,34 @@ class RoadsterConfigTest {
 	}
 
 	@Test
+	void everyNumericSettingHasARangeHoldingItsDefault() throws Exception {
+		RoadsterConfig c = new RoadsterConfig();
+		java.util.Set<String> numeric = new java.util.HashSet<>();
+		for (java.lang.reflect.Field f : RoadsterConfig.class.getFields()) {
+			if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getName().equals("configVersion")) {
+				continue;
+			}
+			if (f.getType() == int.class || f.getType() == double.class) {
+				numeric.add(f.getName());
+				RoadsterConfig.Range r = RoadsterConfig.range(f.getName());
+				double v = ((Number) f.get(c)).doubleValue();
+				assertTrue(r != null && v >= r.min() && v <= r.max(), f.getName() + "'s default should be inside its range");
+			}
+		}
+		assertEquals(numeric, RoadsterConfig.rangedSettings(), "the range table should name exactly the numeric settings");
+	}
+
+	@Test
+	void describesRangesAndClampedChanges() {
+		assertEquals("1.5 to 6.0", RoadsterConfig.range("greetRadius").describe(false));
+		assertEquals("2 to 60", RoadsterConfig.range("greetCooldownSeconds").describe(true));
+		assertEquals("greetRadius is now 6.0 (allowed range 1.5 to 6.0)", RoadsterConfig.describeChange("greetRadius", 20.0, 6.0));
+		assertEquals("greetCooldownSeconds is now 2 (allowed range 2 to 60)", RoadsterConfig.describeChange("greetCooldownSeconds", 0, 2));
+		assertEquals("greetRadius is now 4.0", RoadsterConfig.describeChange("greetRadius", 4.0, 4.0));
+		assertEquals("twoSeats is now true", RoadsterConfig.describeChange("twoSeats", true, true));
+	}
+
+	@Test
 	void brokenJsonFallsBackToDefaults() {
 		RoadsterConfig c = RoadsterConfig.fromJson("{not json");
 		assertEquals(3.0, c.speedMultiplier);
@@ -78,5 +106,28 @@ class RoadsterConfigTest {
 		assertEquals(2.25, c.bikeHopHeight);
 		assertEquals(4.0, c.greetRadius);
 		assertTrue(Files.readString(f).contains("\"configVersion\": " + RoadsterConfig.CURRENT_VERSION), "the file is rewritten as current");
+	}
+
+	@Test
+	void aBadVersionFallsBackToDefaultsInsteadOfThrowing(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("midway_misc.json");
+		for (String bad : new String[] {"{\"configVersion\": \"two\"}", "{\"configVersion\": null}", "{\"configVersion\": {}}", "[1, 2]", ""}) {
+			Files.writeString(f, bad);
+			RoadsterConfig c = RoadsterConfig.load(f);
+			assertEquals(3.0, c.speedMultiplier, "defaults for " + bad);
+			assertTrue(Files.readString(f).contains("\"configVersion\": " + RoadsterConfig.CURRENT_VERSION), "rewritten for " + bad);
+		}
+	}
+
+	@Test
+	void anUnreadableFileIsKeptBeforeItIsReset(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("midway_misc.json");
+		Files.writeString(f, "{\"speedMultiplier\": 4.5,");
+		RoadsterConfig.load(f);
+		try (var files = Files.list(dir)) {
+			Path bad = files.filter(p -> p.getFileName().toString().startsWith("midway_misc.json.bad-")).findFirst().orElseThrow();
+			assertEquals("{\"speedMultiplier\": 4.5,", Files.readString(bad), "the operator's broken file is kept as it was");
+		}
+		assertFalse(Files.exists(dir.resolve("midway_misc.json.tmp")), "no temporary file is left behind");
 	}
 }

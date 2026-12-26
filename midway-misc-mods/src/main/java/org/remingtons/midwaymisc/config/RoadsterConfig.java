@@ -6,8 +6,12 @@ import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Map;
+import java.util.Set;
 
 /** config/midway_misc.json. Unknown or broken files fall back to defaults; out-of-range values are clamped. */
 public final class RoadsterConfig {
@@ -40,20 +44,67 @@ public final class RoadsterConfig {
 	/** Draw minecarts as the roadster; false leaves them looking like plain minecarts. */
 	public boolean roadsterModel = true;
 
+	/** The allowed range of a numeric setting. */
+	public record Range(double min, double max) {
+		/** "1.5 to 6.0", or "2 to 60" for a whole-number setting. */
+		public String describe(boolean whole) {
+			return whole ? (long) min + " to " + (long) max : min + " to " + max;
+		}
+	}
+
+	/** Every numeric setting's allowed range. {@link #clamp()} keeps values inside it and /midwaymisc shows it. */
+	private static final Map<String, Range> RANGES = Map.ofEntries(
+			Map.entry("speedMultiplier", new Range(1.0, 5.0)),
+			Map.entry("curveSpeedMultiplier", new Range(1.0, 5.0)),
+			Map.entry("poweredRailBoost", new Range(1.0, 4.0)),
+			Map.entry("maxGapBlocks", new Range(0, 1)),
+			Map.entry("minBridgeSpeed", new Range(0.5, 10.0)),
+			Map.entry("greetRadius", new Range(1.5, 6.0)),
+			Map.entry("greetCooldownSeconds", new Range(2, 60)),
+			Map.entry("bikeTopSpeed", new Range(6.0, 24.0)),
+			Map.entry("bikeTurnDegrees", new Range(0.0, 15.0)),
+			Map.entry("bikeHopHeight", new Range(0.0, 3.0)),
+			Map.entry("raceIdleTimeoutMinutes", new Range(2, 60)));
+
+	/** The allowed range of the named setting, or null for one without (a yes/no setting). */
+	public static Range range(String name) {
+		return RANGES.get(name);
+	}
+
+	/**
+	 * What /midwaymisc set says after a change: "greetRadius is now 6.0", plus "(allowed range 1.5 to 6.0)" when the
+	 * value asked for was outside the range and was pulled into it.
+	 */
+	public static String describeChange(String name, Object asked, Object stored) {
+		String msg = name + " is now " + stored;
+		Range r = RANGES.get(name);
+		if (r != null && !stored.equals(asked)) {
+			msg += " (allowed range " + r.describe(stored instanceof Integer) + ")";
+		}
+		return msg;
+	}
+
+	/** The names of every setting with a range. For tests. */
+	public static Set<String> rangedSettings() {
+		return RANGES.keySet();
+	}
+
 	/** Clamp every value into its allowed range. Returns true if anything changed. */
 	public boolean clamp() {
 		RoadsterConfig before = copy();
-		speedMultiplier = clamp(speedMultiplier, 1.0, 5.0);
-		curveSpeedMultiplier = clamp(curveSpeedMultiplier, 1.0, 5.0);
-		poweredRailBoost = clamp(poweredRailBoost, 1.0, 4.0);
-		maxGapBlocks = (int) clamp(maxGapBlocks, 0, 1);
-		minBridgeSpeed = clamp(minBridgeSpeed, 0.5, 10.0);
-		greetRadius = clamp(greetRadius, 1.5, 6.0);
-		greetCooldownSeconds = (int) clamp(greetCooldownSeconds, 2, 60);
-		bikeTopSpeed = clamp(bikeTopSpeed, 6.0, 24.0);
-		bikeTurnDegrees = clamp(bikeTurnDegrees, 0.0, 15.0);
-		bikeHopHeight = clamp(bikeHopHeight, 0.0, 3.0);
-		raceIdleTimeoutMinutes = (int) clamp(raceIdleTimeoutMinutes, 2, 60);
+		for (Map.Entry<String, Range> e : RANGES.entrySet()) {
+			Range r = e.getValue();
+			try {
+				Field f = RoadsterConfig.class.getField(e.getKey());
+				if (f.getType() == int.class) {
+					f.setInt(this, (int) clamp(f.getInt(this), r.min(), r.max()));
+				} else {
+					f.setDouble(this, clamp(f.getDouble(this), r.min(), r.max()));
+				}
+			} catch (ReflectiveOperationException ex) {
+				throw new IllegalStateException("RANGES names a setting that doesn't exist: " + e.getKey(), ex);
+			}
+		}
 		return !GSON.toJson(before).equals(GSON.toJson(this));
 	}
 
@@ -86,7 +137,10 @@ public final class RoadsterConfig {
 		return cfg;
 	}
 
-	/** Load from disk, writing the file back when it was missing, broken or out of range. */
+	/**
+	 * Load from disk, writing the file back when it was missing, broken or out of range. A file that can't be read is
+	 * copied to {@code <name>.bad-<time>} first, so the operator's settings aren't lost when it is rewritten.
+	 */
 	public static RoadsterConfig load(Path file) {
 		RoadsterConfig cfg = null;
 		boolean rewrite = true;
@@ -96,8 +150,10 @@ public final class RoadsterConfig {
 				cfg = GSON.fromJson(json, RoadsterConfig.class);
 				int version = json.has("configVersion") ? json.get("configVersion").getAsInt() : 1;
 				rewrite = cfg.migrate(version);
-			} catch (IOException | JsonParseException | IllegalStateException e) {
+			} catch (IOException | RuntimeException e) {
+				// any bad value (a wrong type, "configVersion": "two") falls back to defaults rather than stopping the server
 				cfg = null;
+				keepBadCopy(file);
 			}
 		}
 		if (cfg == null) {
@@ -128,11 +184,27 @@ public final class RoadsterConfig {
 		return true;
 	}
 
+	/** Copies an unreadable settings file aside before it is replaced with defaults. Best effort. */
+	private static void keepBadCopy(Path file) {
+		try {
+			Files.copy(file, file.resolveSibling(file.getFileName() + ".bad-" + System.currentTimeMillis()));
+		} catch (IOException | RuntimeException ignored) {
+			// nothing more to do; defaults still apply
+		}
+	}
+
 	public void save(Path file) {
 		try {
 			Files.createDirectories(file.getParent());
-			try (Writer w = Files.newBufferedWriter(file)) {
+			// write a temporary file first, so a crash mid-save never leaves a half-written (and then reset) file
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			try (Writer w = Files.newBufferedWriter(tmp)) {
 				GSON.toJson(this, w);
+			}
+			try {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
 			}
 		} catch (IOException ignored) {
 			// config is best effort; defaults still apply in memory

@@ -98,4 +98,49 @@ public class RaceCountdownGameTests {
 			h.succeed();
 		});
 	}
+
+	@GameTest(maxTicks = 200, structure = AREA, padding = 8, skyAccess = true)
+	public void countdownForACourseInAnotherDimensionStartsNobody(GameTestHelper h) {
+		ServerLevel nether = h.getLevel().getServer().getLevel(Level.NETHER);
+		if (nether == null) {
+			System.out.println("[RaceCountdownGameTests] the test server has no Nether; skipping countdownForACourseInAnotherDimensionStartsNobody");
+			h.succeed();
+			return;
+		}
+		// the course lives in the Nether; a rider sits at the same numbers here
+		BlockPos gate = h.absolutePos(new BlockPos(40, TrackBuilder.Y + 1, 10));
+		String name = "elsewhere_" + gate.getX();
+		course(nether, name, gate);
+		ServerPlayer p = riderAt(h, h.getLevel(), gate.offset(-2, -1, 0));
+		RaceManager.startCountdown(h.getLevel(), name, p);
+		h.runAfterDelay(75, () -> {
+			h.assertFalse(RaceManager.hasRun(p.getUUID()), "a countdown for a course in another dimension should start nobody here");
+			leave(h, p);
+			RaceData.get(h.getLevel().getServer()).courses.remove(name);
+			h.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 200, structure = AREA, padding = 8, skyAccess = true)
+	public void renamingACourseKeepsItsRunsGoing(GameTestHelper h) {
+		BlockPos gate = h.absolutePos(new BlockPos(40, TrackBuilder.Y + 1, 10));
+		String name = "before_" + gate.getX();
+		String renamed = "after_" + gate.getX();
+		course(h.getLevel(), name, gate);
+		ServerPlayer p = riderAt(h, h.getLevel(), gate.offset(-2, -1, 0));
+		RaceManager.startCountdown(h.getLevel(), name, p);
+		h.runAfterDelay(70, () -> {
+			h.assertTrue(RaceManager.hasRun(p.getUUID()), "the racer starts on GO");
+			h.getLevel().getServer().getCommands().performPrefixedCommand(
+					h.getLevel().getServer().createCommandSourceStack(h.getLevel()).withSuppressedOutput(),
+					"race rename " + name + " " + renamed);
+			h.assertTrue(RaceData.get(h.getLevel().getServer()).courses.containsKey(renamed), "the course is renamed");
+			h.runAfterDelay(10, () -> {
+				h.assertTrue(RaceManager.hasRun(p.getUUID()), "renaming the course shouldn't cancel a run on it");
+				leave(h, p);
+				RaceData.get(h.getLevel().getServer()).courses.remove(renamed);
+				h.succeed();
+			});
+		});
+	}
 }

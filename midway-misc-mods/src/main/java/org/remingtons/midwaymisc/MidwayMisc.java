@@ -23,6 +23,8 @@ public final class MidwayMisc implements ModInitializer {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> org.remingtons.midwaymisc.npc.Revenge.onLoad(entity));
 		// a removed or unloaded cart's display goes with it; drop what the greeting kept about it too
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> org.remingtons.midwaymisc.look.CartLook.forget(entity));
+		// revenge chickens drop nothing when killed, so Evanda can't be farmed for food, feathers and experience
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> org.remingtons.midwaymisc.npc.Revenge.allowDeath(entity));
 		ServerTickEvents.END_SERVER_TICK.register(org.remingtons.midwaymisc.npc.Revenge::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			org.remingtons.midwaymisc.config.ConfigCommand.register(dispatcher);
@@ -34,6 +36,7 @@ public final class MidwayMisc implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RaceManager.clearRuntime();
 			RaceData.forget();
+			org.remingtons.midwaymisc.npc.Revenge.clear();
 		});
 		LOG.info("Midway Misc Mods loaded");
 	}

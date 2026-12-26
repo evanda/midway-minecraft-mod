@@ -61,6 +61,8 @@ public class GreetGameTests {
 		Minecart cart = CartGameTests.cart(h, 3, 1, 0, 0);
 		h.assertTrue(CartLook.isRoadster(cart), "a rideable cart is drawn as a roadster");
 		h.assertFalse(CartLook.isRoadster(chest), "a chest cart isn't");
+		h.assertTrue(CartLook.roadsters(h.getLevel()).contains(cart), "the greeting's list of roadsters should hold the cart");
+		h.assertFalse(CartLook.roadsters(h.getLevel()).contains(chest), "but not the chest cart");
 		CartLook.greet(chest);
 		CartLook.greet(cart);
 		h.assertFalse(CartLook.isGreeting(chest), "a chest cart has no headlights to flash");
@@ -69,6 +71,7 @@ public class GreetGameTests {
 		h.succeedWhen(() -> {
 			h.assertFalse(CartLook.isGreeting(cart), "a removed cart's greeting should be dropped with its display");
 			h.assertFalse(CartLook.isRoadster(cart), "and so should its roadster mark");
+			h.assertFalse(CartLook.roadsters(h.getLevel()).contains(cart), "and its place in the greeting's list");
 		});
 	}
 

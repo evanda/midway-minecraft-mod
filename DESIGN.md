@@ -44,7 +44,7 @@ The minecarts' newer physics needs the client to know the `minecart_improvements
 
 **Operators:** `/midwaymisc kit` gives a test kit from all installed mods; `/midwaymisc track` builds a 20 x 10 powered test loop with a roadster, a bike and two ramps.
 
-**Releases:** `release.yml` runs on every push to `main` that touches `gradle.properties`. If no release exists for `mod_version`, it builds, runs the tests and publishes the release with the jars and `server-mods.txt` (every jar the server needs, with links). `server/start.sh` and `start.bat` read that list from the latest release and update the `mods` folder before each start.
+**Releases:** `release.yml` runs on every push to `main` that touches `gradle.properties`. If no release exists for `mod_version`, it builds, runs the tests and publishes the release with the jars, `server-mods.txt` (every jar the server needs, with links) and `server-mods.sha256` (their hashes). `server/start.sh` and `start.bat` read that list from the latest release and update the `mods` folder before each start.
 
 **Testing:** `plain-client-test` is a stock game with only Fabric API's test runner. `tools/plain_client_test.sh` starts a throwaway server with the mods, joins it from that game, accepts the pack and checks and screenshots each scene.
 
@@ -567,7 +567,7 @@ One jar works everywhere: it holds both the common code and the client code, and
 
 ## Config
 
-One JSON file on the server, `config/midway_misc.json`, read with Gson (already bundled with Minecraft). Missing or broken files are replaced with defaults; out-of-range values are clamped and written back. Operators change settings with `/midwaymisc set <name> <value>` and reread the file with `/midwaymisc reload`. Since 2.0.0 everything is read on the server; there are no client settings. `configVersion` (not a setting) lets a newer release migrate older files: version 2 (2.0.2) raised `bikeHopHeight` to at least 2.25 and turned the second seats off.
+One JSON file on the server, `config/midway_misc.json`, read with Gson (already bundled with Minecraft). Missing or broken files are replaced with defaults (a broken one is first copied to `midway_misc.json.bad-<time>`, and saves go through a temporary file); out-of-range values are clamped and written back. Operators change settings with `/midwaymisc set <name> <value>` and reread the file with `/midwaymisc reload`. Since 2.0.0 everything is read on the server; there are no client settings. `configVersion` (not a setting) lets a newer release migrate older files: version 2 (2.0.2) raised `bikeHopHeight` to at least 2.25 and turned the second seats off.
 
 | Key | Default | Range | Notes |
 | --- | --- | --- | --- |
@@ -885,7 +885,7 @@ Changes made while building, kept here so the plan matches the code.
 
 - **Sea salt** comes from smelting a water bottle (or cooking one on a campfire) rather than a cauldron step. As built the recipe accepts any potion, not only water.
 
-- **Evanda (2.1.0):** a character added after the plan. Server side he is a `midway_misc:evanda` mob that can't be hurt and doesn't move; a plain game is told he's a Mannequin (the player-shaped entity in 26.x) whose profile points at the skin `midway_misc:entity/evanda` in the server's resource pack, holding a book with the `midway_misc:purple_book` model. Right-click: one line, picked first by kind (Proverbs in the King James Version, Tennyson or Poe, or a Shakespearean insult, a third each) and then at random, plus one food item per player per day (a player tag holds the day). When a player hits him he says "I'm not mad, just disappointed.", the player is thrown up about 7 blocks with fall damage cancelled, and on landing six chickens ring them, peck for half a heart about every 1.5 seconds (on Easy or harder) and vanish after 6 seconds. Operators place him with `/midwaymisc evanda`; the guide has an Evanda chapter.
+- **Evanda (2.1.0):** a character added after the plan. Server side he is a `midway_misc:evanda` mob that can't be hurt and doesn't move; a plain game is told he's a Mannequin (the player-shaped entity in 26.x) whose profile points at the skin `midway_misc:entity/evanda` in the server's resource pack, holding a book with the `midway_misc:purple_book` model. Right-click: one line, picked first by kind (Proverbs in the King James Version, Tennyson or Poe, or a Shakespearean insult, a third each) and then at random, plus one food item per player per day (a player tag holds the day). When a player hits him he says "I'm not mad, just disappointed.", the player is thrown up about 7 blocks with fall damage cancelled, and on landing six chickens ring them, peck for half a heart about every 1.5 seconds (on Easy or harder) and vanish after 6 seconds. Since the second audit they stop pecking once the player is down to two hearts, so the joke can't kill anyone. Operators place him with `/midwaymisc evanda`; the guide has an Evanda chapter.
 
 - **After the December 2026 audit:**
   - **Course ownership:** a course stores its placer as `owner`. The owner or an operator changes it; older courses without an owner are operator-only.

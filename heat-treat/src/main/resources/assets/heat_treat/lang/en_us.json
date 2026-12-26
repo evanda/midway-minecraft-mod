@@ -92,6 +92,7 @@
   "heat_treat.forge.lit": "fire lit",
   "heat_treat.forge.out": "fire out, cooling slowly",
   "heat_treat.forge.full": "The forge has all the fuel it can hold.",
+  "heat_treat.forge.no_room": "There isn't room in the forge for that much fuel yet. Let it burn down first.",
   "heat_treat.forge.occupied": "Something is already in the forge. Take it out with an empty hand.",
   "heat_treat.forge.empty": "Forge: add coal or charcoal, then a steel tool. Take the tool out with an empty hand.",
   "heat_treat.forge.empty_lit": "Forge lit (%s seconds of fuel). Put a steel tool in.",

@@ -231,6 +231,11 @@ public final class RaceManager {
 			starter.sendSystemMessage(Component.translatable("midway_misc.race.no_gates", course));
 			return;
 		}
+		if (!c.dimension.equals(level.dimension().identifier().toString())) {
+			// the start gate's spot means nothing here: riders at the same numbers in this dimension would get a run they can't finish
+			starter.sendSystemMessage(Component.translatable("midway_misc.race.other_dimension", c.name));
+			return;
+		}
 		RaceData.Gate start = c.gates.get(0);
 		Direction facing = Direction.byName(start.facing);
 		AABB waiting = GateBlock.opening(start.x, start.y, start.z, facing == null ? Direction.NORTH : facing)
@@ -603,6 +608,12 @@ public final class RaceManager {
 		var times = data.times.remove(from);
 		if (times != null) {
 			data.times.put(to, times);
+		}
+		// runs and a countdown under way carry on under the new name instead of being cancelled as "removed"
+		RUNS.replaceAll((id, ar) -> ar.course.equals(from) ? new ActiveRun(to, ar.vehicle, ar.run) : ar);
+		Countdown cd = COUNTDOWNS.remove(from);
+		if (cd != null) {
+			COUNTDOWNS.put(to, new Countdown(to, cd.dimension, cd.goTick, cd.riders));
 		}
 		data.save();
 		refreshBoards(ctx.getSource().getServer(), c);

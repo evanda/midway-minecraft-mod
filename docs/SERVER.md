@@ -14,7 +14,7 @@ Only the server runs mods. Players use the normal Minecraft launcher with nothin
 
 1. **Make a folder** for the server: `C:\minecraft` on Windows, or `/opt/minecraft` on Linux or a Mac. Copy everything from this repo's `server/` folder into it.
 2. **Get the Fabric server.** Go to [fabricmc.net/use/server](https://fabricmc.net/use/server/), choose Minecraft 26.4.1 and Loader 0.20.1, download the server jar into the folder, and keep its name (it starts with `fabric-server`).
-3. **Settings.** On Linux or a Mac, copy `server.env.example` to `server.env` and change it if you like. On Windows, edit the three lines at the top of `start.bat`. With `AUTO_UPDATE=yes` (the default), the start script puts the latest release in the `mods` folder every time it starts: the three Midway Misc jars, Fabric API and Polymer. To manage the `mods` folder by hand instead, set `AUTO_UPDATE=no` and download the jars that the release's `server-mods.txt` lists.
+3. **Settings.** On Linux or a Mac, copy `server.env.example` to `server.env` and change it if you like. On Windows, edit the three lines at the top of `start.bat`. With `AUTO_UPDATE=yes` (the default), the start script puts the latest release in the `mods` folder every time it starts: the three Midway Misc jars, Fabric API and Polymer. Each download is checked against the release's `server-mods.sha256`; if a jar doesn't match, the script keeps the mods you already have. To manage the `mods` folder by hand instead, set `AUTO_UPDATE=no`, download the jars that the release's `server-mods.txt` lists and check them with `sha256sum -c server-mods.sha256`.
 4. **First start.** Run `start.sh` (Linux or Mac) or double-click `start.bat` (Windows). It stops and asks about Minecraft's EULA. Read [the EULA](https://aka.ms/MinecraftEULA); if you agree, open `eula.txt`, change `eula=false` to `eula=true`, and save. Accepting it is your call as the server owner.
 5. **Start it again** and wait for `Done` and `Resource pack created`. Type `stop` to shut it down, then copy `server.properties.template` over `server.properties`.
 6. **Bring the Realm world over** (below), then start again.
@@ -32,7 +32,7 @@ Make yourself an operator in the server window with `op <your name>`. Then, in t
 - `/midwaymisc evanda` places Evanda, a friendly character, two blocks in front of you. Players right-click him for a quote and a daily snack. `/kill @e[type=midway_misc:evanda]` removes him.
 - `/midwaymisc track` builds a small powered rail loop where you stand, with a roadster on it, a dirt bike and two jump ramps. Right-click the roadster to get in.
 - `/race place bike_park` and `/race place rail_circuit` build the two full courses, replacing any other course in that spot. Rebuilding the same course in the same place, for example after griefing, keeps its best times. Players can craft race blocks and build their own; the player who places a controller owns that course, and only they or an operator can change it.
-- `/midwaymisc` lists the settings, `/midwaymisc set <name> <value>` changes one (for example `/midwaymisc set twoSeats true` for the roadster's second seat), and `/midwaymisc reload` rereads `config/midway_misc.json`.
+- `/midwaymisc` lists the settings with each number's allowed range, `/midwaymisc set <name> <value>` changes one (for example `/midwaymisc set twoSeats true` for the roadster's second seat), and `/midwaymisc reload` rereads `config/midway_misc.json`.
 
 ## Moving the Realm world
 

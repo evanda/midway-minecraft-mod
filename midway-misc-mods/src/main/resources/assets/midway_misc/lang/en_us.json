@@ -34,6 +34,7 @@
   "midway_misc.race.cancel_removed": "Race cancelled: the course was removed.",
   "midway_misc.race.no_gates": "Course %s has no gates linked yet.",
   "midway_misc.race.no_riders": "Nobody is waiting at the start gate in an allowed vehicle.",
+  "midway_misc.race.other_dimension": "Course %s is in another dimension. Start it from there.",
   "midway_misc.race.go": "GO!",
   "midway_misc.race.list_empty": "No race courses yet. Place a Race Controller to make one.",
   "midway_misc.race.no_times": "No times on %s yet.",

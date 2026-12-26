@@ -110,6 +110,10 @@ public class ForgeBlockEntity extends BlockEntity {
 		boolean lit = be.burning > 0;
 		if (lit) {
 			be.burning--;
+			// keep the saved fuel close to the real one even with nothing on the coals (once a second, and when it runs out)
+			if (be.burning == 0 || be.burning % 20 == 0) {
+				be.setChanged();
+			}
 		}
 		if (state.getValue(ForgeBlock.LIT) != lit) {
 			level.setBlock(pos, state.setValue(ForgeBlock.LIT, lit), Block.UPDATE_ALL);
@@ -170,8 +174,11 @@ public class ForgeBlockEntity extends BlockEntity {
 		}
 		Fuel add = Fuel.of(stack);
 		if (add != null) {
-			if (fuel() >= MAX_FUEL) {
-				player.sendOverlayMessage(Component.translatable("heat_treat.forge.full"));
+			// a piece goes in only if it fits under the cap; an empty forge takes any one piece, so a coal block
+			// (more than the cap on its own) can still be burnt
+			int fuel = fuel();
+			if (fuel > 0 && fuel + add.ticks > MAX_FUEL) {
+				player.sendOverlayMessage(Component.translatable(fuel >= MAX_FUEL ? "heat_treat.forge.full" : "heat_treat.forge.no_room"));
 				return true;
 			}
 			unburnt.add(add);

@@ -9,13 +9,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 
 /**
- * {@code /midwaymisc} shows the settings and {@code /midwaymisc set <name> <value>} changes one. Server operators
+ * {@code /midwaymisc} shows the settings, each numeric one with its allowed range, and
+ * {@code /midwaymisc set <name> <value>} changes one, saying so when a value was pulled into range. Server operators
  * only. Replaces the old settings screen, which needed the mod on each player's computer.
  */
 public final class ConfigCommand {
@@ -61,8 +63,13 @@ public final class ConfigCommand {
 			}
 			try {
 				Object v = f.get(cfg);
-				ctx.getSource().sendSuccess(() -> Component.literal("  " + f.getName() + " = ").append(
-						Component.literal(String.valueOf(v)).withStyle(ChatFormatting.AQUA)), false);
+				RoadsterConfig.Range r = RoadsterConfig.range(f.getName());
+				MutableComponent line = Component.literal("  " + f.getName() + " = ")
+						.append(Component.literal(String.valueOf(v)).withStyle(ChatFormatting.AQUA));
+				if (r != null) {
+					line.append(Component.literal(" (" + r.describe(f.getType() == int.class) + ")").withStyle(ChatFormatting.GRAY));
+				}
+				ctx.getSource().sendSuccess(() -> line, false);
 			} catch (IllegalAccessException e) {
 				// public fields only
 			}
@@ -78,14 +85,14 @@ public final class ConfigCommand {
 			return 0;
 		}
 		Configs.set(cfg, true);
-		Object stored;
+		Object read;
 		try {
-			stored = f.get(Configs.get());
+			read = f.get(Configs.get());
 		} catch (IllegalAccessException e) {
-			stored = value;
+			read = value;
 		}
-		Object shown = stored;
-		ctx.getSource().sendSuccess(() -> Component.literal(f.getName() + " is now " + shown), true);
+		Object stored = read;
+		ctx.getSource().sendSuccess(() -> Component.literal(RoadsterConfig.describeChange(f.getName(), value, stored)), true);
 		return 1;
 	}
 }

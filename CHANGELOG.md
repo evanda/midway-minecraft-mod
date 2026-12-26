@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Hitting Evanda can no longer kill you: the chickens stop pecking at two hearts.
+- Evanda's revenge chickens drop no meat, feathers or experience when killed, so hitting him is no longer a free chicken farm.
+- Renaming a course with `/race rename` no longer cancels races under way on it.
+- `/race start` for a course in another dimension says so instead of starting riders who happen to be at the same spot.
+- A settings file the server can't read no longer stops it from starting. It is kept as `midway_misc.json.bad-…` before the defaults are written.
+- Server scripts: `update-mods.sh` and `update-mods.ps1` check the release list before using it, and `backup.sh` never deletes every backup when `KEEP_BACKUPS` is 0 or not a number.
+- Releases now carry `server-mods.sha256`, and the update scripts check every downloaded jar against it before anything goes into `mods`. A jar that doesn't match leaves the current mods in place. Older releases without the file still update, with a warning.
+- The headlight greeting checks only the roadsters loaded in each world instead of every entity, every tick.
+- A lit forge with nothing on it, and a crucible cooling off its heat, now save their progress, so a restart no longer hands back burnt fuel or melting.
+- A coal block goes only into an empty forge. Before, it could go in just under the fuel cap and nearly double it.
+- `/midwaymisc` shows each number setting's allowed range, and `/midwaymisc set` says so when it pulls a value into range.
+- The guide's Races chapter has a page on the race commands: list, top and start for everyone, and laps, vehicles and rename for a course's owner.
+
 ## 2.2.0 (December 25, 2026)
 
 Fixes and improvements from the December 2026 audit.
