@@ -31,6 +31,8 @@ public final class Revenge {
 	static final int CHICKENS = 6;
 	static final int PECK_TICKS = 120;
 	static final float PECK_DAMAGE = 1.0F;
+	/** Chickens stop pecking at two hearts: the joke shouldn't cost anyone their life and their inventory. */
+	static final float SPARE_HEALTH = 4.0F;
 
 	private record Flight(ServerPlayer player, long start) {
 	}
@@ -102,7 +104,7 @@ public final class Revenge {
 				c.getNavigation().moveTo(p, 1.3);
 				c.getLookControl().setLookAt(p);
 				int cd = flock.cooldown.getOrDefault(c, 10 + c.getRandom().nextInt(20)) - 1;
-				if (cd <= 0 && c.distanceToSqr(p) < 2.5 && c.level() == p.level()) {
+				if (cd <= 0 && c.level() == p.level() && c.distanceToSqr(p) < 2.5 && p.getHealth() > SPARE_HEALTH) {
 					p.hurtServer(p.level(), p.damageSources().mobAttack(c), PECK_DAMAGE);
 					cd = 25 + c.getRandom().nextInt(20);
 				}
