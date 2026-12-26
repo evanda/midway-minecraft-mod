@@ -154,6 +154,28 @@ public class HeatTreatGameTests {
 		h.succeed();
 	}
 
+	@GameTest(maxTicks = 100)
+	public void litEmptyForgeKeepsItsBurnTimeSaved(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COAL), 1);
+		p.discard();
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		var chunk = h.getLevel().getChunkAt(h.absolutePos(AT));
+		long[] savedAt = {-1};
+		h.succeedWhen(() -> {
+			if (savedAt[0] < 0) {
+				h.assertTrue(forge.fuel() < ForgeBlockEntity.COAL_TICKS, "waiting for the coal to catch");
+				// as if the chunk were saved now: the burning forge must mark it unsaved again
+				chunk.tryMarkSaved();
+				savedAt[0] = h.getTick();
+			}
+			h.assertTrue(h.getTick() - savedAt[0] > 25, "waiting a second or so");
+			h.assertTrue(chunk.isUnsaved(), "a lit forge with nothing on it should still mark its burn time to be saved");
+		});
+	}
+
 	@GameTest(maxTicks = 60)
 	public void brokenForgeLosesTheBurningPiece(GameTestHelper h) {
 		floor(h);

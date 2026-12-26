@@ -110,6 +110,10 @@ public class ForgeBlockEntity extends BlockEntity {
 		boolean lit = be.burning > 0;
 		if (lit) {
 			be.burning--;
+			// keep the saved fuel close to the real one even with nothing on the coals (once a second, and when it runs out)
+			if (be.burning == 0 || be.burning % 20 == 0) {
+				be.setChanged();
+			}
 		}
 		if (state.getValue(ForgeBlock.LIT) != lit) {
 			level.setBlock(pos, state.setValue(ForgeBlock.LIT, lit), Block.UPDATE_ALL);
