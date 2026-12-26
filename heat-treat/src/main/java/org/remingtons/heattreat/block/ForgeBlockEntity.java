@@ -174,8 +174,11 @@ public class ForgeBlockEntity extends BlockEntity {
 		}
 		Fuel add = Fuel.of(stack);
 		if (add != null) {
-			if (fuel() >= MAX_FUEL) {
-				player.sendOverlayMessage(Component.translatable("heat_treat.forge.full"));
+			// a piece goes in only if it fits under the cap; an empty forge takes any one piece, so a coal block
+			// (more than the cap on its own) can still be burnt
+			int fuel = fuel();
+			if (fuel > 0 && fuel + add.ticks > MAX_FUEL) {
+				player.sendOverlayMessage(Component.translatable(fuel >= MAX_FUEL ? "heat_treat.forge.full" : "heat_treat.forge.no_room"));
 				return true;
 			}
 			unburnt.add(add);

@@ -11,6 +11,7 @@
 - Releases now carry `server-mods.sha256`, and the update scripts check every downloaded jar against it before anything goes into `mods`. A jar that doesn't match leaves the current mods in place. Older releases without the file still update, with a warning.
 - The headlight greeting checks only the roadsters loaded in each world instead of every entity, every tick.
 - A lit forge with nothing on it, and a crucible cooling off its heat, now save their progress, so a restart no longer hands back burnt fuel or melting.
+- A coal block goes only into an empty forge. Before, it could go in just under the fuel cap and nearly double it.
 
 ## 2.2.0 (December 25, 2026)
 
