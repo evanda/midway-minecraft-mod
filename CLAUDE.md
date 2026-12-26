@@ -43,6 +43,7 @@ These apply to code, assets, lang strings, guide pages, commit messages, PRs, is
 - Changing Fabric, Polymer or Minecraft versions in `gradle.properties` without a new `mod_version` does not release.
 - Never push to `main` from an audit or side task; open a PR from a branch. Releases don't need Evanda's approval each time, but merges of other people's PRs do.
 - Modrinth upload (`tools/modrinth_publish.py`) runs only if the `MODRINTH_TOKEN` secret and `MODRINTH_PROJECTS` variable are set.
+- `release.yml` holds a write token, so it pins its actions to full commit SHAs (update the SHA and the version comment together), gives tokens only to the steps that use them, and passes step outputs through `env:` rather than `${{ }}` inside `run:`. Keep it that way when editing it.
 
 ## Building and testing
 
