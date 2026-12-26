@@ -8,6 +8,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 /** config/midway_misc.json. Unknown or broken files fall back to defaults; out-of-range values are clamped. */
 public final class RoadsterConfig {
@@ -86,7 +87,10 @@ public final class RoadsterConfig {
 		return cfg;
 	}
 
-	/** Load from disk, writing the file back when it was missing, broken or out of range. */
+	/**
+	 * Load from disk, writing the file back when it was missing, broken or out of range. A file that can't be read is
+	 * copied to {@code <name>.bad-<time>} first, so the operator's settings aren't lost when it is rewritten.
+	 */
 	public static RoadsterConfig load(Path file) {
 		RoadsterConfig cfg = null;
 		boolean rewrite = true;
@@ -96,8 +100,10 @@ public final class RoadsterConfig {
 				cfg = GSON.fromJson(json, RoadsterConfig.class);
 				int version = json.has("configVersion") ? json.get("configVersion").getAsInt() : 1;
 				rewrite = cfg.migrate(version);
-			} catch (IOException | JsonParseException | IllegalStateException e) {
+			} catch (IOException | RuntimeException e) {
+				// any bad value (a wrong type, "configVersion": "two") falls back to defaults rather than stopping the server
 				cfg = null;
+				keepBadCopy(file);
 			}
 		}
 		if (cfg == null) {
@@ -128,11 +134,27 @@ public final class RoadsterConfig {
 		return true;
 	}
 
+	/** Copies an unreadable settings file aside before it is replaced with defaults. Best effort. */
+	private static void keepBadCopy(Path file) {
+		try {
+			Files.copy(file, file.resolveSibling(file.getFileName() + ".bad-" + System.currentTimeMillis()));
+		} catch (IOException | RuntimeException ignored) {
+			// nothing more to do; defaults still apply
+		}
+	}
+
 	public void save(Path file) {
 		try {
 			Files.createDirectories(file.getParent());
-			try (Writer w = Files.newBufferedWriter(file)) {
+			// write a temporary file first, so a crash mid-save never leaves a half-written (and then reset) file
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			try (Writer w = Files.newBufferedWriter(tmp)) {
 				GSON.toJson(this, w);
+			}
+			try {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
 			}
 		} catch (IOException ignored) {
 			// config is best effort; defaults still apply in memory

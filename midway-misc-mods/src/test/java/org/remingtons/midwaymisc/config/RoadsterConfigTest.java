@@ -79,4 +79,27 @@ class RoadsterConfigTest {
 		assertEquals(4.0, c.greetRadius);
 		assertTrue(Files.readString(f).contains("\"configVersion\": " + RoadsterConfig.CURRENT_VERSION), "the file is rewritten as current");
 	}
+
+	@Test
+	void aBadVersionFallsBackToDefaultsInsteadOfThrowing(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("midway_misc.json");
+		for (String bad : new String[] {"{\"configVersion\": \"two\"}", "{\"configVersion\": null}", "{\"configVersion\": {}}", "[1, 2]", ""}) {
+			Files.writeString(f, bad);
+			RoadsterConfig c = RoadsterConfig.load(f);
+			assertEquals(3.0, c.speedMultiplier, "defaults for " + bad);
+			assertTrue(Files.readString(f).contains("\"configVersion\": " + RoadsterConfig.CURRENT_VERSION), "rewritten for " + bad);
+		}
+	}
+
+	@Test
+	void anUnreadableFileIsKeptBeforeItIsReset(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("midway_misc.json");
+		Files.writeString(f, "{\"speedMultiplier\": 4.5,");
+		RoadsterConfig.load(f);
+		try (var files = Files.list(dir)) {
+			Path bad = files.filter(p -> p.getFileName().toString().startsWith("midway_misc.json.bad-")).findFirst().orElseThrow();
+			assertEquals("{\"speedMultiplier\": 4.5,", Files.readString(bad), "the operator's broken file is kept as it was");
+		}
+		assertFalse(Files.exists(dir.resolve("midway_misc.json.tmp")), "no temporary file is left behind");
+	}
 }
