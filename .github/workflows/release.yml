@@ -72,7 +72,14 @@ jobs:
           echo "polymer-$poly.jar https://api.modrinth.com/maven/maven/modrinth/polymer/$(enc "$poly")/polymer-$(enc "$poly").jar" >> server-mods.txt
           cat server-mods.txt
           while read -r n u; do curl -fsSIL -o /dev/null "$u" || [[ "$u" == *"/releases/download/"* ]] || { echo "can't reach $u"; exit 1; }; done < server-mods.txt
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Midway Misc Mods $tag" --notes-file notes.md $files server-mods.txt
+          # server-mods.sha256: the hash of every jar in server-mods.txt (sha256sum format), checked by the update scripts.
+          # Our jars are hashed as built; Fabric API and Polymer are downloaded once and hashed here.
+          mkdir -p sums
+          for f in $files; do cp "$f" sums/; done
+          while read -r n u; do [ -f "sums/$n" ] || curl -fsSL -o "sums/$n" "$u"; done < server-mods.txt
+          (cd sums && sha256sum $(awk '{ print $1 }' ../server-mods.txt)) > server-mods.sha256
+          cat server-mods.sha256
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Midway Misc Mods $tag" --notes-file notes.md $files server-mods.txt server-mods.sha256
       - name: Modrinth
         if: steps.v.outputs.skip != 'true' && env.MODRINTH_TOKEN != ''
         env:

@@ -37,7 +37,7 @@ These apply to code, assets, lang strings, guide pages, commit messages, PRs, is
 
 ## Releases: changing `mod_version` publishes
 
-`.github/workflows/release.yml` runs on every push to `main` that touches `gradle.properties`. If no GitHub release exists for `mod_version`, it builds, runs every test and publishes a release with the three jars and `server-mods.txt`, which `server/update-mods.sh` and `update-mods.ps1` read on every server start.
+`.github/workflows/release.yml` runs on every push to `main` that touches `gradle.properties`. If no GitHub release exists for `mod_version`, it builds, runs every test and publishes a release with the three jars, `server-mods.txt` and `server-mods.sha256` (the hash of every jar in the list), which `server/update-mods.sh` and `update-mods.ps1` read on every server start. Never add a column to `server-mods.txt`: scripts already on servers read it as `name url`.
 
 - **Only change `mod_version` when you mean to release**, and add a matching `## <version> (<date>)` section to `CHANGELOG.md` in the same commit (rename `## Unreleased` if it has the notes); its text becomes the release notes, and the release fails if that section is empty.
 - Changing Fabric, Polymer or Minecraft versions in `gradle.properties` without a new `mod_version` does not release.

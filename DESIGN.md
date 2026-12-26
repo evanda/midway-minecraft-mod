@@ -44,7 +44,7 @@ The minecarts' newer physics needs the client to know the `minecart_improvements
 
 **Operators:** `/midwaymisc kit` gives a test kit from all installed mods; `/midwaymisc track` builds a 20 x 10 powered test loop with a roadster, a bike and two ramps.
 
-**Releases:** `release.yml` runs on every push to `main` that touches `gradle.properties`. If no release exists for `mod_version`, it builds, runs the tests and publishes the release with the jars and `server-mods.txt` (every jar the server needs, with links). `server/start.sh` and `start.bat` read that list from the latest release and update the `mods` folder before each start.
+**Releases:** `release.yml` runs on every push to `main` that touches `gradle.properties`. If no release exists for `mod_version`, it builds, runs the tests and publishes the release with the jars, `server-mods.txt` (every jar the server needs, with links) and `server-mods.sha256` (their hashes). `server/start.sh` and `start.bat` read that list from the latest release and update the `mods` folder before each start.
 
 **Testing:** `plain-client-test` is a stock game with only Fabric API's test runner. `tools/plain_client_test.sh` starts a throwaway server with the mods, joins it from that game, accepts the pack and checks and screenshots each scene.
 

@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 list_url="https://github.com/evanda/midway-minecraft-mod/releases/latest/download/server-mods.txt"
+sums_url="https://github.com/evanda/midway-minecraft-mod/releases/latest/download/server-mods.sha256"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 if ! curl -fsSL -o "$tmp/list" "$list_url"; then
@@ -19,12 +20,36 @@ while read -r name url; do
     exit 0
   fi
 done < "$tmp/list"
+# server-mods.sha256 (sha256sum format) holds the hash of every jar the release was built and tested with.
+# Releases before it existed (2.2.0 and earlier) have none: their jars are used unchecked, with a warning.
+code="$(curl -sSL -o "$tmp/sums" -w '%{http_code}' "$sums_url" || true)"
+if [ "$code" = 200 ]; then
+  have_sums=1
+elif [ "$code" = 404 ]; then
+  have_sums=0
+  echo "Warning: this release has no checksum file (server-mods.sha256), so downloads can't be checked."
+else
+  echo "Couldn't get the release's checksum file from GitHub. Keeping the mods already here."
+  exit 0
+fi
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{ print $1 }'
+  else shasum -a 256 "$1" | awk '{ print $1 }'; fi
+}
 mkdir -p mods
 changed=0
 while read -r name url; do
   [ -z "${name:-}" ] && continue
   if [ ! -f "mods/$name" ]; then
     curl -fsSL -o "$tmp/$name" "$url" || { echo "Couldn't download $name. Keeping the mods already here."; exit 0; }
+    if [ "$have_sums" = 1 ]; then
+      want="$(awk -v n="$name" '{ f = $2; sub(/^\*/, "", f) } f == n { print tolower($1); exit }' "$tmp/sums")"
+      got="$(sha256 "$tmp/$name")"
+      if [ -z "$want" ] || [ "$got" != "$want" ]; then
+        echo "$name doesn't match the release's checksum. Keeping the mods already here."
+        exit 0
+      fi
+    fi
     changed=1
   fi
 done < "$tmp/list"
