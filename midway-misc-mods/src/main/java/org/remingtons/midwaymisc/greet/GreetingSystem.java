@@ -12,7 +12,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
-import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 import org.remingtons.midwaymisc.config.Configs;
 import org.remingtons.midwaymisc.config.RoadsterConfig;
@@ -85,8 +84,9 @@ public final class GreetingSystem {
 			DETECTORS.put(level, detector);
 		}
 		long tick = level.getGameTime();
-		List<? extends Minecart> carts = level.getEntities(EntityTypeTest.forClass(Minecart.class),
-				c -> c.isAlive() && CartLook.isRoadster(c) && (!cfg.greetRequiresRider || !c.getPassengers().isEmpty()));
+		// only loaded roadsters (CartLook keeps the list as they load and unload), not every entity in the level
+		List<Minecart> carts = CartLook.roadsters(level);
+		carts.removeIf(c -> !c.isAlive() || (cfg.greetRequiresRider && c.getPassengers().isEmpty()));
 		if (carts.size() >= 2) {
 			// bucket by cell so a busy server doesn't compare every pair
 			double cell = Math.max(1.0, params.radius());

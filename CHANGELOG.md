@@ -9,6 +9,7 @@
 - A settings file the server can't read no longer stops it from starting. It is kept as `midway_misc.json.bad-…` before the defaults are written.
 - Server scripts: `update-mods.sh` and `update-mods.ps1` check the release list before using it, and `backup.sh` never deletes every backup when `KEEP_BACKUPS` is 0 or not a number.
 - Releases now carry `server-mods.sha256`, and the update scripts check every downloaded jar against it before anything goes into `mods`. A jar that doesn't match leaves the current mods in place. Older releases without the file still update, with a warning.
+- The headlight greeting checks only the roadsters loaded in each world instead of every entity, every tick.
 
 ## 2.2.0 (December 25, 2026)
 
