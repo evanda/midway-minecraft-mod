@@ -167,6 +167,7 @@ public class AlloyCrucibleBlockEntity extends BlockEntity {
 			be.setChanged();
 		} else if (!heated && be.melt > 0 && be.melt < MELT_TICKS) {
 			be.melt = Math.max(0, be.melt - 2);
+			be.setChanged();
 		}
 		int shown = be.total() == 0 ? 0 : be.molten() && heated ? 2 : 1;
 		if (state.getValue(AlloyCrucibleBlock.CONTENTS) != shown) {

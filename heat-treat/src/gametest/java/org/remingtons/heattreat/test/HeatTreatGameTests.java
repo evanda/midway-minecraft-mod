@@ -141,17 +141,68 @@ public class HeatTreatGameTests {
 		ServerPlayer p = player(h);
 		add(h, p, new ItemStack(Items.COAL), 2);
 		add(h, p, new ItemStack(Items.CHARCOAL), 3);
-		add(h, p, new ItemStack(Items.COAL_BLOCK), 1);
 		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
-		h.assertTrue(forge.fuel() == ForgeBlockEntity.COAL_TICKS * 14, "all six pieces went in: " + forge.fuel());
+		h.assertTrue(forge.fuel() == ForgeBlockEntity.COAL_TICKS * 5, "all five pieces went in: " + forge.fuel());
 		// nothing has caught yet, so every piece is unburnt
 		breakBlock(h, AT);
 		h.assertBlockPresent(Blocks.AIR, AT);
 		h.assertTrue(dropped(h, AT, is(Items.COAL)) == 2, "2 coal back as coal: " + dropped(h, AT, is(Items.COAL)));
 		h.assertTrue(dropped(h, AT, is(Items.CHARCOAL)) == 3, "3 charcoal back as charcoal: " + dropped(h, AT, is(Items.CHARCOAL)));
+		// a coal block fits only an empty forge
+		h.setBlock(AT, HTContent.FORGE);
+		add(h, p, new ItemStack(Items.COAL_BLOCK), 1);
+		forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		h.assertTrue(forge.fuel() == ForgeBlockEntity.COAL_TICKS * 9, "the coal block went in: " + forge.fuel());
+		breakBlock(h, AT);
 		h.assertTrue(dropped(h, AT, is(Items.COAL_BLOCK)) == 1, "the coal block back whole");
 		p.discard();
 		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void forgeFuelStaysUnderTheCap(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ServerPlayer p = player(h);
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		int cap = ForgeBlockEntity.MAX_FUEL / ForgeBlockEntity.COAL_TICKS;
+		add(h, p, new ItemStack(Items.COAL), cap - 1);
+		// a coal block would take it far past the cap
+		ItemStack block = new ItemStack(Items.COAL_BLOCK);
+		hold(p, block);
+		h.useBlock(AT, p);
+		h.assertTrue(block.getCount() == 1, "a coal block shouldn't go into a forge with no room for it");
+		h.assertTrue(forge.fuel() == ForgeBlockEntity.COAL_TICKS * (cap - 1), "fuel unchanged: " + forge.fuel());
+		add(h, p, new ItemStack(Items.COAL), 1);
+		h.assertTrue(forge.fuel() == ForgeBlockEntity.MAX_FUEL, "the last coal fits exactly: " + forge.fuel());
+		ItemStack coal = new ItemStack(Items.COAL);
+		hold(p, coal);
+		h.useBlock(AT, p);
+		h.assertTrue(coal.getCount() == 1 && forge.fuel() == ForgeBlockEntity.MAX_FUEL, "a full forge takes no more coal");
+		p.discard();
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void litEmptyForgeKeepsItsBurnTimeSaved(GameTestHelper h) {
+		floor(h);
+		h.setBlock(AT, HTContent.FORGE);
+		ServerPlayer p = player(h);
+		add(h, p, new ItemStack(Items.COAL), 1);
+		p.discard();
+		ForgeBlockEntity forge = (ForgeBlockEntity) h.getBlockEntity(AT, ForgeBlockEntity.class);
+		var chunk = h.getLevel().getChunkAt(h.absolutePos(AT));
+		long[] savedAt = {-1};
+		h.succeedWhen(() -> {
+			if (savedAt[0] < 0) {
+				h.assertTrue(forge.fuel() < ForgeBlockEntity.COAL_TICKS, "waiting for the coal to catch");
+				// as if the chunk were saved now: the burning forge must mark it unsaved again
+				chunk.tryMarkSaved();
+				savedAt[0] = h.getTick();
+			}
+			h.assertTrue(h.getTick() - savedAt[0] > 25, "waiting a second or so");
+			h.assertTrue(chunk.isUnsaved(), "a lit forge with nothing on it should still mark its burn time to be saved");
+		});
 	}
 
 	@GameTest(maxTicks = 60)

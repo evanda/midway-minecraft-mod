@@ -5,8 +5,11 @@ import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import eu.pb4.polymer.virtualentity.api.attachment.HolderAttachment;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -29,8 +32,11 @@ public class CartLook extends ElementHolder {
 	private static final int SMOOTHING_TICKS = 2;
 	/** Game time each cart's latest headlight greeting started, by entity id. */
 	private static final Int2LongMap GREETINGS = new Int2LongOpenHashMap();
-	/** Entity ids of loaded carts drawn as roadsters, the only carts that greet. Guarded by GREETINGS. */
-	private static final IntSet ROADSTERS = new IntOpenHashSet();
+	/**
+	 * Loaded carts drawn as roadsters, the only carts that greet, by entity id. The greeting reads this list instead of
+	 * scanning every entity in a level each tick. Guarded by GREETINGS.
+	 */
+	private static final Int2ObjectMap<Minecart> ROADSTERS = new Int2ObjectOpenHashMap<>();
 
 	private final AbstractMinecart cart;
 	private final boolean roadster;
@@ -44,7 +50,7 @@ public class CartLook extends ElementHolder {
 		this.roadster = cart instanceof Minecart && Configs.get().roadsterModel;
 		if (roadster) {
 			synchronized (GREETINGS) {
-				ROADSTERS.add(cart.getId());
+				ROADSTERS.put(cart.getId(), (Minecart) cart);
 			}
 		}
 		body.setItemDisplayContext(ItemDisplayContext.NONE);
@@ -71,7 +77,7 @@ public class CartLook extends ElementHolder {
 	/** Starts the pop-up headlight greeting on this cart, if it is drawn as a roadster; other carts have no headlights. */
 	public static void greet(AbstractMinecart cart) {
 		synchronized (GREETINGS) {
-			if (ROADSTERS.contains(cart.getId())) {
+			if (ROADSTERS.containsKey(cart.getId())) {
 				GREETINGS.put(cart.getId(), cart.level().getGameTime());
 			}
 		}
@@ -80,8 +86,24 @@ public class CartLook extends ElementHolder {
 	/** True if this cart is drawn as a roadster, so it can greet. */
 	public static boolean isRoadster(Entity cart) {
 		synchronized (GREETINGS) {
-			return ROADSTERS.contains(cart.getId());
+			return ROADSTERS.containsKey(cart.getId());
 		}
+	}
+
+	/** The roadsters loaded in this level. Drops any removed cart that was somehow never forgotten. */
+	public static List<Minecart> roadsters(ServerLevel level) {
+		List<Minecart> out = new ArrayList<>();
+		synchronized (GREETINGS) {
+			for (Iterator<Minecart> it = ROADSTERS.values().iterator(); it.hasNext();) {
+				Minecart c = it.next();
+				if (c.isRemoved()) {
+					it.remove();
+				} else if (c.level() == level) {
+					out.add(c);
+				}
+			}
+		}
+		return out;
 	}
 
 	/** True while this cart's headlight greeting is playing. For tests. */

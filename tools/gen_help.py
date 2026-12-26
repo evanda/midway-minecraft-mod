@@ -142,6 +142,8 @@ chapter("midway_misc", "races", "Races", 30, [
      "text": "A redstone torch on an iron ingot on a stick."},
     {"heading": "Racing",
      "text": "Line up at the start gate in a roadster or on a bike and, while still riding, use the controller to start the countdown. Anyone can race. On foot, the controller shows the course; for its owner or an operator it also changes the vehicles, or the laps if you sneak. Pass every checkpoint in order. Your time shows as you go, and a missed checkpoint means the run won't count."},
+    {"heading": "Race commands",
+     "text": "Type these in chat. /race list names every course. /race top <course> shows its best times, and /race start <course> starts the countdown for riders at its start gate.\nA course's owner can also type /race laps <course> <1 to 10>, /race vehicles <course> roadster, bike or both, and /race rename <course> <new name>."},
     {"heading": "Leaderboards and ramps",
      "text": "Click a Leaderboard with the Course Wand to show a course's best times. Like the gates, only the course's owner or an operator can link one. Jump Ramps launch bikes into the air: faster means higher. Craft a Leaderboard from two signs between four iron ingots, and two Jump Ramps from iron ingots and wooden slabs stacked like stairs.",
      "items": ["midway_misc:leaderboard", "midway_misc:jump_ramp"]},

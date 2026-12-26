@@ -444,6 +444,7 @@ L.update({
     f"{NS}.forge.temper_colour": "%s temper colour", f"{NS}.forge.over_tempered": "past blue: over-tempered, going soft",
     f"{NS}.forge.lit": "fire lit", f"{NS}.forge.out": "fire out, cooling slowly",
     f"{NS}.forge.full": "The forge has all the fuel it can hold.",
+    f"{NS}.forge.no_room": "There isn't room in the forge for that much fuel yet. Let it burn down first.",
     f"{NS}.forge.occupied": "Something is already in the forge. Take it out with an empty hand.",
     f"{NS}.forge.empty": "Forge: add coal or charcoal, then a steel tool. Take the tool out with an empty hand.",
     f"{NS}.forge.empty_lit": "Forge lit (%s seconds of fuel). Put a steel tool in.",

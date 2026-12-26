@@ -74,8 +74,8 @@ The server runs Fabric with Fabric API, Polymer and the three Midway Misc jars. 
 | `/race reset`, `/race remove` | Clears a course's times or removes the course (operators) |
 
 Whoever places a Race Controller owns that course. Any rider can use the controller to start a countdown. On foot, the owner or an operator cycles the allowed vehicles (sneak to cycle laps), and the Course Wand relinks gates and leaderboards only for them; anyone else just sees the course. Breaking or replacing a controller removes its course and best times.
-| `/midwaymisc` | Lists the settings |
-| `/midwaymisc set <name> <value>` | Changes a setting and saves it |
+| `/midwaymisc` | Lists the settings, each number with its allowed range |
+| `/midwaymisc set <name> <value>` | Changes a setting and saves it. A value outside the setting's range is set to the nearest end, and the reply gives the range |
 | `/midwaymisc reload` | Rereads `config/midway_misc.json` |
 
 ![The test loop from /midwaymisc track](docs/screenshots/test-loop.png)
