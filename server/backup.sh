@@ -7,6 +7,11 @@ cd "$(dirname "$0")"
 
 BACKUP_DIR="${BACKUP_DIR:-backups}"
 KEEP_BACKUPS="${KEEP_BACKUPS:-7}"
+# 0 or a typo would delete every backup, the new one included
+if ! [[ "$KEEP_BACKUPS" =~ ^[0-9]+$ ]] || [ "$KEEP_BACKUPS" -lt 1 ]; then
+  echo "KEEP_BACKUPS in server.env must be a whole number of 1 or more (it is '$KEEP_BACKUPS'); keeping 7."
+  KEEP_BACKUPS=7
+fi
 SERVICE_NAME="${SERVICE_NAME:-}"
 WORLD="$(grep -E '^level-name=' server.properties 2>/dev/null | cut -d= -f2- || true)"
 WORLD="${WORLD:-world}"
