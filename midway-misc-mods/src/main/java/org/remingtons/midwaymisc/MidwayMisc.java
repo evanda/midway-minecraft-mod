@@ -34,6 +34,7 @@ public final class MidwayMisc implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RaceManager.clearRuntime();
 			RaceData.forget();
+			org.remingtons.midwaymisc.npc.Revenge.clear();
 		});
 		LOG.info("Midway Misc Mods loaded");
 	}

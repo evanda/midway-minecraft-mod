@@ -139,6 +139,12 @@ public final class Revenge {
 		}
 	}
 
+	/** Forgets every flight and flock when the server stops; their chickens are tidied away as they next load. */
+	public static void clear() {
+		FLIGHTS.clear();
+		FLOCKS.clear();
+	}
+
 	/** Chickens left over from a server stop are tidied away as they load. */
 	public static void onLoad(Entity entity) {
 		if (entity instanceof Chicken c && c.entityTags().contains(CHICKEN_TAG)
