@@ -22,7 +22,13 @@ Only the server runs mods. Players use the normal Minecraft launcher with nothin
 
 ## The resource pack
 
-The mods build the pack themselves each time the server starts, and the server hands it out on the Minecraft port, so there's nothing to host. The first start writes `config/polymer/auto-host.json` with the pack turned on and required. Players who decline it can't join; the install guide tells them how to turn server packs back on.
+The mods build the pack themselves each time the server starts, so there's nothing to host. The first start writes `config/polymer/auto-host.json` with the pack turned on and required. Players who decline it can't join; the install guide tells them how to turn server packs back on.
+
+Players download the pack from the GitHub release for the server's version, which carries an exact copy (`midway-misc-resource-pack.zip`). This avoids home routers that stall when a player inside the house joins by the public address and the download loops back through the router. The server checks the release's copy against the pack it built: if they differ (another mod adds to the pack) or GitHub can't be reached, it sends the pack itself on the Minecraft port, as before. The server log says which, with a line starting `This version's release has the resource pack` or `players get it from this server`.
+
+- `/midwaymisc set packFromGitHub false` always serves the pack from the server (`true` goes back to GitHub). It applies to the next player who joins.
+- `packBaseUrl` in `config/midway_misc.json` is where releases are downloaded from. Change it only if you build and release your own copy of this project.
+- `settings.forced_address` in `auto-host.json` only matters when the server serves the pack itself. You can leave it or set it back to `""`.
 
 ## Testing as an operator
 

@@ -48,6 +48,7 @@ public final class ConfigCommand {
 				.then(set)
 				.then(Commands.literal("reload").executes(ctx -> {
 					Configs.set(RoadsterConfig.load(Configs.file()), false);
+					org.remingtons.midwaymisc.pack.PackRedirect.recheck();
 					ctx.getSource().sendSuccess(() -> Component.literal("Reloaded config/midway_misc.json"), true);
 					return 1;
 				})));
@@ -85,6 +86,9 @@ public final class ConfigCommand {
 			return 0;
 		}
 		Configs.set(cfg, true);
+		if (f.getName().equals("packFromGitHub") || f.getName().equals("packBaseUrl")) {
+			org.remingtons.midwaymisc.pack.PackRedirect.recheck();
+		}
 		Object read;
 		try {
 			read = f.get(Configs.get());

@@ -12,7 +12,8 @@
     "EntityAccessor",
     "MannequinAccessor",
     "AvatarAccessor",
-    "MobAccessor"
+    "MobAccessor",
+    "ResourcePackOfferMixin"
   ],
   "injectors": {
     "defaultRequire": 1

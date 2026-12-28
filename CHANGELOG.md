@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.2.1 (December 27, 2026)
+
+**Resource pack from GitHub**
+- Players now download the resource pack from the GitHub release instead of from the Minecraft server. Some home routers stall when a player inside the house joins by the public address and the pack download loops back through the router; a download from GitHub skips the router. Each release now carries `midway-misc-resource-pack.zip` and its SHA-1, built exactly as the server builds the pack.
+- The server checks that the release's pack is the same as the one it built itself. If it isn't (other mods add to the pack), or GitHub can't be reached, the server sends the pack itself as before.
+- `/midwaymisc set packFromGitHub false` always serves the pack from the server. `packBaseUrl` in `config/midway_misc.json` points a copy of this project at its own releases.
+
+**Fixes**
 
 - Hitting Evanda can no longer kill you: the chickens stop pecking at two hearts.
 - Evanda's revenge chickens drop no meat, feathers or experience when killed, so hitting him is no longer a free chicken farm.

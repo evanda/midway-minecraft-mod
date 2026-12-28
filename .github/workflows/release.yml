@@ -51,6 +51,11 @@ jobs:
       # builds the three mods and runs every server game test; a failing test stops the release
       - if: steps.v.outputs.skip != 'true'
         run: ./gradlew build --stacktrace
+      # the resource pack exactly as a server with these jars builds it, so servers can send players to this copy
+      # (starts a throwaway server, which accepts the Minecraft EULA for this automated build only)
+      - name: Resource pack
+        if: steps.v.outputs.skip != 'true'
+        run: tools/build_resource_pack.sh build/resource-pack
       - name: Release notes from CHANGELOG.md
         if: steps.v.outputs.skip != 'true'
         env:
@@ -99,7 +104,8 @@ jobs:
           while read -r n u; do [ -f "sums/$n" ] || curl -fsSL -o "sums/$n" "$u"; done < server-mods.txt
           (cd sums && sha256sum $(awk '{ print $1 }' ../server-mods.txt)) > server-mods.sha256
           cat server-mods.sha256
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Midway Misc Mods $tag" --notes-file notes.md $files server-mods.txt server-mods.sha256
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Midway Misc Mods $tag" --notes-file notes.md $files server-mods.txt server-mods.sha256 \
+            build/resource-pack/midway-misc-resource-pack.zip build/resource-pack/midway-misc-resource-pack.zip.sha1
       - name: Modrinth
         if: steps.v.outputs.skip != 'true' && steps.v.outputs.modrinth == 'true'
         env:

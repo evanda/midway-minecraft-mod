@@ -33,6 +33,7 @@ public final class MidwayMisc implements ModInitializer {
 		ServerTickEvents.END_LEVEL_TICK.register(GreetingSystem::tick);
 		ServerTickEvents.END_LEVEL_TICK.register(RaceManager::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> RaceManager.registerCommands(dispatcher));
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> org.remingtons.midwaymisc.pack.PackRedirect.recheck());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RaceManager.clearRuntime();
 			RaceData.forget();

@@ -112,6 +112,8 @@ Only the server knows the mods exist. Polymer turns everything into something a 
 
 The server also turns on vanilla's newer minecart physics for every player.
 
+The resource pack is built by the server when it starts. Each release also carries an exact copy, and players download that copy from GitHub, falling back to the server itself if the copies differ or GitHub can't be reached ([docs/SERVER.md](docs/SERVER.md#the-resource-pack)).
+
 [DESIGN.md](DESIGN.md) has the full design, with a section on the server-only version.
 
 ## Building

@@ -897,6 +897,8 @@ Changes made while building, kept here so the plan matches the code.
   - **`/race place`:** rebuilding the same kind of course with its controller in the same spot keeps its times, board links and owner; any other course in the area is replaced.
   - **Data files:** the crucible stores item ids, so tip-out returns exactly what went in. `steel.json` (new `temper_heat_ticks`), `alloys.json` and `chemistry.json` (ligands gained `charge` and `denticity`) load through data packs and reload with `/reload`.
 
+- **Resource pack from GitHub (2.2.1):** Polymer writes its pack zip with sorted entries and a fixed time, so the same mods always give the same bytes. Each release attaches that pack (`tools/build_resource_pack.sh` runs a throwaway server in CI) with its SHA-1. When a server starts, `PackRedirect` reads the release's SHA-1 for its version; a mixin on `ServerCommonPacketListenerImpl.send` then rewrites Polymer's offer of its main pack to the release's address, only when the release's SHA-1 equals the hash in Polymer's offer. The pack keeps Polymer's main UUID, so Polymer still knows which players have it. Otherwise (setting `packFromGitHub` off, GitHub unreachable, other mods' assets in the pack) Polymer's own same-port offer goes out unchanged. This fixes home routers that stall on a looped-back pack download.
+
 ## Where to build, and open decisions
 
 **Cloud build:** Evanda allowed the Fabric download sites on Dec 22, so milestones can run on the Claude cloud machine. That machine has Java 21, and Fabric for 26.x needs Java 25 to run Gradle itself, so the build first installs JDK 25. If a download is blocked, add its host. The full list a Fabric build normally fetches:

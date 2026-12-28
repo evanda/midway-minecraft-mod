@@ -43,6 +43,13 @@ public final class RoadsterConfig {
 	public int raceIdleTimeoutMinutes = 10;
 	/** Draw minecarts as the roadster; false leaves them looking like plain minecarts. */
 	public boolean roadsterModel = true;
+	/**
+	 * Send players to the copy of the resource pack on this version's GitHub release, when it's the same pack the
+	 * server built, instead of serving it from the Minecraft server. False always serves it from the server.
+	 */
+	public boolean packFromGitHub = true;
+	/** Where releases' files are downloaded from: the pack is at {@code <packBaseUrl>/v<version>/<file>}. */
+	public String packBaseUrl = "https://github.com/evanda/midway-minecraft-mod/releases/download";
 
 	/** The allowed range of a numeric setting. */
 	public record Range(double min, double max) {
@@ -92,6 +99,9 @@ public final class RoadsterConfig {
 	/** Clamp every value into its allowed range. Returns true if anything changed. */
 	public boolean clamp() {
 		RoadsterConfig before = copy();
+		if (packBaseUrl == null || !(packBaseUrl.startsWith("https://") || packBaseUrl.startsWith("http://"))) {
+			packBaseUrl = new RoadsterConfig().packBaseUrl;
+		}
 		for (Map.Entry<String, Range> e : RANGES.entrySet()) {
 			Range r = e.getValue();
 			try {
