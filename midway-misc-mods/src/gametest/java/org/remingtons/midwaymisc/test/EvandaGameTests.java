@@ -69,8 +69,11 @@ public class EvandaGameTests {
 		p.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1, 1.5)));
 		e.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 5F);
 		h.assertTrue(p.getDeltaMovement().y >= Revenge.LAUNCH_FOR_TESTS - 0.01, "the attacker should be launched upward");
-		AABB area = new AABB(p.blockPosition()).inflate(8);
+		h.assertTrue(p.getDeltaMovement().horizontalDistance() >= Revenge.PUSH_BACK_FOR_TESTS - 0.01, "the attacker should be thrown back");
+		h.assertTrue(p.getDeltaMovement().x * (p.getX() - e.getX()) + p.getDeltaMovement().z * (p.getZ() - e.getZ()) > 0,
+				"the attacker should be thrown away from Evanda");
 		h.succeedWhen(() -> {
+			AABB area = new AABB(p.blockPosition()).inflate(8); // around wherever the attacker landed
 			var chickens = h.getLevel().getEntitiesOfClass(Chicken.class, area, c -> c.entityTags().contains(Revenge.CHICKEN_TAG));
 			h.assertTrue(chickens.size() >= 4, "chickens should surround the attacker after landing, found " + chickens.size());
 		});

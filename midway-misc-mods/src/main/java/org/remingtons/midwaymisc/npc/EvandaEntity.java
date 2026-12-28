@@ -72,7 +72,7 @@ public class EvandaEntity extends PathfinderMob implements PolymerEntity {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.0);
+		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.25);
 	}
 
 	@Override
@@ -95,6 +95,19 @@ public class EvandaEntity extends PathfinderMob implements PolymerEntity {
 	protected void registerGoals() {
 		goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8F, 1F)); // always looks at whoever is near
 		goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+		// only Evanda at his home (see EvandaHome) strolls, a few blocks around it; ones placed by command stand still
+		goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 0.6) {
+			@Override
+			public boolean canUse() {
+				return hasHome() && super.canUse();
+			}
+		});
+		goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.5, 0.004F) {
+			@Override
+			public boolean canUse() {
+				return hasHome() && super.canUse();
+			}
+		});
 	}
 
 	// ---- what plain games see ----

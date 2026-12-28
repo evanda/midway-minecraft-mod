@@ -12,7 +12,7 @@ Three Fabric mods for Minecraft Java Edition 26.4.1 that run **only on the serve
 - **Headlight greeting:** when two roadsters pass each other, or one drives past a parked one, both pop up their headlights and flash them. Press Space while driving to flash yours.
 - **Dirt bike:** a classic trail bike you can paint with any dye. It needs no fuel and tops out at 16 blocks a second. A and D steer it, it climbs one-block steps, and a charged hop clears two blocks.
 - **Races:** start and finish gates, checkpoint gates, a Race Controller, a Course Wand, leaderboards and jump ramps, all craftable from iron and vanilla parts. There are two ready-made courses, a bike park and a rail circuit.
-- **Evanda:** a friendly character in a red shirt and jeans, carrying a purple book. Right-click him for a line from Proverbs (King James Version), Tennyson or Poe, or a Shakespearean insult, and some food once a day. He can't be hurt, and anyone who hits him is launched into the air and pecked by chickens for a few seconds. Operators place him with `/midwaymisc evanda`.
+- **Evanda:** a friendly character in a red shirt and jeans, carrying a purple book. He lives near spawn in a pleasant spot (a flower forest, meadow, sunflower field or cherry grove, by a bee nest if there is one), and comes back if he goes missing. Type `/evanda` to see where. Right-click him for a line from Proverbs (King James Version), Tennyson or Poe, or a Shakespearean insult, and some food once a day. He can't be hurt, and anyone who hits him is thrown high into the air and far back, then pecked by chickens for a few seconds.
 - **Guide book:** every player gets the Midway Misc Guide on first join. It explains each mod, with crafting grids for the main recipes. Advancement trails point to what to try next.
 
 ![Six dirt bikes painted red, blue, white, green, yellow and black](docs/screenshots/dirt-bikes.png)
@@ -67,7 +67,10 @@ The server runs Fabric with Fabric API, Polymer and the three Midway Misc jars. 
 | --- | --- |
 | `/midwaymisc kit` | Gives you a test kit: rails, minecarts, a dirt bike, the race blocks, the guide, and samples from Ligand Lab and Heat Treat |
 | `/midwaymisc track` | Builds a small powered rail loop where you stand, with a roadster, a dirt bike and two jump ramps |
-| `/midwaymisc evanda` | Places Evanda two blocks in front of you, facing you. Remove him with `/kill @e[type=midway_misc:evanda]` |
+| `/midwaymisc evanda` | Places another Evanda two blocks in front of you, facing you. Remove extra ones with `/kill` |
+| `/midwaymisc evanda home` | Moves Evanda's home to where you stand, and him with it |
+| `/midwaymisc set evandaAutoSpawn false` | Stops keeping an Evanda at his home (`true` turns it back on) |
+| `/evanda` | For everyone: says where Evanda lives and how far away that is |
 | `/race place bike_park`, `/race place rail_circuit` | Builds one of the two ready-made courses, replacing any course already there (rebuilding the same course in the same spot keeps its best times) |
 | `/race list`, `/race top <course>`, `/race start <course>` | Lists courses, shows a course's best times, or starts a countdown for riders at the start gate (anyone can use these) |
 | `/race laps`, `vehicles`, `rename` | Changes a course (operators and the course's owner) |

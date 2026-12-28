@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2 (December 27, 2026)
+
+**Evanda**
+- Evanda now lives in every world by himself. On the first start after the update, the server picks a pleasant spot near spawn: the nearest flower forest, meadow, sunflower field or cherry grove within about 640 blocks, next to a bee nest if there is one, or else a spot near spawn with flowers planted around it. He strolls a few blocks around his home, never despawns, and comes back a few seconds after he's removed.
+- `/evanda`, for everyone, says where he lives and how far away that is. Operators move his home with `/midwaymisc evanda home` and turn this off with `/midwaymisc set evandaAutoSpawn false`. `/midwaymisc evanda` still places extra copies of him.
+- Hitting him now throws you about 14 blocks up and 15 blocks back (it was 7 straight up). You still land without fall damage, and the chickens find you where you land.
+
 ## 2.2.1 (December 27, 2026)
 
 **Resource pack from GitHub**

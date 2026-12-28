@@ -79,6 +79,9 @@ public class PlainClientTest implements FabricClientGameTest {
 		if (wants(scenes, "evanda")) {
 			evanda();
 		}
+		if (wants(scenes, "home")) {
+			evandaHome();
+		}
 		if (scenes.contains("readme")) {
 			readme();
 		}
@@ -573,6 +576,68 @@ public class PlainClientTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 	}
 
+	/** How many named Evandas the game sees within {@code r} blocks of x, z. */
+	private int evandasNear(double x, double z, double r) {
+		return ctx.computeOnClient(mc -> {
+			int n = 0;
+			for (Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.decoration.Mannequin m && m.getCustomName() != null
+						&& m.getCustomName().getString().equals("Evanda") && Math.hypot(e.getX() - x, e.getZ() - z) < r) {
+					n++;
+				}
+			}
+			return n;
+		});
+	}
+
+	/** Evanda's home: he appears there by himself, says where with /evanda, and comes back after /kill. */
+	private void evandaHome() {
+		console("ride Tester dismount", "kill @e[type=!minecraft:player]", "gamemode creative Tester",
+				"fill 0 " + Y + " 64 30 " + (Y + 12) + " 90 minecraft:air",
+				"fill 0 " + (Y - 1) + " 64 30 " + (Y - 1) + " 90 minecraft:grass_block",
+				"tp Tester 15.5 " + Y + " 80.5 180 0");
+		ctx.waitTicks(40);
+		// the test server starts with the home turned off, so it stays out of the other scenes
+		console("midwaymisc set evandaAutoSpawn true");
+		ctx.waitTicks(20);
+		console("execute as Tester at Tester run midwaymisc evanda home", "tp Tester 15.5 " + Y + " 86.5 180 10", "evanda");
+		int there = 0;
+		for (int wait = 0; wait < 10 && there == 0; wait++) {
+			ctx.waitTicks(20);
+			there = evandasNear(15.5, 80.5, 6);
+		}
+		String log = serverLog();
+		boolean told = log.contains("Evanda lives at 15 " + Y + " 80");
+		console("kill @e[type=midway_misc:evanda]");
+		ctx.waitTicks(30);
+		int afterKill = evandasNear(15.5, 80.5, 30);
+		int back = 0;
+		for (int wait = 0; wait < 15 && back == 0; wait++) {
+			ctx.waitTicks(20);
+			back = evandasNear(15.5, 80.5, 6);
+		}
+		shot("evanda_home", 15.5, Y + 0.2, 86.5, 180, 10);
+		System.out.printf("[plaintest] Evanda's home: %d there, /evanda told where: %s, %d after /kill, %d back later%n", there, told, afterKill, back);
+		console("midwaymisc set evandaAutoSpawn false", "kill @e[type=midway_misc:evanda]");
+		if (there != 1) {
+			throw new AssertionError("exactly one Evanda should be at his home, saw " + there);
+		}
+		if (!told) {
+			throw new AssertionError("/evanda should say where he lives");
+		}
+		if (afterKill != 0 || back != 1) {
+			throw new AssertionError("after /kill he should be gone, then back home a few seconds later: " + afterKill + " then " + back);
+		}
+	}
+
+	private String serverLog() {
+		try {
+			return java.nio.file.Files.readString(java.nio.file.Path.of(System.getProperty("plaintest.console")).resolveSibling("srv.log"));
+		} catch (IOException e) {
+			return "";
+		}
+	}
+
 	/** What the plain game knows of the first mannequin it sees. */
 	private String seeEvanda() {
 		return ctx.computeOnClient(mc -> {
@@ -591,9 +656,9 @@ public class PlainClientTest implements FabricClientGameTest {
 	private void evanda() {
 		// the test server is peaceful, where mobs (pecking chickens included) do no damage
 		console("ride Tester dismount", "kill @e[type=!minecraft:player]", "gamemode creative Tester", "effect clear Tester", "difficulty easy",
-				"fill 0 " + Y + " 22 30 " + (Y + 12) + " 40 minecraft:air",
-				"fill 0 " + (Y - 1) + " 22 30 " + (Y - 1) + " 40 minecraft:grass_block",
-				"tp Tester 10.5 " + Y + " 30.5 0 0", "clear Tester", "tag Tester remove dummy");
+				"fill 0 " + Y + " 20 30 " + (Y + 12) + " 60 minecraft:air",
+				"fill 0 " + (Y - 1) + " 20 30 " + (Y - 1) + " 60 minecraft:grass_block",
+				"tp Tester 10.5 " + Y + " 50.5 0 0", "clear Tester", "tag Tester remove dummy");
 		// land in creative first, so a fall carried over from an earlier scene can't hurt
 		ctx.runOnClient(mc -> mc.player.getAbilities().flying = false);
 		ctx.waitTicks(20);
@@ -636,6 +701,7 @@ public class PlainClientTest implements FabricClientGameTest {
 		// hit him: up you go, no fall damage, then chickens
 		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
 		double startY = ctx.computeOnClient(mc -> mc.player.getY());
+		double startZ = ctx.computeOnClient(mc -> mc.player.getZ());
 		ctx.getInput().pressKey(options -> options.keyAttack);
 		double peak = startY;
 		float afterLanding = health;
@@ -648,6 +714,7 @@ public class PlainClientTest implements FabricClientGameTest {
 				break;
 			}
 		}
+		double back = startZ - ctx.computeOnClient(mc -> mc.player.getZ());
 		ctx.waitTicks(10);
 		ctx.runOnClient(mc -> {
 			mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
@@ -684,11 +751,14 @@ public class PlainClientTest implements FabricClientGameTest {
 			}
 			return n;
 		});
-		System.out.printf("[plaintest] hit Evanda: rose %.1f blocks, health %.1f -> %.1f on landing, lowest %.1f while pecked, %d chickens, %d left after%n",
-				peak - startY, health, afterLanding, afterPecks, chickens, chickensLeft);
+		System.out.printf("[plaintest] hit Evanda: rose %.1f blocks and landed %.1f blocks back, health %.1f -> %.1f on landing, lowest %.1f while pecked, %d chickens, %d left after%n",
+				peak - startY, back, health, afterLanding, afterPecks, chickens, chickensLeft);
 		console("gamemode creative Tester", "difficulty peaceful");
-		if (peak - startY < 3) {
-			throw new AssertionError("hitting Evanda should launch the player, rose " + (peak - startY));
+		if (peak - startY < 12) {
+			throw new AssertionError("hitting Evanda should launch the player about 14 blocks up, rose " + (peak - startY));
+		}
+		if (back < 12) {
+			throw new AssertionError("hitting Evanda should throw the player about 15 blocks back, landed " + back + " back");
 		}
 		if (afterLanding < health - 0.01) {
 			throw new AssertionError("the landing should do no damage, health went " + health + " -> " + afterLanding);

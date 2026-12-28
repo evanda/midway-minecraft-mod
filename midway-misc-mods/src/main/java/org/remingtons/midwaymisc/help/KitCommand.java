@@ -44,7 +44,10 @@ public final class KitCommand {
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("kit").executes(KitCommand::kit))
 				.then(Commands.literal("track").executes(KitCommand::track))
-				.then(Commands.literal("evanda").executes(KitCommand::evanda)));
+				.then(Commands.literal("evanda").executes(KitCommand::evanda)
+						.then(Commands.literal("home").executes(KitCommand::evandaHome))));
+		// anyone can ask where Evanda lives
+		dispatcher.register(Commands.literal("evanda").executes(KitCommand::whereIsEvanda));
 	}
 
 	/** Item ids and counts; ids of mods that aren't installed are skipped. */
@@ -93,6 +96,48 @@ public final class KitCommand {
 		ctx.getSource().sendSuccess(() -> Component.literal("Built a test loop at " + origin.toShortString()
 				+ ". Right-click the roadster to get in; the powered rails keep it going."), true);
 		return 1;
+	}
+
+	/** Moves Evanda's home to where you stand. */
+	private static int evandaHome(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		if (player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			ctx.getSource().sendFailure(Component.literal("Evanda's home has to be in the overworld."));
+			return 0;
+		}
+		org.remingtons.midwaymisc.npc.EvandaHome.moveHome((ServerLevel) player.level(), player.blockPosition());
+		BlockPos p = player.blockPosition();
+		ctx.getSource().sendSuccess(() -> Component.literal("Evanda lives here now, at " + p.getX() + " " + p.getY() + " " + p.getZ() + "."), true);
+		return 1;
+	}
+
+	/** Tells you where Evanda lives and how far that is. */
+	private static int whereIsEvanda(CommandContext<CommandSourceStack> ctx) {
+		BlockPos home = org.remingtons.midwaymisc.npc.EvandaHome.home();
+		if (home == null) {
+			ctx.getSource().sendSuccess(() -> Component.literal("Evanda doesn't have a home on this server."), false);
+			return 0;
+		}
+		String where = org.remingtons.midwaymisc.npc.EvandaHome.where();
+		String text = "Evanda lives at " + home.getX() + " " + home.getY() + " " + home.getZ() + (where.isEmpty() ? "" : ", in " + where);
+		if (ctx.getSource().getEntity() != null && ctx.getSource().getLevel().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+			net.minecraft.world.phys.Vec3 me = ctx.getSource().getPosition();
+			double dx = home.getX() + 0.5 - me.x;
+			double dz = home.getZ() + 0.5 - me.z;
+			long dist = Math.round(Math.sqrt(dx * dx + dz * dz));
+			text += ", " + dist + " blocks " + direction(dx, dz) + " of you";
+		}
+		String msg = text + ".";
+		ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+		return 1;
+	}
+
+	/** North, northeast and so on for a step of dx, dz (Minecraft's north is -z). */
+	static String direction(double dx, double dz) {
+		String[] names = {"south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast"};
+		double deg = Math.toDegrees(Math.atan2(-dx, dz)); // 0 = south, 90 = west
+		int i = (int) Math.floorMod(Math.round(deg / 45.0), 8);
+		return names[i];
 	}
 
 	/** Places Evanda two blocks in front of you, facing you. */

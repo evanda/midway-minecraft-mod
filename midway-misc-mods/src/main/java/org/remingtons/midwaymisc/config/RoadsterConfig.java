@@ -48,6 +48,8 @@ public final class RoadsterConfig {
 	 * server built, instead of serving it from the Minecraft server. False always serves it from the server.
 	 */
 	public boolean packFromGitHub = true;
+	/** Keep one Evanda living at a pleasant spot near spawn, and bring him back if he's removed. */
+	public boolean evandaAutoSpawn = true;
 	/** Where releases' files are downloaded from: the pack is at {@code <packBaseUrl>/v<version>/<file>}. */
 	public String packBaseUrl = "https://github.com/evanda/midway-minecraft-mod/releases/download";
 

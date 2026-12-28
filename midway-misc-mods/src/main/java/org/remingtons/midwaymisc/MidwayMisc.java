@@ -34,6 +34,11 @@ public final class MidwayMisc implements ModInitializer {
 		ServerTickEvents.END_LEVEL_TICK.register(RaceManager::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> RaceManager.registerCommands(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> org.remingtons.midwaymisc.pack.PackRedirect.recheck());
+		ServerLifecycleEvents.SERVER_STARTED.register(org.remingtons.midwaymisc.npc.EvandaHome::onServerStarted);
+		ServerLifecycleEvents.SERVER_STOPPED.register(org.remingtons.midwaymisc.npc.EvandaHome::onServerStopped);
+		ServerTickEvents.END_SERVER_TICK.register(org.remingtons.midwaymisc.npc.EvandaHome::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(org.remingtons.midwaymisc.npc.EvandaHome::onLoad);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register(org.remingtons.midwaymisc.npc.EvandaHome::onUnload);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RaceManager.clearRuntime();
 			RaceData.forget();

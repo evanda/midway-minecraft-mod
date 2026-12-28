@@ -153,8 +153,10 @@ chapter("midway_misc", "races", "Races", 30, [
 chapter("midway_misc", "evanda", "Evanda", 35, [
     {"heading": "Meet Evanda",
      "text": "Evanda wears a red shirt and jeans and carries a purple book. Right-click him and he'll share a proverb, a line of Tennyson or Poe, or an insult from Shakespeare. Once a day he hands you something to eat."},
+    {"heading": "Where he lives",
+     "text": "Evanda lives near spawn, somewhere pleasant: among flowers, often by a bee nest. Type /evanda to see where, and how far away that is. He strolls a little but never leaves home, and if he goes missing he's back a few seconds later."},
     {"heading": "Don't hit Evanda",
-     "text": "He can't be hurt. Hit him anyway and he's not mad, just disappointed: up you go, and when you land, a flock of chickens pecks you for a few seconds before it disappears. An operator can place him with /midwaymisc evanda."},
+     "text": "He can't be hurt. Hit him anyway and he's not mad, just disappointed: he throws you high into the air and far back, and when you land, a flock of chickens pecks you for a few seconds before it disappears. Operators can move his home with /midwaymisc evanda home, or place more of him with /midwaymisc evanda."},
 ])
 chapter("ligand_lab", "crystals", "Crystals", 40, [
     {"heading": "Growing crystals",

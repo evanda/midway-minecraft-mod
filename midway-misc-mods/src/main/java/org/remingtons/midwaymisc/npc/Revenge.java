@@ -28,8 +28,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Revenge {
 	public static final String CHICKEN_TAG = "midway_evanda_chicken";
-	static final double LAUNCH = 1.1;
+	/** Upward speed of the launch, about 14 blocks high for a player. */
+	static final double LAUNCH = 1.62;
 	public static final double LAUNCH_FOR_TESTS = LAUNCH;
+	/** Speed away from Evanda, which carries a player about 15 blocks back before air drag stops them. */
+	static final double PUSH_BACK = 2.2;
+	public static final double PUSH_BACK_FOR_TESTS = PUSH_BACK;
 	static final int CHICKENS = 6;
 	static final int PECK_TICKS = 120;
 	static final float PECK_DAMAGE = 1.0F;
@@ -61,7 +65,9 @@ public final class Revenge {
 			return; // already on the receiving end
 		}
 		EvandaEntity.say(attacker, Component.literal("I'm not mad, just disappointed."));
-		Vec3 v = new Vec3(0, LAUNCH, 0);
+		Vec3 away = new Vec3(attacker.getX() - evanda.getX(), 0, attacker.getZ() - evanda.getZ());
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, evanda.getYRot()) : away.normalize();
+		Vec3 v = new Vec3(away.x * PUSH_BACK, LAUNCH, away.z * PUSH_BACK);
 		attacker.setDeltaMovement(v);
 		attacker.connection.send(new ClientboundSetEntityMotionPacket(attacker.getId(), v));
 		ServerLevel level = attacker.level();

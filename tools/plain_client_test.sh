@@ -26,7 +26,7 @@ rm -rf "$srv/world"
 version="$(sed -n 's/^mod_version=//p' gradle.properties)"
 stub="$root/plain-client-test/build/packhost"
 rm -rf "$stub" && mkdir -p "$stub/files/v$version" "$srv/config"
-printf '{"packBaseUrl": "http://127.0.0.1:8765/releases/download"}\n' > "$srv/config/midway_misc.json"
+printf '{"packBaseUrl": "http://127.0.0.1:8765/releases/download", "evandaAutoSpawn": false}\n' > "$srv/config/midway_misc.json"
 python3 -I plain-client-test/testsrv/pack_host_stub.py "$stub/files" 8765 > "$stub/requests.log" 2>&1 &
 stub_pid=$!
 
