@@ -17,6 +17,7 @@ srv="$root/plain-client-test/build/packsrv"
 
 ./gradlew :plain-client-test:prepareTestServer "${flags[@]}" -q --console=plain 2>&1 | grep -v '^Note:' || true
 mkdir -p "$srv" "$out"
+out="$(cd "$out" && pwd)"  # the copy below runs from the server's folder
 rm -rf "$srv/mods" "$srv/world" "$srv/polymer" "$srv/config"
 cp -r plain-client-test/build/testsrv/mods "$srv/mods"
 [ -f "$srv/fabric-server.jar" ] || curl -fsSL -o "$srv/fabric-server.jar" \
